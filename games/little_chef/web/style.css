@@ -1,45 +1,196 @@
-*{box-sizing:border-box}body{margin:0;background:#f1e8d9;color:#4b493e;font:16px/1.45 system-ui,sans-serif}button{font:inherit;color:inherit;border:0;cursor:pointer;background:#e7eee4;padding:10px 17px;border-radius:12px;box-shadow:0 3px 0 #b3c4af}button:hover{filter:brightness(1.04)}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #e29272;outline-offset:3px}[hidden]{display:none!important}header,main{max-width:min(1280px,calc((100dvh - 210px)*1.7778));margin:auto}header{display:flex;gap:14px;align-items:center;padding:12px 6px}header>span{font-size:23px;font-weight:750;letter-spacing:-.04em;margin-right:auto}header button{font-size:12px;padding:7px 12px}#day{font-size:12px;letter-spacing:.05em}#kitchen{position:relative;aspect-ratio:16/9;isolation:isolate;overflow:hidden;touch-action:none;border-radius:16px 16px 0 0;background:#e7d3b4}.room{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}#foods{position:absolute;inset:0;pointer-events:none;z-index:4}.food{position:absolute;width:15%;height:19%;transform:translate(-50%,-50%);padding:0;background:none;box-shadow:none;border-radius:0;touch-action:none;pointer-events:auto;transition:filter .15s}.food img{width:100%;height:100%;object-fit:contain;pointer-events:none}.food:hover{filter:brightness(1.08);scale:1.04}.food span{display:none}.drag{position:fixed;width:100px;height:90px;object-fit:contain;pointer-events:none;z-index:100;transform:translate(-50%,-50%)}#bowl{position:absolute;left:42%;top:75%;width:31%;height:36%;transform:translate(-50%,-50%);z-index:3;touch-action:none}#bowl .bowlArt{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}#contents{position:absolute;inset:20% 20% 42%;z-index:2;display:flex;justify-content:center;align-items:center;flex-wrap:wrap}#contents img{width:28%;height:65%;object-fit:contain}#bowl svg{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:3}#bowl circle{fill:none;stroke:#d37755;stroke-width:2.5;stroke-dasharray:4 6}#mixLabel{position:absolute;top:100%;width:100%;font-size:13px;text-align:center;color:#514b3a}#mixLabel:empty{display:none}#cat{position:absolute;left:48%;top:auto;bottom:49%;width:22%;height:34%;transform:translateX(-50%);z-index:2}#catSprite{width:100%;height:100%;object-fit:contain;object-position:center bottom}#speech,#catName,#guest,#preference,#order small{display:none!important}#order{position:absolute;left:79%;top:15%;width:15%;height:17%;z-index:4}#recipe{display:flex;align-items:center;justify-content:center;gap:3%;height:100%;flex-wrap:wrap}.order-icon{position:relative;width:30%;height:80%;max-height:95px}.order-icon img{width:100%;height:100%;object-fit:contain}.order-icon.complete img{opacity:.55}.order-icon span{position:absolute;right:0;top:5%;font-size:22px;color:#527942}#serveDish{position:absolute;left:59%;top:47%;z-index:4}#serveDish img{width:60px;height:35px;object-fit:contain}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#fbf5e9;min-height:72px}.bar small{display:none}.bar p{margin:0;font-size:14px;max-width:600px}.actions{display:flex;gap:10px;flex-shrink:0}.primary{background:#df9077;box-shadow:0 3px 0 #b76b53;color:#fff}footer{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:8px 10px;gap:12px}footer button{font-size:12px;padding:5px 9px}footer span:nth-child(2){color:#847868}#progressPanel{display:flex;align-items:center;gap:12px;padding:9px 20px;background:#e5ecdd;font-size:12px}#xpBar{width:150px;height:11px;accent-color:#8aab80}#saveStatus{margin-left:auto;font-size:10px;color:#6c7662}dialog{border:0;border-radius:22px;background:#fff9ed;color:#4b493e;padding:32px;max-width:500px;width:90%;box-shadow:0 20px 80px #443c3344}dialog::backdrop{background:#4b524c77}dialog h2{font-size:28px;line-height:1.2}dialog li{margin-bottom:10px}#receipts p{border-bottom:1px dashed #d8c9b0;padding-bottom:8px}#delivery{position:absolute;left:28%;top:22%;z-index:9;padding:6px;background:#fff8e9;box-shadow:0 4px 12px #51422e33;animation:deliveryBob 1.6s infinite}#delivery img{display:block;width:85px;height:75px;object-fit:contain}#delivery small{font-size:10px}#unlockNotice{position:absolute;left:29%;top:17%;z-index:10;background:#fff3d5;border-radius:16px;padding:12px;pointer-events:none}#unlockNotice img{width:70px;height:60px;object-fit:contain}@keyframes deliveryBob{50%{transform:translateY(-5px)}}#cameraPanel{position:absolute;left:1%;top:2%;width:20%;z-index:20;background:#fff7e9;border-radius:12px;overflow:hidden;font:12px/1.4 system-ui}#cameraPanel video{display:block;width:100%;max-height:120px;object-fit:cover;transform:scaleX(-1)}#cameraOverlay{position:absolute;top:0;left:0;width:100%;height:calc(100% - 40px);pointer-events:none}#handStatus{padding:5px;min-height:40px}#handCursor{position:fixed;z-index:100;width:22px;height:22px;border:3px solid white;border-radius:50%;background:#82a66f;box-shadow:0 0 0 2px #59704d;transform:translate(-50%,-50%);pointer-events:none}#handCursor.grabbing{background:#e99d6b;scale:.8}@media(max-width:700px){header,main{max-width:100%}header{padding:8px;gap:7px;flex-wrap:wrap}header>span{font-size:19px}#day{font-size:10px}header button{font-size:11px}.bar{padding:12px;flex-direction:column;align-items:stretch}.actions button{flex:1}.bar p{font-size:12px}#progressPanel{flex-wrap:wrap;padding:8px;gap:7px}#saveStatus{width:100%;margin:0}footer span:nth-child(2){display:none}#mixLabel{font-size:10px}}
-.food{width:11%;height:18%}.food.locked img{filter:grayscale(1);opacity:.25}.food.locked::after{content:'🔒';position:absolute;left:38%;top:34%;font-size:18px}.food.locked{cursor:default;pointer-events:auto}.food.locked:hover{scale:1;filter:none}#bowl{left:47%;width:27%}.eating #catSprite{animation:catNibble .6s ease-in-out infinite}.happy #catSprite{animation:catPurr 1.2s ease-in-out infinite}@keyframes catNibble{50%{transform:translateY(3px) rotate(1deg)}}@keyframes catPurr{50%{transform:translateY(-3px)}}
-/* Individual food portions move within the bowl's elliptical interior. */
-#contents{display:block;inset:20% 20% 43%;overflow:hidden;border-radius:50%;transform:none!important}#contents img{position:absolute;width:32%;height:62%;object-fit:contain;pointer-events:none;will-change:transform;filter:drop-shadow(0 2px 1px #675a3733)}#contents img:last-child{animation:portionDrop .32s ease-out}#mixture{position:absolute;left:23%;right:23%;top:32%;height:20%;z-index:1;border-radius:50%;background:radial-gradient(ellipse,#d8b875,#ccb07a 65%,transparent 72%);opacity:0;transition:opacity .2s;pointer-events:none}.drag{width:65px;height:60px;filter:drop-shadow(0 4px 3px #5c4a2a33)}@keyframes portionDrop{from{translate:0 -26px;opacity:.3}to{translate:0 0;opacity:1}}
-/* Full-size ingredients dissolve into a bowl-filling puree as mixing advances. */
-#contents{inset:17% 14% 41%;border-radius:50%;z-index:3}#contents img{width:49%;height:92%;mask-size:100% 100%;-webkit-mask-size:100% 100%;filter:drop-shadow(0 2px 1px #675a3722)}#mixture{left:17%;right:auto;top:24%;width:66%;height:31%;border-radius:50%;background:none;z-index:2;transition:opacity .15s;pointer-events:none}.drag{width:88px;height:80px}
-#cat{position:absolute}#catPrevious{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;opacity:0;pointer-events:none;z-index:2}#catSprite{position:absolute;inset:0;animation:none!important;will-change:transform}.eating #catSprite,.happy #catSprite{animation:none}
-#guestProfile{display:flex;gap:12px;align-items:center;padding:5px 20px;background:#fbf5e9;border-top:1px solid #e6dcc9;font-size:12px}#profileName{font-weight:600}.favorite-label{color:#d88f79;margin-left:auto}#favoriteFoods{display:flex;gap:5px;height:30px}#favoriteFoods img{width:34px;height:30px;object-fit:contain}.future-favorite{opacity:.3;filter:grayscale(1)}header,main{max-width:min(1280px,calc((100dvh - 250px)*1.7778))}@media(max-width:700px){header,main{max-width:100%}#guestProfile{padding:5px 10px;gap:6px;font-size:11px}}
-#catReview{position:absolute;left:63%;top:35%;width:32%;padding:14px 18px;background:#fff7e9f5;border-radius:16px;box-shadow:0 5px 14px #5d4a3022;z-index:12;color:#54483d}#catReview strong{font-size:18px}#reviewStars{color:#d79546;letter-spacing:3px;font-size:19px}#catReview p{font-size:14px;line-height:1.45;margin:5px 0 0}.serving .food{opacity:.5;pointer-events:none}.serving #bowl{pointer-events:none}.serving #mixture{transition:opacity .6s}#bowl{will-change:left,top,width,height}#serveDish{display:none!important}@media(max-width:700px){#catReview{left:62%;width:35%;padding:7px;top:34%}#catReview strong{font-size:12px}#reviewStars{font-size:12px;letter-spacing:1px}#catReview p{font-size:10px}}
-/* One shared inner-surface mask keeps ingredients and puree inside the bowl. */
-#contents{inset:0;overflow:visible;border-radius:0;clip-path:ellipse(40% 19% at 50% 30%);z-index:3}#contents img{width:38%;height:46%;mask-size:100% 100%;-webkit-mask-size:100% 100%}#mixture{left:12%;top:12%;width:76%;height:36%;clip-path:ellipse(50% 50% at 50% 50%);border-radius:50%;z-index:2}#bowlFront{position:absolute;transform:translate(-50%,-50%);object-fit:contain;clip-path:polygon(0 31%,12% 43%,30% 53%,50% 56%,70% 53%,88% 43%,100% 31%,100% 100%,0 100%);z-index:6;pointer-events:none}#catEatingHead{position:absolute;z-index:5;pointer-events:none;clip-path:inset(0 0 14% 0)}#catEatingHead img{width:100%;height:100%;object-fit:contain;object-position:center bottom}#cat{transition:none}
-/* Keep the workbench controls in the scene and the whole app inside the viewport. */
-html,body{height:100%;overflow:hidden}body{padding:4px 8px}header,main{max-width:min(1280px,calc((100dvh - 150px)*1.7778))}header{height:46px;padding:5px 0;flex-wrap:nowrap}header>span{font-size:19px;white-space:nowrap}header button{font-size:11px;padding:6px 10px;white-space:nowrap}#day{font-size:10px;white-space:nowrap}#kitchen{overflow:hidden}.actions{position:absolute;left:47%;top:91%;width:29%;transform:translateX(-50%);z-index:25;display:flex;justify-content:center;gap:8px}.actions button{font-size:clamp(10px,1.1vw,14px);padding:7px 12px;min-height:30px;white-space:nowrap}.actions #action{min-width:65%}.bar{min-height:0;height:27px;padding:4px 10px;display:block;overflow:hidden}.bar p{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none}#guestProfile{height:28px;padding:2px 10px;overflow:hidden;white-space:nowrap}#favoriteFoods{height:24px}#favoriteFoods img{height:24px;width:28px}#progressPanel{height:25px;padding:3px 10px;white-space:nowrap;flex-wrap:nowrap;overflow:hidden;font-size:10px}#saveStatus{font-size:9px;width:auto;margin-left:auto}footer{height:22px;padding:2px 8px;font-size:10px}footer button{font-size:10px;padding:1px 6px;box-shadow:none}dialog{max-height:90dvh;overflow:auto}#bowl .bowlArt,#bowlFront{object-fit:fill}#contents{clip-path:ellipse(36% 20% at 50% 31%)}#contents img{width:25%;height:27%}#mixture{left:19%;top:19%;width:62%;height:24%;clip-path:ellipse(50% 50% at 50% 50%)}#bowl svg{inset:10% 17% 50%;width:66%;height:40%}#mixLabel{top:89%;font-size:11px}#catEatingHead{display:block;clip-path:inset(0 0 15% 0);z-index:5}#catEatingHead[hidden]{display:none}.eating #catPrevious{display:none}#catReview{z-index:20}#cameraPanel{max-width:180px}#cameraPanel video{max-height:100px}#handStatus{font-size:10px;min-height:30px}#delivery img{width:58px;height:50px}#delivery small{font-size:9px}@media(max-width:650px){body{padding:2px}header,main{max-width:100%}header>span{font-size:13px}header button{font-size:9px;padding:5px}header{gap:5px;height:39px}#day{font-size:8px}.actions{width:33%;gap:4px}.actions button{min-height:22px;padding:4px 6px;font-size:9px}#catReview p{font-size:9px}}
+*{box-sizing:border-box}
+body{margin:0;background:#f1e8d9;color:#4b493e;font:16px/1.45 system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:#e7eee4;padding:10px 17px;border-radius:12px;box-shadow:0 3px 0 #b3c4af}
+button:hover{filter:brightness(1.04)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid #e29272;outline-offset:3px}
+[hidden]{display:none!important}
+header,main{max-width:min(1280px,calc((100dvh - 210px)*1.7778));margin:auto}
+header{display:flex;gap:14px;align-items:center;padding:12px 6px}
+header>span{font-size:23px;font-weight:750;letter-spacing:-.04em;margin-right:auto}
+header button{font-size:12px;padding:7px 12px}
+#day{font-size:12px;letter-spacing:.05em}
+#kitchen{position:relative;aspect-ratio:16/9;isolation:isolate;overflow:hidden;touch-action:none;border-radius:16px 16px 0 0;background:#e7d3b4}
+.room{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+#foods{position:absolute;inset:0;pointer-events:none;z-index:4}
+.food{position:absolute;width:15%;height:19%;transform:translate(-50%,-50%);padding:0;background:none;box-shadow:none;border-radius:0;touch-action:none;pointer-events:auto;transition:filter .15s}
+.food img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.food:hover{filter:brightness(1.08);scale:1.04}
+.food span{display:none}
+.drag{position:fixed;width:100px;height:90px;object-fit:contain;pointer-events:none;z-index:100;transform:translate(-50%,-50%)}
+#bowl{position:absolute;left:42%;top:75%;width:31%;height:36%;transform:translate(-50%,-50%);z-index:3;touch-action:none}
+#bowl .bowlArt{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#contents{position:absolute;inset:20% 20% 42%;z-index:2;display:flex;justify-content:center;align-items:center;flex-wrap:wrap}
+#contents img{width:28%;height:65%;object-fit:contain}
+#bowl svg{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:3}
+#bowl circle{fill:none;stroke:#d37755;stroke-width:2.5;stroke-dasharray:4 6}
+#mixLabel{position:absolute;top:100%;width:100%;font-size:13px;text-align:center;color:#514b3a}
+#mixLabel:empty{display:none}
+#cat{position:absolute;left:48%;top:auto;bottom:49%;width:22%;height:34%;transform:translateX(-50%);z-index:2}
+#catSprite{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+#speech,#catName,#guest,#preference,#order small{display:none!important}
+#order{position:absolute;left:79%;top:15%;width:15%;height:17%;z-index:4}
+#recipe{display:flex;align-items:center;justify-content:center;gap:3%;height:100%;flex-wrap:wrap}
+.order-icon{position:relative;width:30%;height:80%;max-height:95px}
+.order-icon img{width:100%;height:100%;object-fit:contain}
+.order-icon.complete img{opacity:.55}
+.order-icon span{position:absolute;right:0;top:5%;font-size:22px;color:#527942}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#fbf5e9;min-height:72px}
+.bar small{display:none}
+.bar p{margin:0;font-size:14px;max-width:600px}
+.actions{display:flex;gap:10px;flex-shrink:0}
+.primary{background:#df9077;box-shadow:0 3px 0 #b76b53;color:#fff}
+footer{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:8px 10px;gap:12px}
+footer button{font-size:12px;padding:5px 9px}
+footer span:nth-child(2){color:#847868}
+#progressPanel{display:flex;align-items:center;gap:12px;padding:9px 20px;background:#e5ecdd;font-size:12px}
+#xpBar{width:150px;height:11px;accent-color:#8aab80}
+#saveStatus{margin-left:auto;font-size:10px;color:#6c7662}
+dialog{border:0;border-radius:22px;background:#fff9ed;color:#4b493e;padding:32px;max-width:500px;width:90%;box-shadow:0 20px 80px #443c3344}
+dialog::backdrop{background:#4b524c77}
+dialog h2{font-size:28px;line-height:1.2}
+dialog li{margin-bottom:10px}
+#receipts p{border-bottom:1px dashed #d8c9b0;padding-bottom:8px}
+#delivery{position:absolute;left:28%;top:22%;z-index:9;padding:6px;background:#fff8e9;box-shadow:0 4px 12px #51422e33;animation:deliveryBob 1.6s infinite}
+#delivery img{display:block;width:85px;height:75px;object-fit:contain}
+#delivery small{font-size:10px}
+#unlockNotice{position:absolute;left:29%;top:17%;z-index:10;background:#fff3d5;border-radius:16px;padding:12px;pointer-events:none}
+#unlockNotice img{width:70px;height:60px;object-fit:contain}
+@keyframes deliveryBob{50%{transform:translateY(-5px)}
+}
+#cameraPanel{position:absolute;left:1%;top:2%;width:20%;z-index:20;background:#fff7e9;border-radius:12px;overflow:hidden;font:12px/1.4 system-ui}
+#cameraPanel video{display:block;width:100%;max-height:120px;object-fit:cover;transform:scaleX(-1)}
+#cameraOverlay{position:absolute;top:0;left:0;width:100%;height:calc(100% - 40px);pointer-events:none}
+#handStatus{padding:5px;min-height:40px}
+#handCursor{position:fixed;z-index:100;width:22px;height:22px;border:3px solid white;border-radius:50%;background:#82a66f;box-shadow:0 0 0 2px #59704d;transform:translate(-50%,-50%);pointer-events:none}
+#handCursor.grabbing{background:#e99d6b;scale:.8}
+@media(max-width:700px){header,main{max-width:100%}
+header{padding:8px;gap:7px;flex-wrap:wrap}
+header>span{font-size:19px}
+#day{font-size:10px}
+header button{font-size:11px}
+.bar{padding:12px;flex-direction:column;align-items:stretch}
+.actions button{flex:1}
+.bar p{font-size:12px}
+#progressPanel{flex-wrap:wrap;padding:8px;gap:7px}
+#saveStatus{width:100%;margin:0}
+footer span:nth-child(2){display:none}
+#mixLabel{font-size:10px}
+}
 
-/* Keep the seated torso behind the dish; animate only the tasting head. */
-#cat.eating #catSprite{clip-path:inset(68% 0 0 0)}
+.food{width:11%;height:18%}
+.food.locked img{filter:grayscale(1);opacity:.25}
+.food.locked::after{content:'🔒';position:absolute;left:38%;top:34%;font-size:18px}
+.food.locked{cursor:default;pointer-events:auto}
+.food.locked:hover{scale:1;filter:none}
+#bowl{left:47%;width:27%}
 
-/* Bowl floor sits below the rim, with the front wall in front of all food. */
-#contents{clip-path:ellipse(35% 17% at 50% 39%)}
+#contents{display:block;inset:20% 20% 43%;overflow:hidden;border-radius:50%;transform:none!important}
+#contents img{position:absolute;width:32%;height:62%;object-fit:contain;pointer-events:none;will-change:transform;filter:drop-shadow(0 2px 1px #675a3733)}
+#contents img:last-child{animation:portionDrop .32s ease-out}
+#mixture{position:absolute;left:23%;right:23%;top:32%;height:20%;z-index:1;border-radius:50%;background:radial-gradient(ellipse,#d8b875,#ccb07a 65%,transparent 72%);opacity:0;transition:opacity .2s;pointer-events:none}
+.drag{width:65px;height:60px;filter:drop-shadow(0 4px 3px #5c4a2a33)}
+@keyframes portionDrop{from{translate:0 -26px;opacity:.3}
+to{translate:0 0;opacity:1}
+}
+
+#contents{inset:17% 14% 41%;border-radius:50%;z-index:3}
+#contents img{width:49%;height:92%;mask-size:100% 100%;-webkit-mask-size:100% 100%;filter:drop-shadow(0 2px 1px #675a3722)}
+#mixture{left:17%;right:auto;top:24%;width:66%;height:31%;border-radius:50%;background:none;z-index:2;transition:opacity .15s;pointer-events:none}
+.drag{width:88px;height:80px}
+
+#cat{position:absolute}
+#catSprite{position:absolute;inset:0;animation:none!important;will-change:transform}
+.eating #catSprite,.happy #catSprite{animation:none}
+
+#guestProfile{display:flex;gap:12px;align-items:center;padding:5px 20px;background:#fbf5e9;border-top:1px solid #e6dcc9;font-size:12px}
+#profileName{font-weight:600}
+.favorite-label{color:#d88f79;margin-left:auto}
+#favoriteFoods{display:flex;gap:5px;height:30px}
+#favoriteFoods img{width:34px;height:30px;object-fit:contain}
+.future-favorite{opacity:.3;filter:grayscale(1)}
+header,main{max-width:min(1280px,calc((100dvh - 250px)*1.7778))}
+@media(max-width:700px){header,main{max-width:100%}
+#guestProfile{padding:5px 10px;gap:6px;font-size:11px}
+}
+
+#catReview{position:absolute;left:63%;top:35%;width:32%;padding:14px 18px;background:#fff7e9f5;border-radius:16px;box-shadow:0 5px 14px #5d4a3022;z-index:12;color:#54483d}
+#catReview strong{font-size:18px}
+#reviewStars{color:#d79546;letter-spacing:3px;font-size:19px}
+#catReview p{font-size:14px;line-height:1.45;margin:5px 0 0}
+.serving .food{opacity:.5;pointer-events:none}
+.serving #bowl{pointer-events:none}
+.serving #mixture{transition:opacity .6s}
+#bowl{will-change:left,top,width,height}
+@media(max-width:700px){#catReview{left:62%;width:35%;padding:7px;top:34%}
+#catReview strong{font-size:12px}
+#reviewStars{font-size:12px;letter-spacing:1px}
+#catReview p{font-size:10px}
+}
+
+#contents{inset:0;overflow:visible;border-radius:0;clip-path:ellipse(40% 19% at 50% 30%);z-index:3}
+#contents img{width:38%;height:46%;mask-size:100% 100%;-webkit-mask-size:100% 100%}
+#mixture{left:12%;top:12%;width:76%;height:36%;clip-path:ellipse(50% 50% at 50% 50%);border-radius:50%;z-index:2}
+#bowlFront{position:absolute;transform:translate(-50%,-50%);object-fit:contain;clip-path:polygon(0 31%,12% 43%,30% 53%,50% 56%,70% 53%,88% 43%,100% 31%,100% 100%,0 100%);z-index:6;pointer-events:none}
+#cat{transition:none}
+
+html,body{height:100%;overflow:hidden}
+body{padding:4px 8px}
+header,main{max-width:min(1280px,calc((100dvh - 150px)*1.7778))}
+header{height:46px;padding:5px 0;flex-wrap:nowrap}
+header>span{font-size:19px;white-space:nowrap}
+header button{font-size:11px;padding:6px 10px;white-space:nowrap}
+#day{font-size:10px;white-space:nowrap}
+#kitchen{overflow:hidden}
+.actions{position:absolute;left:47%;top:91%;width:29%;transform:translateX(-50%);z-index:25;display:flex;justify-content:center;gap:8px}
+.actions button{font-size:clamp(10px,1.1vw,14px);padding:7px 12px;min-height:30px;white-space:nowrap}
+.actions #action{min-width:65%}
+.bar{min-height:0;height:27px;padding:4px 10px;display:block;overflow:hidden}
+.bar p{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none}
+#guestProfile{height:28px;padding:2px 10px;overflow:hidden;white-space:nowrap}
+#favoriteFoods{height:24px}
+#favoriteFoods img{height:24px;width:28px}
+#progressPanel{height:25px;padding:3px 10px;white-space:nowrap;flex-wrap:nowrap;overflow:hidden;font-size:10px}
+#saveStatus{font-size:9px;width:auto;margin-left:auto}
+footer{height:22px;padding:2px 8px;font-size:10px}
+footer button{font-size:10px;padding:1px 6px;box-shadow:none}
+dialog{max-height:90dvh;overflow:auto}
+#bowl .bowlArt,#bowlFront{object-fit:fill}
+#contents img{width:25%;height:27%}
+#mixture{left:19%;top:19%;width:62%;height:24%;clip-path:ellipse(50% 50% at 50% 50%)}
+#bowl svg{inset:10% 17% 50%;width:66%;height:40%}
+#mixLabel{top:89%;font-size:11px}
+#catReview{z-index:20}
+#cameraPanel{max-width:180px}
+#cameraPanel video{max-height:100px}
+#handStatus{font-size:10px;min-height:30px}
+#delivery img{width:58px;height:50px}
+#delivery small{font-size:9px}
+@media(max-width:650px){body{padding:2px}
+header,main{max-width:100%}
+header>span{font-size:13px}
+header button{font-size:9px;padding:5px}
+header{gap:5px;height:39px}
+#day{font-size:8px}
+.actions{width:33%;gap:4px}
+.actions button{min-height:22px;padding:4px 6px;font-size:9px}
+#catReview p{font-size:9px}
+}
+
 #contents img{width:23%;height:22%;filter:none}
-#mixture{left:19%;top:29%;width:62%;height:23%}
-#catEatingHead{clip-path:polygon(8% 0,92% 0,92% 55%,78% 70%,58% 81%,58% 85%,45% 85%,45% 81%,23% 72%,8% 55%)}
 
-#cat.eating #catSprite{clip-path:none}
+#mixture{left:19%;top:29%;width:62%;height:23%}
+
 #mixture{left:11%;top:19%;width:78%;height:37%;clip-path:polygon(50% 4%,75% 10%,93% 28%,99% 53%,89% 82%,70% 95%,30% 95%,10% 82%,1% 53%,8% 28%,25% 10%);border-radius:0}
 
-/* Only the head extends over the back rim; no torso can emerge around the dish. */
-#cat.eating{visibility:hidden}#catEatingHead{visibility:visible}
-
-/* Seated cat stays behind the dish; the tongue reaches only its back lip. */
 #cat.eating{visibility:visible;clip-path:polygon(0 0,100% 0,100% 70%,83% 77%,76% 100%,24% 100%,17% 77%,0 70%)}
 
-/* The entire cat is behind the opaque bowl. Only the small mouth/tongue
-   patch can cross the back rim; the overlay never includes torso pixels. */
-#catEatingHead{clip-path:ellipse(9% 6% at 52% 79%);z-index:5}
-
-/* No detached mouth overlay; the complete pose stays behind the bowl. */
-#catEatingHead{display:none!important}
 #contents img{width:30%;height:29%}
 
-/* Whole ingredient silhouettes remain visible; only the front bowl wall occludes them. */
 #contents{clip-path:none;overflow:visible}
 
-#catSprite{transform-origin:50% 92%;will-change:transform}#catPrevious{display:none!important}
-@media(prefers-reduced-motion:reduce){#catSprite{transform:none!important}}
+#catSprite{transform-origin:50% 92%;will-change:transform}
+
+@media(prefers-reduced-motion:reduce){#catSprite{transform:none!important}
+}
+

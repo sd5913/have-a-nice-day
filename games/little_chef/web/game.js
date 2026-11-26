@@ -9,11 +9,6 @@ let stirTarget=0,stirPhase=0,buttonMixing=false;
 const SAVE_KEY='little-cat-kitchen-progress-v1';
 let savedProgress,storageOK=true;
 try{savedProgress=cleanProgress(JSON.parse(localStorage.getItem(SAVE_KEY)||'null'));}catch(e){savedProgress=cleanProgress(null);storageOK=false;}
-// One-time fresh playthrough requested after the first-version motion update.
-try{if(localStorage.getItem('little-cat-kitchen-fresh-start')!=='2026-11-26-motion-v1'){
- savedProgress=cleanProgress(null);localStorage.setItem(SAVE_KEY,JSON.stringify(savedProgress));
- localStorage.setItem('little-cat-kitchen-fresh-start','2026-11-26-motion-v1');
-}}catch(e){savedProgress=cleanProgress(null);storageOK=false;}
 function saveProgress(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(savedProgress));storageOK=true;}catch(e){storageOK=false;}$('#saveStatus').textContent=storageOK?'Progress saved on this browser':'Saving unavailable — keep this page open';}
 function renderProgress(){const next=nextMilestone(savedProgress);$('#xpLabel').textContent='XP '+savedProgress.xp;$('#xpBar').max=next?next.xp:90;$('#xpBar').value=savedProgress.xp;$('#nextUnlock').textContent=next?(availableBox(savedProgress)?'Delivery ready!':next.foods.join(' + ')+' at '+next.xp+' XP'):'All ingredients unlocked!';$('#delivery').hidden=!availableBox(savedProgress);const allowed=unlockedFoods(savedProgress);document.querySelectorAll('.food').forEach(b=>{const locked=!allowed.includes(b.dataset.name);b.hidden=false;b.disabled=locked;b.classList.toggle('locked',locked);b.setAttribute('aria-label',(locked?'Locked ingredient: ':'Drag ')+b.dataset.name);b.title=locked?'Unlock through experience':b.dataset.name;});$('#saveStatus').textContent=storageOK?'Saved on this browser':'Saving unavailable — progress lasts this session';}
 $('#delivery').onclick=()=>{if(!['ingredients','result','closed'].includes(stage)){setMessage('Finish this meal, then open your delivery.');return;}const box=claimBox(savedProgress);if(!box)return;saveProgress();renderProgress();const notice=$('#unlockNotice');notice.replaceChildren();for(const n of box.foods){const img=new Image();img.src=sprites[n];img.alt=n;notice.append(img);}notice.hidden=false;setMessage('Unlocked '+box.foods.join(' and ')+'! A matching customer will try the new ingredients.');};
@@ -28,7 +23,7 @@ function renderOrder(){const actual=count(added);$('#recipe').replaceChildren();
 
 function renderGuestProfile(){const g=current();$('#profileName').textContent=g.name+' · '+g.personality;$('#favoriteFoods').replaceChildren();for(const n of g.favorites){const img=new Image();img.src=portionSprites[n]||sprites[n];img.alt=n;img.title=n+(unlockedFoods(savedProgress).includes(n)?'':' — unlock later');img.className=unlockedFoods(savedProgress).includes(n)?'':'future-favorite';$('#favoriteFoods').append(img);}}
 
-function startGuest(){clock=0;const g=current();recipe=chooseRecipe(savedProgress,guestIndex,day);saveProgress();$('#unlockNotice').hidden=true;added=[];progress=0;stirTarget=0;stirPhase=0;$('#contents').style.transform='';$('#mixLabel').textContent='';cat.style.setProperty('--fur',g.fur);cat.style.setProperty('--stripe',g.stripe);$('#guest').textContent=g.name;$('#catName').textContent=g.type;$('#preference').textContent=g.likes;$('#speech').textContent='Hello! Could you make this for me?';$('#day').textContent=`DAY ${day} · GUEST ${guestIndex+1} / 5`;setStage('ingredients');renderOrder();renderProgress();renderGuestProfile();setMessage(g.greeting);}
+function startGuest(){clock=0;const g=current();recipe=chooseRecipe(savedProgress,guestIndex,day);saveProgress();$('#unlockNotice').hidden=true;added=[];progress=0;stirTarget=0;stirPhase=0;$('#contents').style.transform='';$('#mixLabel').textContent='';$('#guest').textContent=g.name;$('#catName').textContent=g.type;$('#preference').textContent=g.likes;$('#speech').textContent='Hello! Could you make this for me?';$('#day').textContent=`DAY ${day} · GUEST ${guestIndex+1} / 5`;setStage('ingredients');renderOrder();renderProgress();renderGuestProfile();setMessage((guestIndex>=guests.length?'Welcome back, '+g.name+'! ':'')+g.greeting);}
 function action(){if(stage==='ingredients'){if(added.length<2){setMessage('Add at least two portions first. Check the order above.');return;}setStage('stir');setMessage('Circle the bowl, or hold the button below it to mix.');$('#speech').textContent='That smells lovely!';$('#mixLabel').textContent='Mixing 0%';}else if(stage==='ready'){setStage('approach');$('#speech').textContent='On my way!';setMessage('Sliding your bowl to the guest.');}else if(stage==='result'){if(guestIndex===4){closeDay();}else{guestIndex++;startGuest();}}}
 function finishMeal(){if(stage!=='eat')return;let r=judge(recipe,added);const earned=r.correct?10:5;savedProgress.xp+=earned;saveProgress();receipts.push({name:current().name,earned,...r});setStage('result');cat.className=r.correct?'happy':'';$('#speech').textContent=r.correct?'Purrr! Just how I like it!':r.missing.length?'A little more '+r.missing.join(' and ')+' next time?':'A little too much, but thank you!';setMessage(r.correct?current().reaction:r.missing.length?'Missing or too few: '+r.missing.join(', ')+'. No points lost.':'Extra portions: '+r.extra.join(', ')+'. No points lost.');$('#score').textContent=`Satisfied guests: ${receipts.filter(r=>r.correct).length} / ${receipts.length}`;setMessage($('#message').textContent+' +'+earned+' XP'+(availableBox(savedProgress)?' · A new ingredient delivery is ready!':''));renderProgress();renderCatReview(r,earned);}
 
@@ -52,16 +47,15 @@ function animate(t){let dt=lastTime?Math.min((t-lastTime)/1000,.05):0;lastTime=t
 // Mouth positions measured in the registered 320x315 taste-pose canvases.
 const tasteMouths=[[182,258],[166,250],[164,255],[163,258]];
 function alignTastingMouth(){
- const overlay=$('#catEatingHead');cat.style.transform='translateX(-50%)';cat.style.zIndex='2';overlay.hidden=true;
+ cat.style.transform='translateX(-50%)';cat.style.zIndex='2';
  if(stage!=='eat')return;
- const rect=cat.getBoundingClientRect(),room=$('#kitchen').getBoundingClientRect(),bowl=$('#bowl').getBoundingClientRect();if(!rect.width||!bowl.width)return;
- const customer=guestIndex%4;overlay.querySelector('img').src=catTasteFrames[0][customer];
+ const rect=cat.getBoundingClientRect(),bowl=$('#bowl').getBoundingClientRect();if(!rect.width||!bowl.width)return;
+ const customer=guestIndex%guests.length;
  const scale=Math.min(rect.width/320,rect.height/315),mouth=tasteMouths[customer];
  const mx=rect.left+(rect.width-320*scale)/2+mouth[0]*scale,my=rect.bottom-315*scale+mouth[1]*scale;
  const lean=Math.min(1,stageTime/.65),ease=lean*lean*(3-2*lean);
  const dx=(bowl.left+bowl.width*.5-mx)*ease,dy=(bowl.top+bowl.height*.02-my)*ease;
  cat.style.transform=`translateX(-50%) translate(${dx}px,${dy}px)`;
- Object.assign(overlay.style,{left:(rect.left-room.left+dx)+'px',top:(rect.top-room.top+dy)+'px',width:rect.width+'px',height:rect.height+'px'});
 }
 
 const pureeColors={Fish:[164,160,139],Chicken:[220,164,139],Kibble:[154,111,68],Pumpkin:[224,163,68],Carrot:[231,147,67],Peas:[141,162,73],Turkey:[199,161,123],Salmon:[225,155,122],Egg:[231,198,105],Broccoli:[135,156,71],Shrimp:[230,167,139],Mushroom:[171,139,98]};

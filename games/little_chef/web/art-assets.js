@@ -34,7 +34,6 @@ function updateCatArt(){
  const variant=stage==='eat'?'taste':correct?'happy':'idle',key=customer+':'+pose+':'+variant;
  if(img.dataset.frame!==key){
   // No overlapping pose copies: crossfading two faces produced doubled eyes/ears.
-  const previous=$('#catPrevious');previous.hidden=true;
   img.src=variant==='taste'?catTasteFrames[0][customer]:variant==='happy'?catTasteFrames[1][customer]:catPoseFrames[customer][pose];img.dataset.frame=key;
  }
  const amplitude=[1.1,.4,.85,.55][customer],speed=[1.9,1.2,2.2,.95][customer];

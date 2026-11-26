@@ -26,7 +26,7 @@ Then visit http://localhost:8000/games/little_chef/web/ . On Windows, `py -m htt
 
 ## Progress
 
-Five customers per day. Six ingredients are initially available; ingredient deliveries unlock at 20, 50 and 90 XP. Perfect meals earn 10 XP; other meals earn 5 XP without a deduction. XP and claimed deliveries are saved in this browser. This release performs a one-time fresh start when first opened after the motion update. Restart day clears current orders, not saved XP.
+Five orders per day, served to four cat characters with a returning customer. Six ingredients are initially available; ingredient deliveries unlock at 20, 50 and 90 XP. Perfect meals earn 10 XP; other meals earn 5 XP without a deduction. XP and claimed deliveries are saved in this browser. Restart day clears current orders, not saved XP.
 
 ## Files to edit
 
@@ -36,7 +36,7 @@ Five customers per day. Six ingredients are initially available; ingredient deli
 - `style.css`: layout, bowl masking, visual layers and responsive sizing.
 - `hand.js`: browser hand tracking and mouse-compatible input events.
 - `assets/`: generated raster background, cat poses and ingredient sprites.
-- `Play.html`: generated standalone copy; update it after changing source files.
+- `Play.html`: generated standalone copy; rebuild it with `python3 build_standalone.py` after changing source files.
 
 The low-poly look uses raster artwork, not an interactive 3D model. Artwork was generated with OpenAI image generation and assembled into this prototype.
 
@@ -49,3 +49,7 @@ The low-poly look uses raster artwork, not an interactive 3D model. Artwork was 
 - A designed opening/start screen.
 
 This is a first prototype. The older Python implementation remains in the parent folder; root main.py does not launch this browser version.
+
+## Checks
+
+Run `node tests/regression.cjs` for order flow, quantities, saved XP, and hand-tracking recovery checks. Visual alignment and real-camera behavior still need browser testing.

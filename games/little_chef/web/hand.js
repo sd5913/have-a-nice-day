@@ -31,7 +31,7 @@ if(!filtered)filtered={x,y};else{filtered.x+=(x-filtered.x)*.4;filtered.y+=(y-fi
 cursor.hidden=paused;const screen=$('main').getBoundingClientRect();cursor.style.left=(screen.left+filtered.x*screen.width)+'px';cursor.style.top=(screen.top+filtered.y*screen.height)+'px';cursor.classList.toggle('grabbing',state.pinched);
 if(paused){loseHand();handStatus.textContent='Close the instructions to play.';}else{
 if(!state.pinched)armed=true;
-if(stage==='stir'){if(state.stir){if(!wasStir)lastAngle=null;handEvent('pointermove',filtered.x,filtered.y,true);}else lastAngle=null;wasStir=state.stir;heldPinch=false;handStatus.textContent=state.stir?'Stir gesture OK — circle the bowl.':'Bring fingers together, or pinch, then circle the bowl.';}
+if(stage==='stir'){if(!armed){lastAngle=null;wasStir=false;handStatus.textContent='Open your hand once to resume stirring.';}else if(state.stir){if(!wasStir)lastAngle=null;handEvent('pointermove',filtered.x,filtered.y,true);}else lastAngle=null;wasStir=armed&&state.stir;heldPinch=false;if(armed)handStatus.textContent=state.stir?'Stir gesture OK — circle the bowl.':'Bring fingers together, or pinch, then circle the bowl.';}
 else{wasStir=false;const down=state.pinched&&armed;
 if(down&&!heldPinch){const target=handEvent('pointerdown',filtered.x,filtered.y,true);const b=target.closest('button');if(b&&b.id!=='cameraButton'&&!b.classList.contains('food')&&!b.disabled)b.click();}
 if(down)handEvent('pointermove',filtered.x,filtered.y,true);
