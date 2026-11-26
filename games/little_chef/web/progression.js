@@ -1,0 +1,16 @@
+'use strict';
+const STARTER=['Chicken','Turkey','Carrot','Fish','Pumpkin','Peas'];
+const MILESTONES=[{xp:20,foods:['Egg','Broccoli']},{xp:50,foods:['Salmon','Kibble']},{xp:90,foods:['Shrimp','Mushroom']}];
+function cleanProgress(raw){raw=raw&&typeof raw==='object'?raw:{};return {xp:Number.isSafeInteger(raw.xp)&&raw.xp>=0?Math.min(raw.xp,1000000):0,claimed:Array.isArray(raw.claimed)?[...new Set(raw.claimed.filter(n=>MILESTONES.some(m=>m.xp===n)))]:[],featured:typeof raw.featured==='string'&&MILESTONES.some(m=>m.foods.includes(raw.featured))?raw.featured:null};}
+function unlockedFoods(p){return [...STARTER,...MILESTONES.filter(m=>p.claimed.includes(m.xp)).flatMap(m=>m.foods)];}
+function availableBox(p){return MILESTONES.find(m=>p.xp>=m.xp&&!p.claimed.includes(m.xp))||null;}
+function nextMilestone(p){return MILESTONES.find(m=>!p.claimed.includes(m.xp))||null;}
+function claimBox(p){const box=availableBox(p);if(!box)return null;p.claimed.push(box.xp);p.featured=box.foods[0];return box;}
+const CAT_PROFILES=[
+ {name:'Mochi',personality:'Friendly foodie',favorites:['Chicken','Salmon'],accepts:['Chicken','Turkey','Carrot','Fish','Pumpkin','Peas','Egg','Salmon','Kibble','Shrimp'],greeting:'Mochi loves hearty meals and often asks for seconds.',recipes:[['Chicken','Chicken','Turkey'],['Chicken','Fish','Turkey'],['Chicken','Egg','Turkey'],['Salmon','Chicken','Pumpkin']],reaction:'Mochi lifts a paw: another serving, please!'},
+ {name:'Pepper',personality:'Quiet and particular',favorites:['Fish','Salmon'],accepts:['Fish','Salmon','Turkey','Shrimp'],greeting:'Pepper quietly watches. Simple fish dishes are the favorite.',recipes:[['Fish','Fish','Turkey'],['Fish','Turkey'],['Salmon','Turkey'],['Shrimp','Fish','Turkey']],reaction:'Pepper gives you a slow, approving blink.'},
+ {name:'Maple',personality:'Curious explorer',favorites:['Pumpkin','Peas','Broccoli','Mushroom'],accepts:['Pumpkin','Peas','Carrot','Broccoli','Mushroom','Turkey','Chicken','Fish','Egg','Salmon','Shrimp','Kibble'],greeting:'Maple is curious about colorful vegetables and new ingredients.',recipes:[['Pumpkin','Carrot','Peas'],['Pumpkin','Peas','Turkey'],['Broccoli','Carrot','Turkey'],['Mushroom','Pumpkin','Peas']],reaction:'Maple tilts their head, delighted by the new flavors.'},
+ {name:'Cloud',personality:'Sleepy and gentle',favorites:['Turkey','Egg'],accepts:['Turkey','Egg','Chicken','Pumpkin'],greeting:'Cloud is a little sleepy and likes small, simple turkey-and-egg meals.',recipes:[['Chicken','Turkey'],['Turkey','Turkey','Pumpkin'],['Egg','Turkey'],['Egg','Turkey','Turkey']],reaction:'Cloud closes their eyes and settles into a contented nap.'}
+];
+function chooseRecipe(p,guest,day){const allowed=unlockedFoods(p),profile=CAT_PROFILES[guest%4];const pools=profile.recipes.filter(r=>r.every(n=>allowed.includes(n)));let recipe=pools[(day-1+Math.floor(guest/4))%pools.length].slice();if(p.featured&&allowed.includes(p.featured)&&profile.accepts.includes(p.featured)){const favorite=profile.favorites.find(n=>allowed.includes(n)&&n!==p.featured)||'Turkey';recipe=[p.featured,favorite];if(guest%4===0)recipe.push(favorite);p.featured=null;}return recipe;}
+if(typeof module!=='undefined')module.exports={cleanProgress,unlockedFoods,availableBox,nextMilestone,claimBox,chooseRecipe,CAT_PROFILES};

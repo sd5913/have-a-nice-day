@@ -1,3 +1,11 @@
+# Current browser prototype
+
+The latest Little Cat Kitchen version is in **[web/](web/README.md)**. Download the repository and open **web/Play.html** in Chrome or Edge. It includes the low-poly kitchen scene, multiple cat customers, XP-based ingredient unlocks, and mouse/optional browser hand controls.
+
+The Python prototype below is retained for reference. Its commands launch the older version.
+
+---
+
 # Little Cat Chef
 
 Pick ingredients from the open fridge and low table, follow the cat’s order and quantities, stir the bowl, and call the cat to taste the meal. A correct meal earns **Bond +1**. Incorrect meals never reduce bond. New orders and R (retry) keep the accumulated bond during this session.
