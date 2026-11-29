@@ -1,125 +1,180 @@
 
 // ========================================
-// Little Cat Kitchen
-// Opening UI & Interaction Design
+// LITTLE CAT KITCHEN
+// UI/UX & Animation Design
 // Author: Chang Shu
-// Version: 0.1
+// Version: 0.3 - Integration Bug Fix
 // ========================================
 
 (() => {
     "use strict";
 
-    // UI Elements
+    // 01. UI ELEMENTS
+
     const menu = document.getElementById("main-menu");
     const playButton = document.getElementById("menu-play");
     const helpButton = document.getElementById("menu-help");
     const settingsButton = document.getElementById("menu-settings");
 
     const intro = document.getElementById("intro");
+    const beginButton = document.getElementById("begin");
+
     const settings = document.getElementById("menu-settings-dialog");
+
     const settingsClose = document.getElementById("menu-settings-close");
 
     const gameHelp = document.getElementById("help");
     const cameraButton = document.getElementById("cameraButton");
 
-    let gameReady = false;
     let startingGame = false;
+    let transitioning = false;
 
-    playButton.disabled = true;
+    // 02. GAME READINESS
 
-    // Wait for gameplay assets to finish loading
-    document.addEventListener("kitchen-ready", () => {
-        gameReady = true;
+    function isGameReady() {
+
+        return window.kitchenReady === true ||
+            document.querySelectorAll("#foods .food").length > 0;
+
+    }
+
+    function enablePlay() {
+
         playButton.disabled = false;
 
-        console.log("[UI] Gameplay module ready");
-    });
+        console.log("[UI] Gameplay ready. Play enabled.");
 
-    // Play Button
+    }
+
+    playButton.disabled = !isGameReady();
+
+    document.addEventListener("kitchen-ready", enablePlay);
+
+    // Check again in case the game loaded before the UI
+
+    if (isGameReady()) {
+        enablePlay();
+    }
+
+    // 03. PLAY BUTTON
+
     playButton.addEventListener("click", () => {
 
-        if (!gameReady || startingGame) return;
+        if (!isGameReady() || transitioning) {
+            return;
+        }
 
         startingGame = true;
 
-        document.getElementById("begin").textContent = "Let's Cook!";
+        beginButton.textContent = "Let's Cook!";
 
-        gameHelp.click();
+        if (!intro.open) {
+            gameHelp.click();
+        }
+
+        console.log("[UI] Play selected.");
 
     });
 
-    // How to Play Button
+    // 04. HOW TO PLAY
+
     helpButton.addEventListener("click", () => {
+
+        if (transitioning) return;
 
         startingGame = false;
 
-        document.getElementById("begin").textContent = "Back";
+        beginButton.textContent = "Back";
 
-        gameHelp.click();
+        if (!intro.open) {
+            gameHelp.click();
+        }
+
+        console.log("[UI] Instructions opened.");
 
     });
 
-    // Settings Button
+    // 05. SETTINGS
+
     settingsButton.addEventListener("click", () => {
+
+        if (transitioning) return;
 
         if (!settings.open) {
             settings.showModal();
         }
 
+        console.log("[UI] Settings opened.");
+
     });
 
-    // Close Settings
     settingsClose.addEventListener("click", () => {
 
         settings.close();
 
     });
 
-    // Prevent accidental dismissal when starting
+    // 06. CANCEL INSTRUCTIONS
+
     intro.addEventListener("cancel", () => {
+
         startingGame = false;
+
     });
 
-    // Handle instruction confirmation
+    // 07. START GAMEPLAY
+
     intro.addEventListener("close", () => {
 
         if (menu.hidden) return;
 
         if (!startingGame) {
+
             paused = true;
             return;
+
         }
 
         startingGame = false;
+        transitioning = true;
+
         paused = true;
 
+        const selectedMode = document.querySelector(
+            'input[name="menu-input"]:checked'
+        );
+
+        if (
+            selectedMode &&
+            selectedMode.value === "hand" &&
+            cameraButton.textContent.includes("Enable")
+        ) {
+            cameraButton.click();
+        }
+
         menu.classList.add("menu-exit");
+
+        const reduceMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
 
         setTimeout(() => {
 
             menu.hidden = true;
+
             paused = false;
+            transitioning = false;
 
-            document.getElementById("begin").textContent = "Let's Cook!";
+            beginButton.textContent = "Let's Cook!";
 
-            const selectedMode = document.querySelector(
-                'input[name="menu-input"]:checked'
-            );
+            console.log("[UI] Gameplay successfully started.");
 
-            if (
-                selectedMode &&
-                selectedMode.value === "hand" &&
-                cameraButton.textContent.includes("Enable")
-            ) {
-                cameraButton.click();
-            }
-
-            console.log("[UI] Gameplay started");
-
-        }, 600);
+        }, reduceMotion ? 0 : 600);
 
     });
 
-    console.log("[UI] Opening interface initialized");
+    // 08. INITIALIZATION COMPLETE
+
+    console.log("[UI] Opening interface initialized.");
 
 })();
