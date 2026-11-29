@@ -1,50 +1,124 @@
-# Have a Nice Day
+# Little Cat Kitchen
 
-A virtual cat game controlled by hand gestures. Use your webcam to play short games with a cat and build a bond over time.
+## Game Concept
 
-## Mini Games
+Little Cat Kitchen is a gesture-based 3D cozy cooking game that combines natural hand interaction, virtual pet experiences, and casual cooking gameplay.
 
-| Game | How to play |
+Players take on the role of a chef in a small cat restaurant, preparing personalized meals for different cat customers. Using real-time webcam-based hand tracking, players can select, grab, move, and mix ingredients to fulfill customer orders.
+
+The game aims to create a warm, relaxing, and emotionally engaging experience through intuitive interaction, playful characters, and a cozy low-poly 3D environment.
+
+## Core Gameplay
+
+Players complete cooking orders through a continuous gameplay loop:
+
+1. Welcome a cat customer.
+2. Check the customer's food order and preferences.
+3. Select and grab ingredients using hand gestures.
+4. Place the ingredients into the cooking bowl.
+5. Mix the ingredients and serve the meal.
+6. Receive customer feedback, star ratings, and experience points.
+7. Welcome the next customer and unlock new ingredients.
+
+## Key Features
+
+### Gesture-Based Interaction
+
+Real-time webcam-based hand tracking allows players to interact with virtual objects through natural hand movements without requiring additional physical controllers.
+
+### Interactive Cooking System
+
+Players select, grab, move, and combine different ingredients according to customer orders.
+
+### Cat Character System
+
+Different cat customers have unique appearances, personalities, food preferences, and reactions, creating a more personalized and emotionally engaging experience.
+
+### Order and Feedback System
+
+Visual order boards communicate customer requirements. After serving a meal, players receive star ratings and personalized feedback from the cat customer.
+
+### Progression System
+
+Players earn experience points by completing orders, allowing them to unlock additional ingredients and expand their cooking possibilities.
+
+### Alternative Control System
+
+The game supports both hand gesture interaction and traditional mouse controls to improve accessibility and flexibility.
+
+## Interaction Design
+
+| Interaction | Function |
 | --- | --- |
-| **Little Cat Chef** | Pinch to pick up ingredients, stir them in a bowl, and serve the meal to the cat. |
-| **Hide and Seek** | Pinch and drag objects to look for the cat. Watch for a moving tail or listen for a sound. |
-| **Ball Rally** | Receive the ball, pinch to hold it, and release to roll it back to the cat. |
-| **Catch Together** | Move your hand left and right to steer a basket and catch toy fish dropped by the cat. |
+| Hand Movement | Control the virtual cursor |
+| Pinch | Grab an ingredient |
+| Hold and Move | Move the selected ingredient |
+| Release | Drop the ingredient into the bowl |
+| Mix Ingredients | Combine the selected ingredients |
+| Serve | Deliver the prepared meal to the customer |
 
-## How It Works
+## Visual & Art Direction
 
-- **OpenCV** captures video from the webcam.
-- **MediaPipe Hand Landmarker** detects hand landmarks.
-- A shared gesture module turns those landmarks into game inputs, such as hand position, pinch, and release.
+- Low-poly 3D visual style
+- Warm and soft color palette
+- Cozy kitchen environment
+- Stylized cat characters
+- Interactive food and ingredient assets
+- Playful UI elements
+- Character animations and visual feedback
 
-## Project Structure
+The visual direction emphasizes comfort, warmth, simplicity, and emotional connection rather than competition or time pressure.
 
-- `main.py` — Starts the camera prototype.
-- `utils/gesture_tracker.py` — Shared hand tracking module.
-- `games/` — One folder for each mini game.
-- `requirements.txt` — Python dependencies.
+## Audio & Visual Experience
 
-## Getting Started
+Sound effects, character reactions, animations, and visual feedback are designed to strengthen the connection between player actions and the virtual environment.
 
-From the repository root, install the dependencies and run the camera test:
+These elements contribute to an intuitive, responsive, and immersive cooking experience.
 
-```bash
-python3 -m pip install -r requirements.txt
-python3 main.py
-```
+## Design Objectives
 
-Allow camera access when prompted. Press **Q** to close the test window.
+- Explore natural interaction through computer vision and hand tracking.
+- Create an intuitive and accessible gesture-based gameplay experience.
+- Encourage emotional engagement through virtual cat characters.
+- Integrate game mechanics, UI/UX design, animation, and audiovisual feedback.
+- Develop a cohesive and enjoyable cozy gaming experience.
 
 ## Development Status
 
-- [x] Open the webcam and display a live preview.
-- [ ] Integrate and test hand tracking, pinch, and release.
-- [ ] Build **Catch Together** as the first playable game.
-- [ ] Add the other three mini games and shared bond progression.
+- [x] Game concept and creative direction
+- [x] Game cover design
+- [x] Main menu visual design
+- [x] Low-poly 3D environment
+- [x] Cat character design
+- [x] Food and ingredient assets
+- [x] Core cooking mechanics
+- [x] Real-time hand tracking
+- [x] Customer order system
+- [x] Customer feedback and rating system
+- [x] Experience and ingredient progression
+- [x] Alternative mouse controls
+- [x] Sound effects
+- [ ] Opening instruction interface
+- [ ] UI/UX refinement
+- [ ] Animation and visual effects refinement
+- [ ] Game ending interface
+- [ ] Playtesting and final optimization
 
-## Team
+## Team & Responsibilities
 
-- Chang Shu- Hide And Seek 
-- Li Xinyang- Little Cat Chef
-- Lin Tianmiao- Catch Fish
-- Lindes- Ball Rally
+| Team Member | Roles & Responsibilities |
+| --- | --- |
+| **Chang Shu** | UI/UX Design, Game Interface Design & Animation Design |
+| **Li Xinyang** | Game Art Design, Game Programming & Hand Gesture Tracking |
+| **Lin Tian Miao** | Visual Effects (VFX) & Sound Design (SFX) |
+| **Lindes** |
+
+## Academic Project
+
+**Course:** SD5913
+
+**Programme:** MSc in Innovative Multimedia Entertainment
+
+**Institution:** The Hong Kong Polytechnic University
+
+**Year:** 2026
