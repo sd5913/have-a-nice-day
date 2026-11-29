@@ -1,144 +1,1138 @@
+
 'use strict';
+
 const guests=CAT_PROFILES.map(p=>({...p,type:p.personality,likes:p.greeting}));
 const names=['Fish','Chicken','Kibble','Pumpkin','Carrot','Peas','Turkey','Salmon','Egg','Broccoli','Shrimp','Mushroom'];
 const positions=[[7,65],[18,65],[7,85],[18,85],[65,65],[89,65],[77,85],[89,85],[29,65],[29,85],[65,85],[77,65]];
-const $=s=>document.querySelector(s),cat=$('#cat');let guestIndex=0,day=1,stage='ingredients',added=[],recipe=[],receipts=[],progress=0,lastAngle=null,direction=0,travel=0,drag=null,clock=0,stageTime=0,lastTime=0,paused=false;
+
+const $=s=>document.querySelector(s),cat=$('#cat');
+
+let guestIndex=0,day=1,stage='ingredients',added=[],recipe=[],receipts=[],progress=0,lastAngle=null,direction=0,travel=0,drag=null,clock=0,stageTime=0,lastTime=0,paused=false;
+
 const sprites={};
 const portionSprites={};
+
 let stirTarget=0,stirPhase=0,buttonMixing=false;
+
 const SAVE_KEY='little-cat-kitchen-progress-v1';
+
 let savedProgress,storageOK=true;
-try{savedProgress=cleanProgress(JSON.parse(localStorage.getItem(SAVE_KEY)||'null'));}catch(e){savedProgress=cleanProgress(null);storageOK=false;}
-function saveProgress(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(savedProgress));storageOK=true;}catch(e){storageOK=false;}$('#saveStatus').textContent=storageOK?'Progress saved on this browser':'Saving unavailable — keep this page open';}
-function renderProgress(){const next=nextMilestone(savedProgress);$('#xpLabel').textContent='XP '+savedProgress.xp;$('#xpBar').max=next?next.xp:90;$('#xpBar').value=savedProgress.xp;$('#nextUnlock').textContent=next?(availableBox(savedProgress)?'Delivery ready!':next.foods.join(' + ')+' at '+next.xp+' XP'):'All ingredients unlocked!';$('#delivery').hidden=!availableBox(savedProgress);const allowed=unlockedFoods(savedProgress);document.querySelectorAll('.food').forEach(b=>{const locked=!allowed.includes(b.dataset.name);b.hidden=false;b.disabled=locked;b.classList.toggle('locked',locked);b.setAttribute('aria-label',(locked?'Locked ingredient: ':'Drag ')+b.dataset.name);b.title=locked?'Unlock through experience':b.dataset.name;});$('#saveStatus').textContent=storageOK?'Saved on this browser':'Saving unavailable — progress lasts this session';}
-$('#delivery').onclick=()=>{if(!['ingredients','result','closed'].includes(stage)){setMessage('Finish this meal, then open your delivery.');return;}const box=claimBox(savedProgress);if(!box)return;saveProgress();renderProgress();const notice=$('#unlockNotice');notice.replaceChildren();for(const n of box.foods){const img=new Image();img.src=sprites[n];img.alt=n;notice.append(img);}notice.hidden=false;setMessage('Unlocked '+box.foods.join(' and ')+'! A matching customer will try the new ingredients.');};
 
-function count(a){return a.reduce((r,n)=>(r[n]=(r[n]||0)+1,r),{});}
-function judge(wanted,actual){const w=count(wanted),a=count(actual);return {correct:names.every(n=>(w[n]||0)===(a[n]||0)),missing:names.filter(n=>(a[n]||0)<(w[n]||0)),extra:names.filter(n=>(a[n]||0)>(w[n]||0))};}
-function current(){return guests[guestIndex%guests.length];}
-function setMessage(s){$('#message').textContent=s;}
-function setStage(s){stage=s;stageTime=0;lastAngle=null;direction=0;travel=0;cat.className='';$('#bowl svg:not(.bowlDrawing)').style.display=s==='stir'?'block':'none';$('#catReview').hidden=s!=='result';$('#kitchen').classList.toggle('serving',['approach','eat','result'].includes(s));$('#undo').disabled=s!=='ingredients'||!added.length;const labels={ingredients:'Mix ingredients',stir:'Hold to mix',ready:'Serving shortly…',approach:'Sliding the bowl…',eat:'Taste testing…',result:guestIndex===4?'Close kitchen':'Next guest',closed:'Kitchen closed'};$('#action').textContent=labels[s];$('#action').disabled=['ready','approach','eat','closed'].includes(s);$('#step').textContent={ingredients:'1 · PREPARE THE ORDER',stir:'2 · MIX WITH CARE',ready:'3 · DINNER IS READY',approach:'3 · SERVING',eat:'3 · A LITTLE TASTE',result:'4 · CUSTOMER REVIEW',closed:'SEE YOU NEXT TIME'}[s];}
-function renderOrder(){const actual=count(added);$('#recipe').replaceChildren();for(const n of recipe){const slot=document.createElement('div');slot.className='order-icon';const img=new Image();img.src=portionSprites[n]||sprites[n];img.alt=n;slot.append(img);if(actual[n]>0){slot.classList.add('complete');actual[n]--;const tick=document.createElement('span');tick.textContent='✓';slot.append(tick);}$('#recipe').append(slot);}$('#contents').replaceChildren();added.forEach(n=>{const i=new Image();i.src=portionSprites[n]||sprites[n];i.alt=n;i.className='bowl-piece';i.dataset.index=String($('#contents').children.length);$('#contents').append(i);});$('#undo').disabled=stage!=='ingredients'||!added.length;}
+try {
+    savedProgress=cleanProgress(JSON.parse(localStorage.getItem(SAVE_KEY)||'null'));
+} catch(e) {
+    savedProgress=cleanProgress(null);
+    storageOK=false;
+}
+
+function saveProgress(){
+    try{
+        localStorage.setItem(SAVE_KEY,JSON.stringify(savedProgress));
+        storageOK=true;
+    }catch(e){
+        storageOK=false;
+    }
+
+    $('#saveStatus').textContent=storageOK
+        ?'Progress saved on this browser'
+        :'Saving unavailable — keep this page open';
+}
+
+function renderProgress(){
+    const next=nextMilestone(savedProgress);
+
+    $('#xpLabel').textContent='XP '+savedProgress.xp;
+    $('#xpBar').max=next?next.xp:90;
+    $('#xpBar').value=savedProgress.xp;
+
+    $('#nextUnlock').textContent=next
+        ?(availableBox(savedProgress)
+            ?'Delivery ready!'
+            :next.foods.join(' + ')+' at '+next.xp+' XP')
+        :'All ingredients unlocked!';
+
+    $('#delivery').hidden=!availableBox(savedProgress);
+
+    const allowed=unlockedFoods(savedProgress);
+
+    document.querySelectorAll('.food').forEach(b=>{
+        const locked=!allowed.includes(b.dataset.name);
+
+        b.hidden=false;
+        b.disabled=locked;
+        b.classList.toggle('locked',locked);
+        b.setAttribute('aria-label',(locked?'Locked ingredient: ':'Drag ')+b.dataset.name);
+        b.title=locked?'Unlock through experience':b.dataset.name;
+    });
+
+    $('#saveStatus').textContent=storageOK
+        ?'Saved on this browser'
+        :'Saving unavailable — progress lasts this session';
+}
+
+$('#delivery').onclick=()=>{
+    if(!['ingredients','result','closed'].includes(stage)){
+        setMessage('Finish this meal, then open your delivery.');
+        return;
+    }
+
+    const box=claimBox(savedProgress);
+
+    if(!box)return;
+
+    saveProgress();
+    renderProgress();
+
+    const notice=$('#unlockNotice');
+
+    notice.replaceChildren();
+
+    for(const n of box.foods){
+        const img=new Image();
+
+        img.src=sprites[n];
+        img.alt=n;
+
+        notice.append(img);
+    }
+
+    notice.hidden=false;
+
+    setMessage('Unlocked '+box.foods.join(' and ')+'! A matching customer will try the new ingredients.');
+};
+
+function count(a){
+    return a.reduce((r,n)=>(r[n]=(r[n]||0)+1,r),{});
+}
+
+function judge(wanted,actual){
+    const w=count(wanted),a=count(actual);
+
+    return {
+        correct:names.every(n=>(w[n]||0)===(a[n]||0)),
+        missing:names.filter(n=>(a[n]||0)<(w[n]||0)),
+        extra:names.filter(n=>(a[n]||0)>(w[n]||0))
+    };
+}
+
+function current(){
+    return guests[guestIndex%guests.length];
+}
+
+function setMessage(s){
+    $('#message').textContent=s;
+}
+
+function setStage(s){
+    stage=s;
+    stageTime=0;
+    lastAngle=null;
+    direction=0;
+    travel=0;
+
+    cat.className='';
+
+    $('#bowl svg:not(.bowlDrawing)').style.display=s==='stir'?'block':'none';
+
+    $('#catReview').hidden=s!=='result';
+
+    $('#kitchen').classList.toggle(
+        'serving',
+        ['approach','eat','result'].includes(s)
+    );
+
+    $('#undo').disabled=s!=='ingredients'||!added.length;
+
+    const labels={
+        ingredients:'Mix ingredients',
+        stir:'Hold to mix',
+        ready:'Serving shortly…',
+        approach:'Sliding the bowl…',
+        eat:'Taste testing…',
+        result:guestIndex===4?'Close kitchen':'Next guest',
+        closed:'Kitchen closed'
+    };
+
+    $('#action').textContent=labels[s];
+
+    $('#action').disabled=[
+        'ready','approach','eat','closed'
+    ].includes(s);
+
+    $('#step').textContent={
+        ingredients:'1 · PREPARE THE ORDER',
+        stir:'2 · MIX WITH CARE',
+        ready:'3 · DINNER IS READY',
+        approach:'3 · SERVING',
+        eat:'3 · A LITTLE TASTE',
+        result:'4 · CUSTOMER REVIEW',
+        closed:'SEE YOU NEXT TIME'
+    }[s];
+}
+
+function renderOrder(){
+    const actual=count(added);
+
+    $('#recipe').replaceChildren();
+
+    for(const n of recipe){
+        const slot=document.createElement('div');
+
+        slot.className='order-icon';
+
+        const img=new Image();
+
+        img.src=portionSprites[n]||sprites[n];
+        img.alt=n;
+
+        slot.append(img);
+
+        if(actual[n]>0){
+            slot.classList.add('complete');
+
+            actual[n]--;
+
+            const tick=document.createElement('span');
+
+            tick.textContent='✓';
+
+            slot.append(tick);
+        }
+
+        $('#recipe').append(slot);
+    }
+
+    $('#contents').replaceChildren();
+
+    added.forEach(n=>{
+        const i=new Image();
+
+        i.src=portionSprites[n]||sprites[n];
+        i.alt=n;
+        i.className='bowl-piece';
+        i.dataset.index=String($('#contents').children.length);
+
+        $('#contents').append(i);
+    });
+
+    $('#undo').disabled=stage!=='ingredients'||!added.length;
+}
+
+function renderGuestProfile(){
+    const g=current();
+
+    $('#profileName').textContent=g.name+' · '+g.personality;
+
+    $('#favoriteFoods').replaceChildren();
+
+    for(const n of g.favorites){
+        const img=new Image();
+
+        img.src=portionSprites[n]||sprites[n];
+        img.alt=n;
+
+        img.title=n+(unlockedFoods(savedProgress).includes(n)?'':' — unlock later');
+
+        img.className=unlockedFoods(savedProgress).includes(n)
+            ?''
+            :'future-favorite';
+
+        $('#favoriteFoods').append(img);
+    }
+}
+
+function startGuest(){
+    clock=0;
+
+    const g=current();
+
+    recipe=chooseRecipe(savedProgress,guestIndex,day);
+
+    saveProgress();
+
+    $('#unlockNotice').hidden=true;
+
+    added=[];
+    progress=0;
+    stirTarget=0;
+    stirPhase=0;
+
+    $('#contents').style.transform='';
+    $('#mixLabel').textContent='';
+    $('#guest').textContent=g.name;
+    $('#catName').textContent=g.type;
+    $('#preference').textContent=g.likes;
+
+    $('#speech').textContent='Hello! Could you make this for me?';
+
+    $('#day').textContent=`DAY ${day} · GUEST ${guestIndex+1} / 5`;
+
+    setStage('ingredients');
+
+    renderOrder();
+    renderProgress();
+    renderGuestProfile();
+
+    setMessage(
+        (guestIndex>=guests.length?'Welcome back, '+g.name+'! ':'')+g.greeting
+    );
+}
+
+function action(){
+    if(stage==='ingredients'){
+
+        if(added.length<2){
+            setMessage('Add at least two portions first. Check the order above.');
+            return;
+        }
+
+        setStage('stir');
+
+        setMessage('Circle the bowl, or hold the button below it to mix.');
+
+        $('#speech').textContent='That smells lovely!';
+        $('#mixLabel').textContent='Mixing 0%';
+
+    }else if(stage==='ready'){
+
+        setStage('approach');
+
+        $('#speech').textContent='On my way!';
+
+        setMessage('Sliding your bowl to the guest.');
+
+    }else if(stage==='result'){
+
+        if(guestIndex===4){
+            closeDay();
+        }else{
+            guestIndex++;
+            startGuest();
+        }
+    }
+}
+
+function finishMeal(){
+    if(stage!=='eat')return;
+
+    let r=judge(recipe,added);
+
+    const earned=r.correct?10:5;
+
+    savedProgress.xp+=earned;
+
+    saveProgress();
+
+    receipts.push({
+        name:current().name,
+        earned,
+        ...r
+    });
+
+    setStage('result');
+
+    cat.className=r.correct?'happy':'';
+
+    $('#speech').textContent=r.correct
+        ?'Purrr! Just how I like it!'
+        :r.missing.length
+            ?'A little more '+r.missing.join(' and ')+' next time?'
+            :'A little too much, but thank you!';
+
+    setMessage(
+        r.correct
+            ?current().reaction
+            :r.missing.length
+                ?'Missing or too few: '+r.missing.join(', ')+'. No points lost.'
+                :'Extra portions: '+r.extra.join(', ')+'. No points lost.'
+    );
+
+    $('#score').textContent=`Satisfied guests: ${receipts.filter(r=>r.correct).length} / ${receipts.length}`;
+
+    setMessage(
+        $('#message').textContent+' +'+earned+' XP'+
+        (availableBox(savedProgress)
+            ?' · A new ingredient delivery is ready!'
+            :'')
+    );
+
+    renderProgress();
+    renderCatReview(r,earned);
+}
+
+function serviceBowlLayout(mode,t){
+    const v=mode==='approach'
+        ?Math.max(0,Math.min(1,t/1.4))
+        :['eat','result','closed'].includes(mode)?1:0;
+
+    const ease=v*v*(3-2*v);
+
+    return {
+        x:47+ease,
+        y:73-19*ease,
+        width:27-9*ease,
+        height:32-10*ease
+    };
+}
+
+function renderServiceBowl(){
+    const p=serviceBowlLayout(stage,stageTime);
+    const bowl=$('#bowl');
+
+    bowl.style.left=p.x+'%';
+    bowl.style.top=p.y+'%';
+    bowl.style.width=p.width+'%';
+    bowl.style.height=p.height+'%';
+
+    const front=$('#bowlFront');
+
+    front.style.left=p.x+'%';
+    front.style.top=p.y+'%';
+    front.style.width=p.width+'%';
+    front.style.height=p.height+'%';
+
+    if(['approach','eat','result'].includes(stage)){
+        $('#mixLabel').textContent='';
+    }
+}
+
+function catReviewText(customer,r){
+    const happy=[
+        'So tasty! Could I have seconds?',
+        'Exactly right. Simple and delicious.',
+        'Ooh, I love this combination!',
+        'Mmm... soft, cozy and just right.'
+    ];
+
+    if(r.correct)return happy[customer];
+
+    const start=[
+        'Thanks for cooking!',
+        'Not quite my order.',
+        'An interesting experiment!',
+        'Thank you...'
+    ];
+
+    const notes=[];
+
+    if(r.missing.length){
+        notes.push('a little more '+r.missing.join(' and '));
+    }
+
+    if(r.extra.length){
+        notes.push('less '+r.extra.join(' and '));
+    }
+
+    return start[customer]+' Next time, '+notes.join(', and ')+', please.';
+}
+
+function renderCatReview(r,earned){
+    $('#reviewName').textContent=current().name;
+
+    const rating=r.correct?5:r.missing.length+r.extra.length<=1?3:2;
+
+    $('#reviewStars').textContent='★'.repeat(rating)+'☆'.repeat(5-rating);
+
+    $('#reviewStars').setAttribute('aria-label',rating+' out of 5');
+
+    $('#reviewText').textContent=catReviewText(guestIndex%4,r);
+
+    $('#catReview').hidden=false;
+}
+
+function closeDay(){
+    setStage('closed');
+
+    $('#totals').textContent=`You served 5 meals. ${receipts.filter(r=>r.correct).length} guests loved their orders. Thank you for cooking!`;
+
+    $('#receipts').replaceChildren();
+
+    receipts.forEach((r,i)=>{
+        const p=document.createElement('p');
+
+        p.textContent=`${i+1}. ${r.name} — ${r.correct?'A perfect little meal ♥':'Thanks for the meal. Let’s try again soon.'}`;
+
+        $('#receipts').append(p);
+    });
+
+    $('#summary').showModal();
+}
+
+function restart(next=false){
+    cancelDrag();
+
+    day=next?day+1:day;
+
+    guestIndex=0;
+    receipts=[];
+
+    $('#score').textContent='Satisfied guests: 0';
+
+    startGuest();
+}
+
+$('#action').onclick=action;
+
+$('#undo').onclick=()=>{
+    if(stage==='ingredients'){
+        added.pop();
+        renderOrder();
+        setMessage('Last portion removed.');
+    }
+};
+
+$('#restart').onclick=()=>{
+    if(confirm('Restart this day? Current orders will be cleared.')){
+        restart();
+    }
+};
+
+$('#again').onclick=()=>{
+    $('#summary').close();
+    restart(true);
+};
+
+$('#help').onclick=()=>{
+    paused=true;
+    $('#intro').showModal();
+};
+
+$('#begin').onclick=()=>{
+    $('#intro').close();
+};
+
+$('#intro').addEventListener('close',()=>{
+    paused=false;
+});
+
+$('#action').addEventListener('pointerdown',e=>{
+    if(stage==='stir'&&!paused){
+        buttonMixing=true;
+        e.preventDefault();
+    }
+});
+
+function cancelDrag(){
+    buttonMixing=false;
+
+    if(drag){
+        drag.el.remove();
+        drag=null;
+    }
+
+    lastAngle=null;
+}
+
+function point(e){
+    const r=$('#kitchen').getBoundingClientRect();
+
+    return {
+        x:(e.clientX-r.left)/r.width*100,
+        y:(e.clientY-r.top)/r.height*100
+    };
+}
+
+$('#kitchen').addEventListener('pointerdown',e=>{
+    if(paused)return;
+
+    const f=e.target.closest('.food');
+
+    if(
+        stage==='ingredients' &&
+        f &&
+        unlockedFoods(savedProgress).includes(f.dataset.name)
+    ){
+        e.preventDefault();
+
+        let el=new Image();
+
+        el.src=portionSprites[f.dataset.name]||sprites[f.dataset.name];
+        el.className='drag';
+
+        el.style.left=e.clientX+'px';
+        el.style.top=e.clientY+'px';
+
+        document.body.append(el);
+
+        drag={
+            name:f.dataset.name,
+            el
+        };
+
+    }else if(stage==='stir'){
+        e.preventDefault();
+        lastAngle=null;
+    }
+});
+
+window.addEventListener('pointermove',e=>{
+    if(paused)return;
+
+    if(drag){
+        drag.el.style.left=e.clientX+'px';
+        drag.el.style.top=e.clientY+'px';
+    }
+
+    if(stage==='stir'&&e.buttons){
+
+        const p=point(e);
+        const x=p.x-47;
+        const y=(p.y-73)*.5625;
+        const r=Math.hypot(x,y);
+
+        if(r<2||r>17){
+            lastAngle=null;
+            return;
+        }
+
+        const angle=Math.atan2(y,x);
+
+        if(lastAngle!==null){
+
+            let delta=Math.atan2(
+                Math.sin(angle-lastAngle),
+                Math.cos(angle-lastAngle)
+            );
+
+            if(Math.abs(delta)<.8&&Math.abs(delta)>.002){
+
+                const sign=Math.sign(delta);
+
+                if(direction&&sign!==direction){
+                    travel=0;
+                }
+
+                direction=sign;
+                travel+=Math.abs(delta);
+
+                if(travel>.12){
+
+                    progress=Math.min(
+                        1,
+                        progress+Math.abs(delta)/(Math.PI*4)
+                    );
+
+                    stirTarget+=delta;
+
+                    $('#mixLabel').textContent=`Mixing ${Math.round(progress*100)}%`;
+
+                    if(progress>=1){
+
+                        setStage('ready');
+
+                        $('#mixLabel').textContent='';
+
+                        setMessage('All mixed! Your bowl is on its way.');
+
+                        $('#speech').textContent='Is that for me?';
+                    }
+                }
+            }
+        }
+
+        lastAngle=angle;
+    }
+});
+
+window.addEventListener('pointerup',e=>{
+    if(drag){
+
+        const p=point(e);
+
+        if(
+            stage==='ingredients' &&
+            Math.hypot((p.x-47)/1.4,p.y-73)<11
+        ){
+
+            if(added.length>=12){
+
+                setMessage('The bowl is full. Undo a portion to adjust it.');
+
+            }else{
+
+                added.push(drag.name);
+
+                renderOrder();
+
+                setMessage(drag.name+' added. Check the quantities on the order.');
+
+                $('#speech').textContent=recipe.includes(drag.name)
+                    ?'Ooh, one of my favorites!'
+                    :'An interesting choice…';
+            }
+
+        }else{
+            setMessage('Drop the food inside the mixing bowl.');
+        }
+    }
+
+    cancelDrag();
+});
+
+window.addEventListener('pointercancel',cancelDrag);
+window.addEventListener('blur',cancelDrag);
+
+document.addEventListener('visibilitychange',()=>{
+    cancelDrag();
+    lastTime=0;
+});
+
+function animate(t){
+
+    let dt=lastTime?Math.min((t-lastTime)/1000,.05):0;
+
+    lastTime=t;
+
+    if(!paused&&!document.hidden){
+
+        clock+=dt;
+        stageTime+=dt;
+
+        if(stage==='stir'&&buttonMixing){
+
+            progress=Math.min(1,progress+dt*.22);
+
+            stirTarget+=dt*2.8;
+
+            $('#mixLabel').textContent='Mixing '+Math.round(progress*100)+'%';
+
+            if(progress>=1){
+
+                buttonMixing=false;
+
+                setStage('ready');
+
+                $('#mixLabel').textContent='';
+
+                setMessage('All mixed! Your bowl is on its way.');
+            }
+        }
+
+        if(stage==='ready'&&stageTime>=.55){
+            action();
+        }
+
+        if(['ingredients','stir','ready'].includes(stage)){
+
+            cat.style.left='48%';
+            cat.style.top='auto';
+            cat.style.bottom='49%';
+
+        }else if(stage==='approach'){
+
+            cat.style.left='48%';
+            cat.style.top='auto';
+            cat.style.bottom='49%';
+
+            if(stageTime>1.5){
+
+                setStage('eat');
+
+                cat.className='eating';
+
+                $('#speech').textContent='Nom nom nom…';
+            }
+
+        }else if(stage==='eat'&&stageTime>3.4){
+
+            finishMeal();
+
+        }
+    }
+
+    if(!paused&&!document.hidden){
+
+        stirPhase+=(stirTarget-stirPhase)*Math.min(1,dt*10);
+    }
+
+    renderServiceBowl();
+
+    animateBowl();
+
+    updateCatArt();
+
+    alignTastingMouth();
+
+    requestAnimationFrame(animate);
+}
 
 
-function renderGuestProfile(){const g=current();$('#profileName').textContent=g.name+' · '+g.personality;$('#favoriteFoods').replaceChildren();for(const n of g.favorites){const img=new Image();img.src=portionSprites[n]||sprites[n];img.alt=n;img.title=n+(unlockedFoods(savedProgress).includes(n)?'':' — unlock later');img.className=unlockedFoods(savedProgress).includes(n)?'':'future-favorite';$('#favoriteFoods').append(img);}}
+// Mouth positions measured in the registered
+// 320x315 taste-pose canvases.
 
-function startGuest(){clock=0;const g=current();recipe=chooseRecipe(savedProgress,guestIndex,day);saveProgress();$('#unlockNotice').hidden=true;added=[];progress=0;stirTarget=0;stirPhase=0;$('#contents').style.transform='';$('#mixLabel').textContent='';$('#guest').textContent=g.name;$('#catName').textContent=g.type;$('#preference').textContent=g.likes;$('#speech').textContent='Hello! Could you make this for me?';$('#day').textContent=`DAY ${day} · GUEST ${guestIndex+1} / 5`;setStage('ingredients');renderOrder();renderProgress();renderGuestProfile();setMessage((guestIndex>=guests.length?'Welcome back, '+g.name+'! ':'')+g.greeting);}
-function action(){if(stage==='ingredients'){if(added.length<2){setMessage('Add at least two portions first. Check the order above.');return;}setStage('stir');setMessage('Circle the bowl, or hold the button below it to mix.');$('#speech').textContent='That smells lovely!';$('#mixLabel').textContent='Mixing 0%';}else if(stage==='ready'){setStage('approach');$('#speech').textContent='On my way!';setMessage('Sliding your bowl to the guest.');}else if(stage==='result'){if(guestIndex===4){closeDay();}else{guestIndex++;startGuest();}}}
-function finishMeal(){if(stage!=='eat')return;let r=judge(recipe,added);const earned=r.correct?10:5;savedProgress.xp+=earned;saveProgress();receipts.push({name:current().name,earned,...r});setStage('result');cat.className=r.correct?'happy':'';$('#speech').textContent=r.correct?'Purrr! Just how I like it!':r.missing.length?'A little more '+r.missing.join(' and ')+' next time?':'A little too much, but thank you!';setMessage(r.correct?current().reaction:r.missing.length?'Missing or too few: '+r.missing.join(', ')+'. No points lost.':'Extra portions: '+r.extra.join(', ')+'. No points lost.');$('#score').textContent=`Satisfied guests: ${receipts.filter(r=>r.correct).length} / ${receipts.length}`;setMessage($('#message').textContent+' +'+earned+' XP'+(availableBox(savedProgress)?' · A new ingredient delivery is ready!':''));renderProgress();renderCatReview(r,earned);}
+const tasteMouths=[
+    [182,258],
+    [166,250],
+    [164,255],
+    [163,258]
+];
 
-function serviceBowlLayout(mode,t){const v=mode==='approach'?Math.max(0,Math.min(1,t/1.4)):['eat','result','closed'].includes(mode)?1:0;const ease=v*v*(3-2*v);return {x:47+ease,y:73-19*ease,width:27-9*ease,height:32-10*ease};}
-function renderServiceBowl(){const p=serviceBowlLayout(stage,stageTime),bowl=$('#bowl');bowl.style.left=p.x+'%';bowl.style.top=p.y+'%';bowl.style.width=p.width+'%';bowl.style.height=p.height+'%';const front=$('#bowlFront');front.style.left=p.x+'%';front.style.top=p.y+'%';front.style.width=p.width+'%';front.style.height=p.height+'%';if(['approach','eat','result'].includes(stage))$('#mixLabel').textContent='';}
-function catReviewText(customer,r){const happy=['So tasty! Could I have seconds?','Exactly right. Simple and delicious.','Ooh, I love this combination!','Mmm... soft, cozy and just right.'];if(r.correct)return happy[customer];const start=['Thanks for cooking!','Not quite my order.','An interesting experiment!','Thank you...'][customer];const notes=[];if(r.missing.length)notes.push('a little more '+r.missing.join(' and '));if(r.extra.length)notes.push('less '+r.extra.join(' and '));return start+' Next time, '+notes.join(', and ')+', please.';}
-function renderCatReview(r,earned){$('#reviewName').textContent=current().name;const rating=r.correct?5:r.missing.length+r.extra.length<=1?3:2;$('#reviewStars').textContent='★'.repeat(rating)+'☆'.repeat(5-rating);$('#reviewStars').setAttribute('aria-label',rating+' out of 5');$('#reviewText').textContent=catReviewText(guestIndex%4,r);$('#catReview').hidden=false;}
-
-function closeDay(){setStage('closed');$('#totals').textContent=`You served 5 meals. ${receipts.filter(r=>r.correct).length} guests loved their orders. Thank you for cooking!`;$('#receipts').replaceChildren();receipts.forEach((r,i)=>{const p=document.createElement('p');p.textContent=`${i+1}. ${r.name} — ${r.correct?'A perfect little meal ♥':'Thanks for the meal. Let’s try again soon.'}`;$('#receipts').append(p);});$('#summary').showModal();}
-function restart(next=false){cancelDrag();day=next?day+1:day;guestIndex=0;receipts=[];$('#score').textContent='Satisfied guests: 0';startGuest();}
-$('#action').onclick=action;$('#undo').onclick=()=>{if(stage==='ingredients'){added.pop();renderOrder();setMessage('Last portion removed.');}};$('#restart').onclick=()=>{if(confirm('Restart this day? Current orders will be cleared.'))restart();};$('#again').onclick=()=>{$('#summary').close();restart(true);};$('#help').onclick=()=>{paused=true;$('#intro').showModal();};$('#begin').onclick=()=>$('#intro').close();$('#intro').addEventListener('close',()=>{paused=false;});
-$('#action').addEventListener('pointerdown',e=>{if(stage==='stir'&&!paused){buttonMixing=true;e.preventDefault();}});
-function cancelDrag(){buttonMixing=false;if(drag){drag.el.remove();drag=null;}lastAngle=null;}
-function point(e){const r=$('#kitchen').getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100};}
-$('#kitchen').addEventListener('pointerdown',e=>{if(paused)return;const f=e.target.closest('.food');if(stage==='ingredients'&&f&&unlockedFoods(savedProgress).includes(f.dataset.name)){e.preventDefault();let el=new Image();el.src=portionSprites[f.dataset.name]||sprites[f.dataset.name];el.className='drag';el.style.left=e.clientX+'px';el.style.top=e.clientY+'px';document.body.append(el);drag={name:f.dataset.name,el};}else if(stage==='stir'){e.preventDefault();lastAngle=null;}});
-window.addEventListener('pointermove',e=>{if(paused)return;if(drag){drag.el.style.left=e.clientX+'px';drag.el.style.top=e.clientY+'px';}if(stage==='stir'&&e.buttons){const p=point(e),x=(p.x-47),y=(p.y-73)*.5625,r=Math.hypot(x,y);if(r<2||r>17){lastAngle=null;return;}const angle=Math.atan2(y,x);if(lastAngle!==null){let delta=Math.atan2(Math.sin(angle-lastAngle),Math.cos(angle-lastAngle));if(Math.abs(delta)<.8&&Math.abs(delta)>.002){const sign=Math.sign(delta);if(direction&&sign!==direction)travel=0;direction=sign;travel+=Math.abs(delta);if(travel>.12){progress=Math.min(1,progress+Math.abs(delta)/(Math.PI*4));stirTarget+=delta;$('#mixLabel').textContent=`Mixing ${Math.round(progress*100)}%`;if(progress>=1){setStage('ready');$('#mixLabel').textContent='';setMessage('All mixed! Your bowl is on its way.');$('#speech').textContent='Is that for me?';}}}}lastAngle=angle;}});
-window.addEventListener('pointerup',e=>{if(drag){const p=point(e);if(stage==='ingredients'&&Math.hypot((p.x-47)/1.4,p.y-73)<11){if(added.length>=12)setMessage('The bowl is full. Undo a portion to adjust it.');else{added.push(drag.name);renderOrder();setMessage(drag.name+' added. Check the quantities on the order.');$('#speech').textContent=recipe.includes(drag.name)?'Ooh, one of my favorites!':'An interesting choice…';}}else setMessage('Drop the food inside the mixing bowl.');}cancelDrag();});window.addEventListener('pointercancel',cancelDrag);window.addEventListener('blur',cancelDrag);document.addEventListener('visibilitychange',()=>{cancelDrag();lastTime=0;});
-function animate(t){let dt=lastTime?Math.min((t-lastTime)/1000,.05):0;lastTime=t;if(!paused&&!document.hidden){clock+=dt;stageTime+=dt;if(stage==='stir'&&buttonMixing){progress=Math.min(1,progress+dt*.22);stirTarget+=dt*2.8;$('#mixLabel').textContent='Mixing '+Math.round(progress*100)+'%';if(progress>=1){buttonMixing=false;setStage('ready');$('#mixLabel').textContent='';setMessage('All mixed! Your bowl is on its way.');}}if(stage==='ready'&&stageTime>=.55)action();if(['ingredients','stir','ready'].includes(stage)){cat.style.left='48%';cat.style.top='auto';cat.style.bottom='49%';}else if(stage==='approach'){cat.style.left='48%';cat.style.top='auto';cat.style.bottom='49%';if(stageTime>1.5){setStage('eat');cat.className='eating';$('#speech').textContent='Nom nom nom…';}}else if(stage==='eat'&&stageTime>3.4)finishMeal();}if(!paused&&!document.hidden){stirPhase+=(stirTarget-stirPhase)*Math.min(1,dt*10);}renderServiceBowl();animateBowl();updateCatArt();alignTastingMouth();requestAnimationFrame(animate);}
-
-
-// Mouth positions measured in the registered 320x315 taste-pose canvases.
-const tasteMouths=[[182,258],[166,250],[164,255],[163,258]];
 function alignTastingMouth(){
- cat.style.transform='translateX(-50%)';cat.style.zIndex='2';
- if(stage!=='eat')return;
- const rect=cat.getBoundingClientRect(),bowl=$('#bowl').getBoundingClientRect();if(!rect.width||!bowl.width)return;
- const customer=guestIndex%guests.length;
- const scale=Math.min(rect.width/320,rect.height/315),mouth=tasteMouths[customer];
- const mx=rect.left+(rect.width-320*scale)/2+mouth[0]*scale,my=rect.bottom-315*scale+mouth[1]*scale;
- const lean=Math.min(1,stageTime/.65),ease=lean*lean*(3-2*lean);
- const dx=(bowl.left+bowl.width*.5-mx)*ease,dy=(bowl.top+bowl.height*.02-my)*ease;
- cat.style.transform=`translateX(-50%) translate(${dx}px,${dy}px)`;
+
+    cat.style.transform='translateX(-50%)';
+    cat.style.zIndex='2';
+
+    if(stage!=='eat')return;
+
+    const rect=cat.getBoundingClientRect();
+    const bowl=$('#bowl').getBoundingClientRect();
+
+    if(!rect.width||!bowl.width)return;
+
+    const customer=guestIndex%guests.length;
+
+    const scale=Math.min(rect.width/320,rect.height/315);
+    const mouth=tasteMouths[customer];
+
+    const mx=rect.left+(rect.width-320*scale)/2+mouth[0]*scale;
+    const my=rect.bottom-315*scale+mouth[1]*scale;
+
+    const lean=Math.min(1,stageTime/.65);
+    const ease=lean*lean*(3-2*lean);
+
+    const dx=(bowl.left+bowl.width*.5-mx)*ease;
+    const dy=(bowl.top+bowl.height*.02-my)*ease;
+
+    cat.style.transform=`translateX(-50%) translate(${dx}px,${dy}px)`;
 }
 
-const pureeColors={Fish:[164,160,139],Chicken:[220,164,139],Kibble:[154,111,68],Pumpkin:[224,163,68],Carrot:[231,147,67],Peas:[141,162,73],Turkey:[199,161,123],Salmon:[225,155,122],Egg:[231,198,105],Broccoli:[135,156,71],Shrimp:[230,167,139],Mushroom:[171,139,98]};
+const pureeColors={
+    Fish:[164,160,139],
+    Chicken:[220,164,139],
+    Kibble:[154,111,68],
+    Pumpkin:[224,163,68],
+    Carrot:[231,147,67],
+    Peas:[141,162,73],
+    Turkey:[199,161,123],
+    Salmon:[225,155,122],
+    Egg:[231,198,105],
+    Broccoli:[135,156,71],
+    Shrimp:[230,167,139],
+    Mushroom:[171,139,98]
+};
+
 const erosionMasks=new Map();
-function pureeState(p){const x=Math.max(0,Math.min(1,p));return {erode:Math.max(0,(x-.3)/.7),foodOpacity:Math.max(0,Math.min(1,(1-x)/.18)),mashOpacity:Math.max(0,Math.min(1,(x-.15)/.65)),chunks:1-x};}
-function erosionMask(index,amount){const bucket=Math.round(amount*32),key=index+':'+bucket;if(erosionMasks.has(key))return erosionMasks.get(key);const c=document.createElement('canvas');c.width=c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,96,96);ctx.globalCompositeOperation='destination-out';let seed=(index+1)*1337;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let j=0;j<65;j++){const x=rand()*96,y=rand()*96,delay=rand()*.5;const radius=Math.max(0,bucket/32-delay)*30;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();}if(bucket===32)ctx.clearRect(0,0,96,96);const url='url("'+c.toDataURL()+'")';erosionMasks.set(key,url);return url;}
-function bowlPosition(i,mix,phase){
- const angle=i*2.3999632297+phase*.9;
- const radius=(12+(i%2)*2)*(1-mix*.45);
- return {x:50+Math.cos(angle)*radius,y:40+Math.sin(angle)*radius*.45,rotation:angle*180/Math.PI,scale:1-mix*.35};
+
+function pureeState(p){
+
+    const x=Math.max(0,Math.min(1,p));
+
+    return {
+        erode:Math.max(0,(x-.3)/.7),
+        foodOpacity:Math.max(0,Math.min(1,(1-x)/.18)),
+        mashOpacity:Math.max(0,Math.min(1,(x-.15)/.65)),
+        chunks:1-x
+    };
 }
-function drawPuree(state){const canvas=$('#mixture'),ctx=canvas.getContext('2d');ctx.clearRect(0,0,480,240);if(!added.length||progress===0)return;const avg=[0,1,2].map(k=>Math.round(added.reduce((v,n)=>v+(pureeColors[n]||[195,164,108])[k],0)/added.length));ctx.save();ctx.beginPath();ctx.moveTo(240,9);ctx.lineTo(361,24);ctx.lineTo(444,66);ctx.lineTo(473,128);ctx.lineTo(428,196);ctx.lineTo(335,228);ctx.lineTo(142,228);ctx.lineTo(48,196);ctx.lineTo(7,128);ctx.lineTo(38,66);ctx.lineTo(119,24);ctx.closePath();ctx.clip();const depth=ctx.createLinearGradient(0,0,0,240);depth.addColorStop(0,`rgb(${avg.map(v=>Math.round(v*.81)).join(',')})`);depth.addColorStop(.4,`rgb(${avg.join(',')})`);depth.addColorStop(1,`rgb(${avg.map(v=>Math.round(v*.88)).join(',')})`);ctx.fillStyle=depth;ctx.fillRect(0,0,480,240);let seed=593;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let j=0;j<95;j++){const x=rand()*480,y=rand()*240,r=4+rand()*17,shade=Math.round((rand()-.5)*(24+state.chunks*45));ctx.fillStyle=`rgb(${avg.map(v=>Math.max(0,Math.min(255,v+shade))).join(',')})`;ctx.beginPath();for(let k=0;k<6;k++){const angle=k*Math.PI/3;const px=x+Math.cos(angle)*r,py=y+Math.sin(angle)*r*.55;k?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();ctx.fill();}ctx.globalAlpha=.12;ctx.strokeStyle='#fff1cd';ctx.lineWidth=4;for(let j=0;j<3;j++){ctx.beginPath();ctx.ellipse(240,120,50+j*45,18+j*16,Math.sin(stirPhase)*.06,stirPhase+j,stirPhase+j+Math.PI*1.3);ctx.stroke();}ctx.restore();}
-function animateBowl(){const box=$('#contents'),state=pureeState(progress);for(let i=0;i<box.children.length;i++){const img=box.children[i],p=bowlPosition(i,progress,stirPhase);img.style.left=p.x+'%';img.style.top=p.y+'%';img.style.transform=`translate(-50%,-50%) rotate(${p.rotation}deg) scale(${p.scale})`;img.style.zIndex=String(10+Math.round(p.y));img.style.opacity=String(state.foodOpacity);const mask=progress>0?erosionMask(i,state.erode):'none';img.style.maskImage=mask;img.style.webkitMaskImage=mask;}$('#mixture').style.opacity=String(state.mashOpacity);drawPuree(state);}
+
+function erosionMask(index,amount){
+
+    const bucket=Math.round(amount*32);
+    const key=index+':'+bucket;
+
+    if(erosionMasks.has(key)){
+        return erosionMasks.get(key);
+    }
+
+    const c=document.createElement('canvas');
+
+    c.width=c.height=96;
+
+    const ctx=c.getContext('2d');
+
+    ctx.fillStyle='white';
+
+    ctx.fillRect(0,0,96,96);
+
+    ctx.globalCompositeOperation='destination-out';
+
+    let seed=(index+1)*1337;
+
+    const rand=()=>(
+        seed=(seed*1664525+1013904223)>>>0
+    )/4294967296;
+
+    for(let j=0;j<65;j++){
+
+        const x=rand()*96;
+        const y=rand()*96;
+        const delay=rand()*.5;
+
+        const radius=Math.max(0,bucket/32-delay)*30;
+
+        ctx.beginPath();
+
+        ctx.arc(x,y,radius,0,Math.PI*2);
+
+        ctx.fill();
+    }
+
+    if(bucket===32){
+        ctx.clearRect(0,0,96,96);
+    }
+
+    const url='url("'+c.toDataURL()+'")';
+
+    erosionMasks.set(key,url);
+
+    return url;
+}
+
+function bowlPosition(i,mix,phase){
+
+    const angle=i*2.3999632297+phase*.9;
+
+    const radius=(12+(i%2)*2)*(1-mix*.45);
+
+    return {
+        x:50+Math.cos(angle)*radius,
+        y:40+Math.sin(angle)*radius*.45,
+        rotation:angle*180/Math.PI,
+        scale:1-mix*.35
+    };
+}
+
+function drawPuree(state){
+
+    const canvas=$('#mixture');
+    const ctx=canvas.getContext('2d');
+
+    ctx.clearRect(0,0,480,240);
+
+    if(!added.length||progress===0)return;
+
+    const avg=[0,1,2].map(k=>
+        Math.round(
+            added.reduce(
+                (v,n)=>v+(pureeColors[n]||[195,164,108])[k],
+                0
+            )/added.length
+        )
+    );
+
+    ctx.save();
+
+    ctx.beginPath();
+
+    ctx.moveTo(240,9);
+    ctx.lineTo(361,24);
+    ctx.lineTo(444,66);
+    ctx.lineTo(473,128);
+    ctx.lineTo(428,196);
+    ctx.lineTo(335,228);
+    ctx.lineTo(142,228);
+    ctx.lineTo(48,196);
+    ctx.lineTo(7,128);
+    ctx.lineTo(38,66);
+    ctx.lineTo(119,24);
+
+    ctx.closePath();
+
+    ctx.clip();
+
+    const depth=ctx.createLinearGradient(0,0,0,240);
+
+    depth.addColorStop(
+        0,
+        `rgb(${avg.map(v=>Math.round(v*.81)).join(',')})`
+    );
+
+    depth.addColorStop(
+        .4,
+        `rgb(${avg.join(',')})`
+    );
+
+    depth.addColorStop(
+        1,
+        `rgb(${avg.map(v=>Math.round(v*.88)).join(',')})`
+    );
+
+    ctx.fillStyle=depth;
+
+    ctx.fillRect(0,0,480,240);
+
+    let seed=593;
+
+    const rand=()=>(
+        seed=(seed*1664525+1013904223)>>>0
+    )/4294967296;
+
+    for(let j=0;j<95;j++){
+
+        const x=rand()*480;
+        const y=rand()*240;
+        const r=4+rand()*17;
+
+        const shade=Math.round(
+            (rand()-.5)*(24+state.chunks*45)
+        );
+
+        ctx.fillStyle=`rgb(${avg.map(v=>Math.max(0,Math.min(255,v+shade))).join(',')})`;
+
+        ctx.beginPath();
+
+        for(let k=0;k<6;k++){
+
+            const angle=k*Math.PI/3;
+            const px=x+Math.cos(angle)*r;
+            const py=y+Math.sin(angle)*r*.55;
+
+            k?ctx.lineTo(px,py):ctx.moveTo(px,py);
+        }
+
+        ctx.closePath();
+
+        ctx.fill();
+    }
+
+    ctx.globalAlpha=.12;
+    ctx.strokeStyle='#fff1cd';
+    ctx.lineWidth=4;
+
+    for(let j=0;j<3;j++){
+
+        ctx.beginPath();
+
+        ctx.ellipse(
+            240,
+            120,
+            50+j*45,
+            18+j*16,
+            Math.sin(stirPhase)*.06,
+            stirPhase+j,
+            stirPhase+j+Math.PI*1.3
+        );
+
+        ctx.stroke();
+    }
+
+    ctx.restore();
+}
+
+function animateBowl(){
+
+    const box=$('#contents');
+    const state=pureeState(progress);
+
+    for(let i=0;i<box.children.length;i++){
+
+        const img=box.children[i];
+        const p=bowlPosition(i,progress,stirPhase);
+
+        img.style.left=p.x+'%';
+        img.style.top=p.y+'%';
+
+        img.style.transform=`translate(-50%,-50%) rotate(${p.rotation}deg) scale(${p.scale})`;
+
+        img.style.zIndex=String(10+Math.round(p.y));
+        img.style.opacity=String(state.foodOpacity);
+
+        const mask=progress>0
+            ?erosionMask(i,state.erode)
+            :'none';
+
+        img.style.maskImage=mask;
+        img.style.webkitMaskImage=mask;
+    }
+
+    $('#mixture').style.opacity=String(state.mashOpacity);
+
+    drawPuree(state);
+}
 
 
 // ========================================
 // GAME INITIALIZATION
 // Opening UI Integration - Chang Shu
+// Version 0.3 - Readiness Bug Fix
 // ========================================
 
-function initArtFoods() {
+// Persistent readiness state.
+// Prevents UI from missing the loading event.
+
+window.kitchenReady = false;
+
+function initArtFoods(){
 
     // Initialize existing ingredient assets
-    names.forEach((n, i) => {
 
-        const b = document.createElement('button');
+    names.forEach((n,i)=>{
 
-        b.className = 'food';
-        b.dataset.name = n;
+        const b=document.createElement('button');
 
-        b.setAttribute(
-            'aria-label',
-            'Drag ' + n + ' to the bowl'
-        );
+        b.className='food';
+        b.dataset.name=n;
 
-        b.style.left = positions[i][0] + '%';
-        b.style.top = positions[i][1] + '%';
+        b.setAttribute('aria-label','Drag '+n+' to the bowl');
 
-        const img = new Image();
-        img.src = sprites[n];
+        b.style.left=positions[i][0]+'%';
+        b.style.top=positions[i][1]+'%';
+
+        const img=new Image();
+
+        img.src=sprites[n];
 
         b.append(img);
 
         $('#foods').append(b);
-
     });
 
-    // Preserve existing gameplay initialization
+
+    // Initialize existing gameplay
+
     renderProgress();
+
     startGuest();
 
-    // Pause gameplay during the opening menu
-    paused = true;
 
-    const mainMenu = document.getElementById('main-menu');
+    // Pause gameplay while the opening UI is visible
 
-    if (!mainMenu) {
+    paused=true;
 
-        // Fallback for the original gameplay interface
+    const mainMenu=$('#main-menu');
+
+    if(!mainMenu){
+
         $('#intro').showModal();
 
     }
 
-    // Notify the UI module that the game is ready
+
+    // Save persistent readiness state
+    // This fixes the initialization race condition
+
+    window.kitchenReady=true;
+
+    console.log('[Game] Kitchen assets loaded.');
+
+    console.log('[Game] Kitchen ready state:',window.kitchenReady);
+
+
+    // Notify the independent UI module
+
     document.dispatchEvent(
         new Event('kitchen-ready')
     );
 
-    // Start the existing animation loop
+
+    // Preserve the existing animation loop
+
     requestAnimationFrame(animate);
 
-    console.log('[Game] Kitchen assets loaded.');
     console.log('[Game] Opening UI integration ready.');
-
 }
 
-// Load the existing game artwork
+
+// Load all existing restaurant artwork
+
 loadRestaurantArt()
     .then(initArtFoods)
-    .catch(e => {
+    .catch(e=>{
+
+        window.kitchenReady=false;
 
         setMessage(
-            'Artwork could not load: ' + e.message
+            'Artwork could not load: '+e.message
         );
 
         console.error(
