@@ -1,0 +1,101 @@
+
+/* Little Cat Kitchen - UI Design */
+/* Opening UI v0.1 */
+
+/* Main Menu Screen */
+#main-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    width: 100%;
+    height: 100%;
+
+    background-color: #e9b18a;
+    background-image: url("assets/main-menu.jpg");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+
+    overflow: hidden;
+}
+
+/* Invisible Interactive Buttons */
+.menu-hitbox {
+    position: absolute;
+    transform: translate(-50%, -50%);
+
+    width: 28.4%;
+    height: 11.5%;
+
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.menu-hitbox:hover {
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 0 20px rgba(255, 230, 190, 0.4);
+}
+
+.menu-hitbox:active {
+    background: rgba(139, 83, 51, 0.12);
+}
+
+.menu-hitbox:focus-visible {
+    outline: 3px solid #fff1ce;
+    outline-offset: 4px;
+}
+
+/* Menu Button Positions */
+#menu-play {
+    top: 55.5%;
+    left: 75%;
+}
+
+#menu-help {
+    top: 69%;
+    left: 75%;
+}
+
+#menu-settings {
+    top: 82.5%;
+    left: 75%;
+}
+
+/* Menu Artwork Container */
+.menu-artwork {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    width: min(100vw, calc(100vh * 1648 / 928));
+    aspect-ratio: 1648 / 928;
+
+    transform: translate(-50%, -50%);
+}
+
+/* Opening Transition */
+#main-menu.menu-exit {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+}
+
+/* Hidden State */
+#main-menu[hidden] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #main-menu,
+    .menu-hitbox {
+        transition: none;
+    }
+}
