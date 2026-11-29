@@ -70,5 +70,80 @@ function bowlPosition(i,mix,phase){
 function drawPuree(state){const canvas=$('#mixture'),ctx=canvas.getContext('2d');ctx.clearRect(0,0,480,240);if(!added.length||progress===0)return;const avg=[0,1,2].map(k=>Math.round(added.reduce((v,n)=>v+(pureeColors[n]||[195,164,108])[k],0)/added.length));ctx.save();ctx.beginPath();ctx.moveTo(240,9);ctx.lineTo(361,24);ctx.lineTo(444,66);ctx.lineTo(473,128);ctx.lineTo(428,196);ctx.lineTo(335,228);ctx.lineTo(142,228);ctx.lineTo(48,196);ctx.lineTo(7,128);ctx.lineTo(38,66);ctx.lineTo(119,24);ctx.closePath();ctx.clip();const depth=ctx.createLinearGradient(0,0,0,240);depth.addColorStop(0,`rgb(${avg.map(v=>Math.round(v*.81)).join(',')})`);depth.addColorStop(.4,`rgb(${avg.join(',')})`);depth.addColorStop(1,`rgb(${avg.map(v=>Math.round(v*.88)).join(',')})`);ctx.fillStyle=depth;ctx.fillRect(0,0,480,240);let seed=593;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let j=0;j<95;j++){const x=rand()*480,y=rand()*240,r=4+rand()*17,shade=Math.round((rand()-.5)*(24+state.chunks*45));ctx.fillStyle=`rgb(${avg.map(v=>Math.max(0,Math.min(255,v+shade))).join(',')})`;ctx.beginPath();for(let k=0;k<6;k++){const angle=k*Math.PI/3;const px=x+Math.cos(angle)*r,py=y+Math.sin(angle)*r*.55;k?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();ctx.fill();}ctx.globalAlpha=.12;ctx.strokeStyle='#fff1cd';ctx.lineWidth=4;for(let j=0;j<3;j++){ctx.beginPath();ctx.ellipse(240,120,50+j*45,18+j*16,Math.sin(stirPhase)*.06,stirPhase+j,stirPhase+j+Math.PI*1.3);ctx.stroke();}ctx.restore();}
 function animateBowl(){const box=$('#contents'),state=pureeState(progress);for(let i=0;i<box.children.length;i++){const img=box.children[i],p=bowlPosition(i,progress,stirPhase);img.style.left=p.x+'%';img.style.top=p.y+'%';img.style.transform=`translate(-50%,-50%) rotate(${p.rotation}deg) scale(${p.scale})`;img.style.zIndex=String(10+Math.round(p.y));img.style.opacity=String(state.foodOpacity);const mask=progress>0?erosionMask(i,state.erode):'none';img.style.maskImage=mask;img.style.webkitMaskImage=mask;}$('#mixture').style.opacity=String(state.mashOpacity);drawPuree(state);}
 
-function initArtFoods(){names.forEach((n,i)=>{const b=document.createElement('button');b.className='food';b.dataset.name=n;b.setAttribute('aria-label','Drag '+n+' to the bowl');b.style.left=positions[i][0]+'%';b.style.top=positions[i][1]+'%';const img=new Image();img.src=sprites[n];b.append(img);$('#foods').append(b);});renderProgress();startGuest();$('#intro').showModal();paused=true;requestAnimationFrame(animate);}
-loadRestaurantArt().then(initArtFoods).catch(e=>{setMessage('Artwork could not load: '+e.message);});
+
+// ========================================
+// GAME INITIALIZATION
+// Opening UI Integration - Chang Shu
+// ========================================
+
+function initArtFoods() {
+
+    // Initialize existing ingredient assets
+    names.forEach((n, i) => {
+
+        const b = document.createElement('button');
+
+        b.className = 'food';
+        b.dataset.name = n;
+
+        b.setAttribute(
+            'aria-label',
+            'Drag ' + n + ' to the bowl'
+        );
+
+        b.style.left = positions[i][0] + '%';
+        b.style.top = positions[i][1] + '%';
+
+        const img = new Image();
+        img.src = sprites[n];
+
+        b.append(img);
+
+        $('#foods').append(b);
+
+    });
+
+    // Preserve existing gameplay initialization
+    renderProgress();
+    startGuest();
+
+    // Pause gameplay during the opening menu
+    paused = true;
+
+    const mainMenu = document.getElementById('main-menu');
+
+    if (!mainMenu) {
+
+        // Fallback for the original gameplay interface
+        $('#intro').showModal();
+
+    }
+
+    // Notify the UI module that the game is ready
+    document.dispatchEvent(
+        new Event('kitchen-ready')
+    );
+
+    // Start the existing animation loop
+    requestAnimationFrame(animate);
+
+    console.log('[Game] Kitchen assets loaded.');
+    console.log('[Game] Opening UI integration ready.');
+
+}
+
+// Load the existing game artwork
+loadRestaurantArt()
+    .then(initArtFoods)
+    .catch(e => {
+
+        setMessage(
+            'Artwork could not load: ' + e.message
+        );
+
+        console.error(
+            '[Game] Artwork loading failed:',
+            e
+        );
+
+    });
