@@ -1,13 +1,130 @@
-"""Rebuild the downloadable game after editing its source or artwork."""
+
+"""
+Little Cat Kitchen - Standalone Game Builder
+
+Integrates gameplay, opening UI, animations,
+JavaScript modules and visual assets.
+"""
+
 from pathlib import Path
 import base64
+import mimetypes
 
+
+# Project directory
 root = Path(__file__).resolve().parent
-html = (root / 'index.html').read_text()
-html = html.replace('<link rel="stylesheet" href="style.css">', '<style>' + (root / 'style.css').read_text() + '</style>')
-for name in ('art-assets', 'progression', 'game', 'hand'):
-    html = html.replace(f'<script src="{name}.js"></script>', '<script>' + (root / f'{name}.js').read_text() + '</script>')
-for asset in (root / 'assets').glob('*.png'):
-    html = html.replace('assets/' + asset.name, 'data:image/png;base64,' + base64.b64encode(asset.read_bytes()).decode())
-(root / 'Play.html').write_text(html)
-print('Built Play.html')
+
+# Read main HTML
+html = (root / "index.html").read_text(encoding="utf-8")
+
+
+# ========================================
+# 01. EMBED CSS STYLESHEETS
+# ========================================
+
+stylesheets = [
+    "style.css",
+    "ui.css",
+]
+
+for name in stylesheets:
+
+    css = (root / name).read_text(encoding="utf-8")
+
+    html = html.replace(
+        f'<link rel="stylesheet" href="{name}">',
+        f"<style>\n{css}\n</style>"
+    )
+
+    print(f"[CSS] Embedded {name}")
+
+
+# ========================================
+# 02. EMBED JAVASCRIPT MODULES
+# ========================================
+
+scripts = [
+    "art-assets.js",
+    "progression.js",
+    "game.js",
+    "hand.js",
+    "ui.js",
+]
+
+for name in scripts:
+
+    script = (root / name).read_text(encoding="utf-8")
+
+    html = html.replace(
+        f'<script src="{name}"></script>',
+        f"<script>\n{script}\n</script>"
+    )
+
+    print(f"[JS] Embedded {name}")
+
+
+# ========================================
+# 03. EMBED VISUAL ASSETS
+# ========================================
+
+supported_formats = {
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".gif",
+    ".svg",
+}
+
+assets = sorted(
+    (root / "assets").rglob("*"),
+    key=lambda p: len(str(p)),
+    reverse=True
+)
+
+for asset in assets:
+
+    if not asset.is_file():
+        continue
+
+    if asset.suffix.lower() not in supported_formats:
+        continue
+
+    mime_type = mimetypes.guess_type(asset.name)[0]
+
+    if not mime_type:
+        continue
+
+    encoded = base64.b64encode(
+        asset.read_bytes()
+    ).decode("ascii")
+
+    relative_path = asset.relative_to(root).as_posix()
+
+    html = html.replace(
+        relative_path,
+        f"data:{mime_type};base64,{encoded}"
+    )
+
+    print(f"[Asset] Embedded {relative_path}")
+
+
+# ========================================
+# 04. EXPORT STANDALONE GAME
+# ========================================
+
+output = root / "Play.html"
+
+output.write_text(
+    html,
+    encoding="utf-8"
+)
+
+size_mb = output.stat().st_size / (1024 * 1024)
+
+print("\n========================================")
+print("Little Cat Kitchen")
+print("Standalone build completed")
+print(f"Output: {output.name}")
+print(f"File size: {size_mb:.2f} MB")
+print("========================================")
