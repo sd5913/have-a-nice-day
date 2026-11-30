@@ -343,3 +343,195 @@
     }
 }
 
+
+/* ========================================
+   12. ILLUSTRATED HOW TO PLAY
+   Little Cat Kitchen
+   UI/UX & Animation Design
+   Author: Chang Shu
+   Version: 0.4
+======================================== */
+
+
+/* 01. Tutorial Dialog */
+
+#intro {
+    position: fixed;
+    inset: 0;
+
+    width: min(96vw, calc(94vh * 1648 / 928));
+    max-width: none;
+    max-height: none;
+
+    margin: auto;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 18px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 20px 80px rgba(85, 45, 20, 0.25);
+}
+
+#intro[open] {
+    animation: tutorialEnter 0.45s ease both;
+}
+
+#intro::backdrop {
+    background: rgba(90, 55, 30, 0.42);
+    backdrop-filter: blur(7px);
+}
+
+
+/* 02. Tutorial Artwork */
+
+.tutorial-artwork {
+    position: relative;
+
+    width: 100%;
+    aspect-ratio: 1648 / 928;
+
+    overflow: hidden;
+}
+
+.tutorial-image {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    user-select: none;
+    -webkit-user-drag: none;
+
+    pointer-events: none;
+}
+
+
+/* 03. Accessible Instructions */
+
+.tutorial-accessible {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    padding: 0;
+    margin: -1px;
+
+    overflow: hidden;
+
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+
+/* 04. Got It Interactive Hitbox */
+
+#intro #begin {
+    position: absolute;
+
+    left: 49.4%;
+    top: 90.5%;
+
+    width: 24.4%;
+    height: 10.5%;
+
+    transform: translate(-50%, -50%);
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+    color: transparent;
+
+    border: none;
+    border-radius: 999px;
+
+    box-shadow: none;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+
+/* 05. Hover Feedback */
+
+#intro #begin:hover {
+    background: rgba(255, 240, 200, 0.16);
+
+    box-shadow:
+        0 0 22px rgba(255, 218, 140, 0.8),
+        inset 0 0 12px rgba(255, 245, 220, 0.3);
+
+    transform:
+        translate(-50%, -50%)
+        scale(1.025);
+}
+
+
+/* 06. Click Feedback */
+
+#intro #begin:active {
+    background: rgba(110, 60, 30, 0.14);
+
+    transform:
+        translate(-50%, -50%)
+        scale(0.97);
+
+    box-shadow: none;
+}
+
+
+/* 07. Keyboard Accessibility */
+
+#intro #begin:focus-visible {
+    outline: 3px solid #fff1ce;
+    outline-offset: 4px;
+}
+
+
+/* 08. Entrance Animation */
+
+@keyframes tutorialEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* 09. Responsive Layout */
+
+@media (max-width: 600px) {
+    #intro {
+        width: min(98vw, calc(94vh * 1648 / 928));
+        padding: 0;
+        border-radius: 10px;
+    }
+}
+
+
+/* 10. Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+    #intro[open],
+    #intro #begin {
+        animation: none;
+        transition: none;
+    }
+}
+
