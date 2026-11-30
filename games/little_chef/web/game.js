@@ -398,19 +398,19 @@ function renderServiceBowl(){
 
 function catReviewText(customer,r){
     const happy=[
-        'So tasty! Could I have seconds?',
-        'Exactly right. Simple and delicious.',
-        'Ooh, I love this combination!',
-        'Mmm... soft, cozy and just right.'
+        'Purrr... bowl empty, tummy happy! One more? Pretty please?',
+        'Mrrp. Exactly my order. You may pet me now.',
+        'Me-wow! Did you make this just for little old me?',
+        'A tiny purr for you... okay, a very big purr.'
     ];
 
     if(r.correct)return happy[customer];
 
     const start=[
-        'Thanks for cooking!',
-        'Not quite my order.',
-        'An interesting experiment!',
-        'Thank you...'
+        'Mrrp? My whiskers say something is different!',
+        'Sniff, sniff... I had a different bowl in mind.',
+        'Ooh, a surprise bowl! Let me consult my whiskers...',
+        'Um... a tiny request from a tiny cat?'
     ];
 
     const notes=[];
@@ -420,10 +420,15 @@ function catReviewText(customer,r){
     }
 
     if(r.extra.length){
-        notes.push('less '+r.extra.join(' and '));
+        notes.push('a little less '+r.extra.join(' and '));
     }
 
-    return start[customer]+' Next time, '+notes.join(', and ')+', please.';
+    return start[customer]+' Next time, '+notes.join(', and ')+', please. '+[
+        'Still saving you a purr!',
+        'I will be back. Quietly.',
+        'Your taste tester will return!',
+        'Thank you for cooking for me.'
+    ][customer];
 }
 
 function renderCatReview(r,earned){
@@ -767,33 +772,63 @@ const tasteMouths=[
     [163,258]
 ];
 
+function lickAmount(time){
+    const elapsed=time-.65,period=.8;
+    if(elapsed<0||elapsed>=period*3)return 0;
+    const phase=(elapsed%period)/period;
+    return phase<.65?Math.sin(phase/.65*Math.PI):0;
+}
 function alignTastingMouth(){
-
-    cat.style.transform='translateX(-50%)';
-    cat.style.zIndex='2';
-
+    cat.style.transform='translateX(-50%)';cat.style.zIndex='2';
+    let layer=document.getElementById('cat-lick');
+    if(!layer){
+        layer=document.createElement('canvas');layer.id='cat-lick';layer.setAttribute('aria-hidden','true');
+        Object.assign(layer.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'5'});
+        $('#kitchen').append(layer);
+        loadImage('assets/tongue.png').then(image=>{
+            const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+            const c=canvas.getContext('2d');c.drawImage(image,0,0);
+            const pixels=c.getImageData(0,0,canvas.width,canvas.height);
+            let left=image.width,top=image.height,right=0,bottom=0;
+            for(let y=0;y<image.height;y++)for(let x=0;x<image.width;x++){
+                if(pixels.data[(y*image.width+x)*4+3]>200){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
+            }
+            const sprite=new Image();sprite.src=cropArt(image,[left,top,right-left+1,bottom-top+1]);
+            alignTastingMouth.art=sprite;
+        }).catch(()=>{});
+    }
+    const room=$('#kitchen').getBoundingClientRect();
+    if(layer.width!==Math.round(room.width)||layer.height!==Math.round(room.height)){layer.width=Math.round(room.width);layer.height=Math.round(room.height);}
+    const ctx=layer.getContext('2d');ctx.clearRect(0,0,layer.width,layer.height);
+    $('#catSprite').style.clipPath=stage==='eat'?'inset(68% 0 0 0)':'';
     if(stage!=='eat')return;
-
-    const rect=cat.getBoundingClientRect();
-    const bowl=$('#bowl').getBoundingClientRect();
-
+    const rect=cat.getBoundingClientRect(),bowl=$('#bowl').getBoundingClientRect();
     if(!rect.width||!bowl.width)return;
-
-    const customer=guestIndex%guests.length;
-
-    const scale=Math.min(rect.width/320,rect.height/315);
-    const mouth=tasteMouths[customer];
-
-    const mx=rect.left+(rect.width-320*scale)/2+mouth[0]*scale;
-    const my=rect.bottom-315*scale+mouth[1]*scale;
-
-    const lean=Math.min(1,stageTime/.65);
-    const ease=lean*lean*(3-2*lean);
-
-    const dx=(bowl.left+bowl.width*.5-mx)*ease;
-    const dy=(bowl.top+bowl.height*.02-my)*ease;
-
+    const scale=Math.min(rect.width/320,rect.height/315),mouth=tasteMouths[guestIndex%guests.length];
+    const mx=rect.left+(rect.width-320*scale)/2+mouth[0]*scale,my=rect.bottom-315*scale+mouth[1]*scale;
+    const lean=Math.min(1,stageTime/.65),ease=lean*lean*(3-2*lean);
+    const dx=(bowl.left+bowl.width*.5-mx)*ease,dy=(bowl.top+bowl.height*.11-my)*ease;
     cat.style.transform=`translateX(-50%) translate(${dx}px,${dy}px)`;
+    const headForward=bowl.height*.09*ease;
+    // Restore the connected face over the back lip, stopping at the tongue root.
+    // The torso remains behind the opaque bowl; only the registered head is redrawn.
+    const face=$('#catSprite');
+    if(face.complete&&face.naturalWidth){
+        ctx.save();
+        ctx.translate(rect.left-room.left+(rect.width-320*scale)/2+dx,rect.bottom-room.top-315*scale+dy+headForward);
+        ctx.scale(scale,scale);ctx.beginPath();
+        ctx.moveTo(0,0);ctx.lineTo(320,0);ctx.lineTo(320,170);ctx.lineTo(280,205);
+        ctx.quadraticCurveTo(240,230,mouth[0]+15,mouth[1]-6);
+        ctx.lineTo(mouth[0]-15,mouth[1]-6);
+        ctx.quadraticCurveTo(70,230,40,205);ctx.lineTo(0,170);ctx.closePath();ctx.clip();
+        ctx.drawImage(face,0,0,320,315);ctx.restore();
+    }
+    const reach=lickAmount(stageTime),sprite=alignTastingMouth.art;
+    if(reach<=0||!sprite?.complete||!sprite.naturalWidth)return;
+    const width=30*scale,height=width*sprite.naturalHeight/sprite.naturalWidth;
+    const x=mx+dx-room.left,y=my+dy+headForward-room.top-6*scale;
+    ctx.save();ctx.beginPath();ctx.rect(x-width/2,y,width,height);ctx.clip();
+    ctx.drawImage(sprite,x-width/2,y-height*(1-reach),width,height);ctx.restore();
 }
 
 const pureeColors={
@@ -1141,3 +1176,4 @@ loadRestaurantArt()
         );
 
     });
+

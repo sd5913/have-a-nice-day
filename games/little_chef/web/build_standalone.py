@@ -128,3 +128,4 @@ print("Standalone build completed")
 print(f"Output: {output.name}")
 print(f"File size: {size_mb:.2f} MB")
 print("========================================")
+

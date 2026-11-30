@@ -178,3 +178,4 @@
     console.log("[UI] Opening interface initialized.");
 
 })();
+
