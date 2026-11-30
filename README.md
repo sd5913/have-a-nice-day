@@ -99,7 +99,7 @@ These elements contribute to an intuitive, responsive, and immersive cooking exp
 - [x] Alternative mouse controls
 - [x] Sound effects
 - [ ] Opening instruction interface
-- [ ] UI/UX refinement
+- [x] UI/UX refinement
 - [ ] Animation and visual effects refinement
 - [ ] Game ending interface
 - [ ] Playtesting and final optimization
