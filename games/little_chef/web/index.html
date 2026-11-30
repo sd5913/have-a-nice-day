@@ -1,1 +1,451 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Little Cat Kitchen</title><link rel="stylesheet" href="style.css"><body><header><span>little cat kitchen</span><div id="day">DAY 1 · GUEST 1 / 5</div><button id="cameraButton">Enable hand control</button><button id="help">How to play</button></header><main><section id="kitchen"><img class="room" src="assets/background.png" alt="A cozy kitchen with a fridge and low cooking table"><div id="cameraPanel" hidden><video id="cameraVideo" autoplay muted playsinline></video><canvas id="cameraOverlay" width="320" height="240"></canvas><div id="handStatus" role="status">Camera off</div></div><div id="handCursor" hidden></div><button id="delivery" hidden aria-label="Open ingredient delivery"><img id="crateSprite" alt="Ingredient delivery"><small>OPEN DELIVERY</small></button><div id="unlockNotice" role="status" hidden></div><div id="foods"></div><div id="bowl" aria-label="Mixing bowl"><img class="bowlArt" alt="Yellow mixing bowl"><canvas id="mixture" width="480" height="240" aria-label="Food gradually blending into puree"></canvas><div id="contents"></div><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="51"/></svg><span id="mixLabel"></span></div><div id="cat"><img id="catSprite" alt="Low-poly cat customer"><span id="catName"></span></div><div id="speech"></div><img id="bowlFront" aria-hidden="true"><aside id="catReview" hidden role="status" aria-live="polite"><strong id="reviewName"></strong><div id="reviewStars"></div><p id="reviewText"></p></aside><aside id="order"><small>AT YOUR TABLE</small><h1 id="guest"></h1><p id="preference"></p><div id="recipe"></div></aside><div class="actions"><button id="undo">Undo</button><button id="action" class="primary"></button></div></section><section class="bar"><div><small id="step"></small><p id="message" role="status" aria-live="polite"></p></div></section><section id="guestProfile"><span id="profileName"></span><span class="favorite-label">♥</span><div id="favoriteFoods" aria-label="Favorite foods"></div></section><section id="progressPanel"><span id="xpLabel">XP 0</span><progress id="xpBar" value="0" max="20" aria-label="Experience until next ingredient"></progress><span id="nextUnlock"></span><span id="saveStatus"></span></section><footer><span id="score">Satisfied guests: 0</span><span>A little meal, a happy little visitor.</span><button id="restart">Restart day</button></footer></main><dialog id="intro"><h2>Welcome to your little kitchen.</h2><p>Start with six ingredients: chicken, turkey, carrots, fish, pumpkin and peas. Serve five orders each day, including a returning customer. Complete meals to earn XP; perfect orders earn more. Open the delivery box at 20 XP to unlock eggs and broccoli. Read their orders, cook a meal and see how they like it.</p><ol><li>Drag food from the fridge or table into the bowl.</li><li>Select <b>Mix ingredients</b>, then hold the mixing button or hold the mouse button and draw circles around the bowl.</li><li>When mixing is done, the bowl slides to your guest automatically. Watch the taste test, read the review, then meet the next guest.</li></ol><p>No timer. No penalty for a wrong order. Use your mouse or enable hand control. Pinch to grab, release to drop. Hold your fingers together and circle to stir. Camera images stay on your device; internet is needed to load the hand model.</p><button class="primary" id="begin">Let's cook</button></dialog><dialog id="summary"><small>KITCHEN CLOSED</small><h2>A lovely day's work.</h2><p id="totals"></p><div id="receipts"></div><button class="primary" id="again">Open another day</button></dialog><script src="art-assets.js"></script><script src="progression.js"></script><script src="game.js"></script><script src="hand.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Little Cat Kitchen</title>
+
+    <!-- Existing Gameplay Styles -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Opening UI Styles - Chang Shu -->
+    <link rel="stylesheet" href="ui.css">
+</head>
+
+<body>
+
+    <!-- ========================================
+         MAIN MENU
+         UI/UX Design - Chang Shu
+    ========================================= -->
+
+    <section id="main-menu" aria-label="Main menu">
+
+        <div class="menu-artwork">
+
+            <button
+                id="menu-play"
+                class="menu-hitbox"
+                aria-label="Play">
+            </button>
+
+            <button
+                id="menu-help"
+                class="menu-hitbox"
+                aria-label="How to Play">
+            </button>
+
+            <button
+                id="menu-settings"
+                class="menu-hitbox"
+                aria-label="Settings">
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================
+         SETTINGS INTERFACE
+    ========================================= -->
+
+    <dialog id="menu-settings-dialog">
+
+        <h2>Settings</h2>
+
+        <p>Choose your preferred control mode.</p>
+
+        <label>
+            <input
+                type="radio"
+                name="menu-input"
+                value="mouse"
+                checked>
+            Mouse Control
+        </label>
+
+        <p>
+            <label>
+                <input
+                    type="radio"
+                    name="menu-input"
+                    value="hand">
+                Hand Gesture Control
+            </label>
+        </p>
+
+        <button
+            id="menu-settings-close"
+            class="primary">
+            Back
+        </button>
+
+    </dialog>
+
+
+    <!-- ========================================
+         EXISTING GAMEPLAY MODULE
+    ========================================= -->
+
+    <header>
+
+        <span>little cat kitchen</span>
+
+        <div id="day">
+            DAY 1 · GUEST 1 / 5
+        </div>
+
+        <button id="cameraButton">
+            Enable hand control
+        </button>
+
+        <button id="help">
+            How to play
+        </button>
+
+    </header>
+
+
+    <main>
+
+        <!-- Kitchen Scene -->
+
+        <section id="kitchen">
+
+            <img
+                class="room"
+                src="assets/background.png"
+                alt="A cozy kitchen with a fridge and low cooking table">
+
+            <!-- Camera and Hand Tracking -->
+
+            <div id="cameraPanel" hidden>
+
+                <video
+                    id="cameraVideo"
+                    autoplay
+                    muted
+                    playsinline>
+                </video>
+
+                <canvas
+                    id="cameraOverlay"
+                    width="320"
+                    height="240">
+                </canvas>
+
+                <div id="handStatus" role="status">
+                    Camera off
+                </div>
+
+            </div>
+
+            <div id="handCursor" hidden></div>
+
+
+            <!-- Ingredient Delivery -->
+
+            <button
+                id="delivery"
+                hidden
+                aria-label="Open ingredient delivery">
+
+                <img
+                    id="crateSprite"
+                    alt="Ingredient delivery">
+
+                <small>OPEN DELIVERY</small>
+
+            </button>
+
+            <div
+                id="unlockNotice"
+                role="status"
+                hidden>
+            </div>
+
+
+            <!-- Food Ingredients -->
+
+            <div id="foods"></div>
+
+
+            <!-- Mixing Bowl -->
+
+            <div id="bowl" aria-label="Mixing bowl">
+
+                <img
+                    class="bowlArt"
+                    alt="Yellow mixing bowl">
+
+                <canvas
+                    id="mixture"
+                    width="480"
+                    height="240"
+                    aria-label="Food gradually blending into puree">
+                </canvas>
+
+                <div id="contents"></div>
+
+                <svg viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="51"/>
+                </svg>
+
+                <span id="mixLabel"></span>
+
+            </div>
+
+
+            <!-- Cat Customer -->
+
+            <div id="cat">
+
+                <img
+                    id="catSprite"
+                    alt="Low-poly cat customer">
+
+                <span id="catName"></span>
+
+            </div>
+
+            <div id="speech"></div>
+
+            <img
+                id="bowlFront"
+                aria-hidden="true">
+
+
+            <!-- Customer Review -->
+
+            <aside
+                id="catReview"
+                hidden
+                role="status"
+                aria-live="polite">
+
+                <strong id="reviewName"></strong>
+
+                <div id="reviewStars"></div>
+
+                <p id="reviewText"></p>
+
+            </aside>
+
+
+            <!-- Order Board -->
+
+            <aside id="order">
+
+                <small>AT YOUR TABLE</small>
+
+                <h1 id="guest"></h1>
+
+                <p id="preference"></p>
+
+                <div id="recipe"></div>
+
+            </aside>
+
+
+            <!-- Gameplay Actions -->
+
+            <div class="actions">
+
+                <button id="undo">
+                    Undo
+                </button>
+
+                <button
+                    id="action"
+                    class="primary">
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- Gameplay Status -->
+
+        <section class="bar">
+
+            <div>
+
+                <small id="step"></small>
+
+                <p
+                    id="message"
+                    role="status"
+                    aria-live="polite">
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Guest Profile -->
+
+        <section id="guestProfile">
+
+            <span id="profileName"></span>
+
+            <span class="favorite-label">♥</span>
+
+            <div
+                id="favoriteFoods"
+                aria-label="Favorite foods">
+            </div>
+
+        </section>
+
+
+        <!-- Experience and Progression -->
+
+        <section id="progressPanel">
+
+            <span id="xpLabel">XP 0</span>
+
+            <progress
+                id="xpBar"
+                value="0"
+                max="20"
+                aria-label="Experience until next ingredient">
+            </progress>
+
+            <span id="nextUnlock"></span>
+
+            <span id="saveStatus"></span>
+
+        </section>
+
+
+        <!-- Footer -->
+
+        <footer>
+
+            <span id="score">
+                Satisfied guests: 0
+            </span>
+
+            <span>
+                A little meal, a happy little visitor.
+            </span>
+
+            <button id="restart">
+                Restart day
+            </button>
+
+        </footer>
+
+    </main>
+
+
+    <!-- ========================================
+         HOW TO PLAY
+    ========================================= -->
+
+    <dialog id="intro">
+
+        <h2>Welcome to your little kitchen.</h2>
+
+        <p>
+            Start with six ingredients: chicken,
+            turkey, carrots, fish, pumpkin and peas.
+            Serve five orders each day, including
+            a returning customer. Complete meals
+            to earn XP; perfect orders earn more.
+            Open the delivery box at 20 XP to unlock
+            eggs and broccoli. Read their orders,
+            cook a meal and see how they like it.
+        </p>
+
+        <ol>
+
+            <li>
+                Drag food from the fridge or table
+                into the bowl.
+            </li>
+
+            <li>
+                Select <b>Mix ingredients</b>,
+                then hold the mixing button or hold
+                the mouse button and draw circles
+                around the bowl.
+            </li>
+
+            <li>
+                When mixing is done, the bowl slides
+                to your guest automatically.
+                Watch the taste test, read the review,
+                then meet the next guest.
+            </li>
+
+        </ol>
+
+        <p>
+            No timer. No penalty for a wrong order.
+            Use your mouse or enable hand control.
+            Pinch to grab, release to drop.
+            Hold your fingers together and circle to stir.
+            Camera images stay on your device;
+            internet is needed to load the hand model.
+        </p>
+
+        <button
+            class="primary"
+            id="begin">
+            Let's cook
+        </button>
+
+    </dialog>
+
+
+    <!-- ========================================
+         DAILY SUMMARY
+    ========================================= -->
+
+    <dialog id="summary">
+
+        <small>KITCHEN CLOSED</small>
+
+        <h2>A lovely day's work.</h2>
+
+        <p id="totals"></p>
+
+        <div id="receipts"></div>
+
+        <button
+            class="primary"
+            id="again">
+            Open another day
+        </button>
+
+    </dialog>
+
+
+    <!-- ========================================
+         GAME MODULES
+    ========================================= -->
+
+    <script src="art-assets.js"></script>
+
+    <script src="progression.js"></script>
+
+    <script src="game.js"></script>
+
+    <script src="hand.js"></script>
+
+
+    <!-- Opening UI Module - Chang Shu -->
+
+    <script src="ui.js"></script>
+
+</body>
+
+</html>
+
