@@ -94,46 +94,113 @@
 </section>
 
 
-    <!-- ========================================
-         SETTINGS INTERFACE
-    ========================================= -->
+ 
+<!-- ========================================
+     SETTINGS INTERFACE
+     UI/UX Design - Chang Shu
+     Version 0.6
+========================================= -->
 
-    <dialog id="menu-settings-dialog">
+<dialog id="menu-settings-dialog"
+        aria-labelledby="settings-title">
 
-        <h2>Settings</h2>
+    <div class="settings-header">
 
-        <p>Choose your preferred control mode.</p>
+        <span class="settings-eyebrow">
+            LITTLE CAT KITCHEN
+        </span>
 
-        <label>
+        <h2 id="settings-title">Settings</h2>
+
+        <p>Make yourself at home.</p>
+
+    </div>
+
+    <div class="settings-divider"></div>
+
+    <fieldset class="settings-options">
+
+        <legend>Control Mode</legend>
+
+        <!-- Mouse Control -->
+
+        <label class="settings-option">
+
             <input
                 type="radio"
                 name="menu-input"
                 value="mouse"
                 checked>
-            Mouse Control
+
+            <span class="settings-option-content">
+
+                <strong>Mouse Control</strong>
+
+                <small>
+                    Click, drag and stir with your mouse.
+                </small>
+
+            </span>
+
+            <span class="settings-indicator"
+                  aria-hidden="true"></span>
+
         </label>
 
-        <p>
-            <label>
-                <input
-                    type="radio"
-                    name="menu-input"
-                    value="hand">
-                Hand Gesture Control
-            </label>
-        </p>
+        <!-- Hand Gesture Control -->
 
-        <button
-            id="menu-settings-close"
-            class="primary">
-            Back
-        </button>
+        <label class="settings-option">
 
-    </dialog>
+            <input
+                type="radio"
+                name="menu-input"
+                value="hand">
+
+            <span class="settings-option-content">
+
+                <strong>Hand Gesture</strong>
+
+                <small>
+                    Pinch, move and release using your hand.
+                </small>
+
+            </span>
+
+            <span class="settings-indicator"
+                  aria-hidden="true"></span>
+
+        </label>
+
+        <!-- Camera Requirements -->
+
+        <div class="settings-camera-note">
+
+            <strong>Before you start</strong>
+
+            <p>
+                Camera access and an internet connection
+                are required for hand gesture recognition.
+            </p>
+
+        </div>
+
+    </fieldset>
+
+    <div class="settings-divider"></div>
+
+    <button
+        id="menu-settings-close"
+        class="primary"
+        type="button">
+
+        Back
+
+    </button>
+
+</dialog>
 
 
     <!-- ========================================
-         EXISTING GAMEPLAY MODULE
     ========================================= -->
 
     <header>
