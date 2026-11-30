@@ -1740,3 +1740,348 @@ body > header button:focus-visible,
 }
 
 
+/* ========================================
+   GAMEPLAY ANIMATION & VISUAL EFFECTS
+   Little Cat Kitchen
+   UI/UX & Animation - Chang Shu
+   Version 0.8.2
+========================================= */
+
+
+/* 01. Ingredient Hover */
+
+#kitchen:not(.serving) .food:not(.locked) {
+    transition:
+        scale 0.22s ease,
+        filter 0.22s ease;
+}
+
+#kitchen:not(.serving) .food:not(.locked):hover {
+    scale: 1.07;
+
+    filter:
+        brightness(1.08)
+        drop-shadow(0 5px 5px #80512e55);
+}
+
+#kitchen:not(.serving) .food:not(.locked):active {
+    scale: 0.96;
+}
+
+
+/* 02. Ingredient Pickup */
+
+.drag {
+    animation: fxIngredientPickup 0.22s ease-out;
+
+    filter:
+        drop-shadow(0 9px 7px #63432655);
+}
+
+@keyframes fxIngredientPickup {
+
+    from {
+        scale: 0.8;
+        opacity: 0.7;
+    }
+
+    to {
+        scale: 1;
+        opacity: 1;
+    }
+
+}
+
+
+/* 03. Ingredient Drop Feedback */
+
+#bowl.fx-drop .bowlArt {
+    animation: fxBowlDrop 0.35s ease-out;
+}
+
+@keyframes fxBowlDrop {
+
+    0%, 100% {
+        filter: none;
+    }
+
+    40% {
+        filter:
+            brightness(1.1)
+            drop-shadow(0 0 9px #ffe3a8);
+    }
+
+}
+
+
+/* 04. Order Completion Feedback */
+
+#recipe .order-icon.complete span {
+    color: #729a63;
+
+    text-shadow:
+        0 1px 2px #ffffff,
+        0 0 5px #c8e2ad;
+}
+
+#recipe .order-icon.fx-check span {
+    animation: fxOrderCheck 0.4s ease-out;
+}
+
+@keyframes fxOrderCheck {
+
+    0% {
+        scale: 0.4;
+        opacity: 0;
+    }
+
+    60% {
+        scale: 1.35;
+        opacity: 1;
+    }
+
+    100% {
+        scale: 1;
+    }
+
+}
+
+
+/* 05. Complete Order Glow */
+
+#order.fx-order-complete {
+    animation: fxOrderComplete 0.7s ease-out;
+}
+
+@keyframes fxOrderComplete {
+
+    0%, 100% {
+        filter: none;
+    }
+
+    50% {
+        filter:
+            brightness(1.12)
+            drop-shadow(0 0 8px #c4e5a6);
+    }
+
+}
+
+
+/* 06. Mixing Bowl Lighting */
+
+#bowl.fx-mixing .bowlArt {
+    animation: fxMixingGlow 1.8s ease-in-out infinite;
+}
+
+@keyframes fxMixingGlow {
+
+    0%, 100% {
+        filter: none;
+    }
+
+    50% {
+        filter:
+            brightness(1.05)
+            drop-shadow(0 0 8px #ffd79a88);
+    }
+
+}
+
+
+/* 07. Mixing Progress Ring */
+
+#bowl.fx-mixing circle {
+    stroke: #e4aa65;
+    stroke-width: 3;
+
+    animation: fxMixingRing 2s linear infinite;
+}
+
+@keyframes fxMixingRing {
+
+    from {
+        stroke-dashoffset: 0;
+    }
+
+    to {
+        stroke-dashoffset: -20;
+    }
+
+}
+
+
+/* 08. Mixing Button Feedback */
+
+#action.fx-mixing-button {
+    animation: fxMixButton 1.6s ease-in-out infinite;
+}
+
+@keyframes fxMixButton {
+
+    0%, 100% {
+        box-shadow: 0 4px 0 #ad6c42;
+    }
+
+    50% {
+        box-shadow:
+            0 4px 0 #ad6c42,
+            0 0 16px #ffcf8d;
+    }
+
+}
+
+
+/* 09. Cooking Completion Glow */
+
+#bowl.fx-cooking-complete .bowlArt {
+    animation: fxCookingComplete 0.55s ease-out;
+}
+
+@keyframes fxCookingComplete {
+
+    0%, 100% {
+        filter: none;
+    }
+
+    45% {
+        filter:
+            brightness(1.15)
+            drop-shadow(0 0 18px #ffe2a0);
+    }
+
+}
+
+
+/* 10. Independent Visual Effects Layer */
+
+#gameplay-fx-layer {
+    position: absolute;
+    inset: 0;
+
+    z-index: 24;
+
+    overflow: hidden;
+
+    pointer-events: none;
+}
+
+
+/* 11. Golden Sparkle Particles */
+
+.gameplay-sparkle {
+    position: absolute;
+
+    display: block;
+
+    color: #fff3bd;
+
+    font-size: clamp(10px, 2vw, 24px);
+
+    text-shadow:
+        0 0 5px #ffffff,
+        0 0 12px #ffd47b;
+
+    pointer-events: none;
+
+    animation: fxSparkleBurst 0.8s ease-out both;
+}
+
+@keyframes fxSparkleBurst {
+
+    0% {
+        opacity: 0;
+        transform:
+            translate(-50%, -50%)
+            scale(0.2);
+    }
+
+    25% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+            translate(
+                calc(-50% + var(--fx-x)),
+                calc(-50% + var(--fx-y))
+            )
+            rotate(45deg)
+            scale(0.5);
+    }
+
+}
+
+
+/* 12. Cooking Completion Text */
+
+.gameplay-fx-text {
+    position: absolute;
+
+    color: #fff7dc;
+
+    font-size: clamp(12px, 2vw, 22px);
+    font-weight: 800;
+
+    white-space: nowrap;
+
+    text-shadow:
+        0 2px 3px #8c5c38,
+        0 0 8px #ffd89c;
+
+    pointer-events: none;
+
+    animation: fxFloatingText 0.85s ease-out both;
+}
+
+@keyframes fxFloatingText {
+
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 0);
+    }
+
+    25% {
+        opacity: 1;
+    }
+
+    75% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -35px);
+    }
+
+}
+
+
+/* 13. Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #kitchen .food,
+    .drag,
+    #bowl.fx-drop .bowlArt,
+    #bowl.fx-mixing .bowlArt,
+    #bowl.fx-mixing circle,
+    #bowl.fx-cooking-complete .bowlArt,
+    #action.fx-mixing-button,
+    #recipe .order-icon.fx-check span,
+    #order.fx-order-complete,
+    .gameplay-sparkle,
+    .gameplay-fx-text {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .gameplay-sparkle,
+    .gameplay-fx-text {
+        display: none;
+    }
+
+}
+
