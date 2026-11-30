@@ -1539,6 +1539,420 @@ header{gap:5px;height:39px}
 }
 
 
+/* ========================================
+   15. GAMEPLAY HUD VISUAL REFINEMENT
+   Little Cat Kitchen
+   UI/UX Design - Chang Shu
+   Version 0.7.1
+========================================= */
+
+
+/* 01. Gameplay Color System */
+
+:root {
+    --hud-cream: #fff1db;
+    --hud-light: #fff8eb;
+    --hud-orange: #cf8958;
+    --hud-brown: #985b38;
+    --hud-border: #e6c39e;
+    --hud-green: #91b79a;
+    --hud-muted: #a78060;
+}
+
+
+/* 02. Gameplay Background */
+
+body {
+    background: #f3e8d7;
+}
+
+
+/* 03. Game Title */
+
+body > header > span {
+    color: var(--hud-brown);
+
+    font-family:
+        "Trebuchet MS",
+        system-ui,
+        sans-serif;
+
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    text-transform: capitalize;
+}
+
+
+/* 04. Day and Guest Indicator */
+
+#day {
+    padding: 5px 12px;
+
+    background: #f9dcb6;
+    color: var(--hud-brown);
+
+    border: 1px solid var(--hud-border);
+    border-radius: 999px;
+
+    font-weight: 750;
+    letter-spacing: 0.06em;
+}
+
+
+/* 05. Header Buttons */
+
+body > header #cameraButton,
+body > header #help {
+    background: var(--hud-light);
+    color: var(--hud-brown);
+
+    border: 1px solid var(--hud-border);
+    border-radius: 999px;
+
+    font-weight: 650;
+
+    box-shadow: 0 3px 0 #d9b38e;
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        filter 0.2s ease;
+}
+
+body > header #cameraButton:hover,
+body > header #help:hover {
+    background: #ffe5c2;
+    box-shadow: 0 3px 0 #d9b38e,
+                0 0 12px #ffe2ad88;
+}
+
+body > header #cameraButton:active,
+body > header #help:active {
+    box-shadow: 0 1px 0 #d9b38e;
+}
+
+
+/* 06. Kitchen Frame */
+
+#kitchen {
+    border-radius: 16px 16px 0 0;
+
+    box-shadow:
+        0 0 0 1px #d6ad85,
+        0 5px 18px #79502b12;
+}
+
+
+/* 07. Primary Gameplay Action */
+
+#kitchen .actions #action {
+    background: var(--hud-orange);
+    color: #fff8eb;
+
+    border: 1px solid #e5ac7c;
+    border-radius: 999px;
+
+    font-weight: 750;
+
+    box-shadow:
+        0 4px 0 #ad6c42;
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        filter 0.2s ease;
+}
+
+#kitchen .actions #action:hover:not(:disabled) {
+    background: #df9c68;
+
+    box-shadow:
+        0 4px 0 #ad6c42,
+        0 0 18px #ffe0a780;
+}
+
+#kitchen .actions #action:active:not(:disabled) {
+    box-shadow: 0 1px 0 #ad6c42;
+    filter: brightness(0.96);
+}
+
+
+/* 08. Secondary Gameplay Action */
+
+#kitchen .actions #undo {
+    background: #fff1db;
+    color: var(--hud-brown);
+
+    border: 1px solid var(--hud-border);
+    border-radius: 999px;
+
+    font-weight: 650;
+
+    box-shadow: 0 3px 0 #c69e77;
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+#kitchen .actions #undo:hover:not(:disabled) {
+    background: #ffe5bf;
+}
+
+#kitchen .actions #undo:active:not(:disabled) {
+    box-shadow: 0 1px 0 #c69e77;
+}
+
+
+/* 09. Disabled Button State */
+
+#kitchen .actions button:disabled {
+    opacity: 0.45;
+    cursor: default;
+    box-shadow: none;
+}
+
+
+/* 10. Guest Description */
+
+main > .bar {
+    background: var(--hud-light);
+    color: var(--hud-brown);
+
+    border-left: 1px solid var(--hud-border);
+    border-right: 1px solid var(--hud-border);
+}
+
+main > .bar #message {
+    color: #936b4e;
+    font-weight: 500;
+}
+
+
+/* 11. Guest Profile */
+
+#guestProfile {
+    background: var(--hud-light);
+
+    border-top: 1px dashed #e7c8a5;
+    border-left: 1px solid var(--hud-border);
+    border-right: 1px solid var(--hud-border);
+    border-bottom: 1px solid var(--hud-border);
+
+    border-radius: 0 0 12px 12px;
+
+    color: var(--hud-brown);
+}
+
+#profileName {
+    font-weight: 750;
+    letter-spacing: 0.01em;
+}
+
+#guestProfile .favorite-label {
+    color: #db8b70;
+}
+
+
+/* 12. Experience Panel */
+
+#progressPanel {
+    background: var(--hud-cream);
+
+    color: var(--hud-brown);
+
+    border: 1px solid var(--hud-border);
+    border-radius: 10px;
+
+    margin-top: 4px;
+}
+
+#xpLabel {
+    color: var(--hud-brown);
+    font-weight: 800;
+}
+
+#nextUnlock {
+    color: #a47751;
+    font-weight: 550;
+}
+
+#saveStatus {
+    color: #8c9c7f;
+}
+
+
+/* 13. Custom Experience Bar */
+
+#xpBar {
+    appearance: none;
+    -webkit-appearance: none;
+
+    height: 9px;
+
+    border: none;
+    border-radius: 999px;
+
+    background: #ead6bc;
+
+    overflow: hidden;
+}
+
+#xpBar::-webkit-progress-bar {
+    background: #ead6bc;
+    border-radius: 999px;
+}
+
+#xpBar::-webkit-progress-value {
+    background: linear-gradient(
+        90deg,
+        #cf8958,
+        #edb978
+    );
+
+    border-radius: 999px;
+}
+
+#xpBar::-moz-progress-bar {
+    background: linear-gradient(
+        90deg,
+        #cf8958,
+        #edb978
+    );
+
+    border-radius: 999px;
+}
+
+
+/* 14. Footer */
+
+main > footer {
+    color: var(--hud-muted);
+}
+
+#score {
+    color: var(--hud-brown);
+    font-weight: 650;
+}
+
+main > footer > span:nth-child(2) {
+    color: #b39a80;
+}
+
+#restart {
+    background: transparent;
+    color: #a78060;
+
+    border: 1px solid #dfc5a8;
+    border-radius: 999px;
+
+    box-shadow: none;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+#restart:hover {
+    background: #f7d8b9;
+    color: var(--hud-brown);
+}
+
+
+/* 15. Camera Status Styling */
+
+#cameraPanel {
+    background: var(--hud-light);
+
+    border: 1px solid var(--hud-border);
+    border-radius: 12px;
+
+    box-shadow: 0 4px 12px #79502b22;
+}
+
+#handStatus {
+    color: var(--hud-brown);
+    background: var(--hud-cream);
+
+    font-weight: 600;
+}
+
+
+/* 16. Customer Review Styling */
+
+#catReview {
+    background: #fff5e5f5;
+
+    border: 1px solid var(--hud-border);
+    border-radius: 16px;
+
+    color: var(--hud-brown);
+
+    box-shadow: 0 5px 15px #79502b22;
+}
+
+#reviewName {
+    color: var(--hud-brown);
+    font-weight: 800;
+}
+
+#reviewStars {
+    color: #dfa34e;
+}
+
+#reviewText {
+    color: #936b4e;
+}
+
+
+/* 17. Keyboard Accessibility */
+
+body > header button:focus-visible,
+#kitchen .actions button:focus-visible,
+#restart:focus-visible {
+    outline: 2px solid #d28b52;
+    outline-offset: 3px;
+}
+
+
+/* 18. Compact Screen Adaptation */
+
+@media (max-width: 650px) {
+
+    #day {
+        padding: 3px 5px;
+        letter-spacing: 0;
+    }
+
+    #progressPanel {
+        margin-top: 2px;
+    }
+
+    #xpBar {
+        height: 7px;
+        min-width: 35px;
+    }
+
+    #kitchen {
+        border-radius: 10px 10px 0 0;
+    }
+
+}
+
+
+/* 19. Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    body > header button,
+    #kitchen .actions button,
+    #restart {
+        transition: none;
+    }
+
+}
+
+
 
 </style>
 </head>
