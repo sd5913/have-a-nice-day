@@ -749,41 +749,471 @@ header{gap:5px;height:39px}
 }
 
 
+/* ========================================
+   13. MAIN MENU AMBIENT ANIMATION
+   Little Cat Kitchen
+   UI/UX & Animation Design
+   Author: Chang Shu
+   Version: 0.5
+======================================== */
+
+
+/* 01. Animation Layer */
+
+.menu-atmosphere {
+    position: absolute;
+    inset: 0;
+
+    overflow: hidden;
+    pointer-events: none;
+
+    z-index: 1;
+}
+
+.menu-atmosphere * {
+    pointer-events: none;
+}
+
+.menu-hitbox {
+    z-index: 5;
+}
+
+
+/* 02. Animated Sunlight */
+
+.menu-sunlight {
+    position: absolute;
+
+    top: -12%;
+    left: -8%;
+
+    width: 68%;
+    height: 115%;
+
+    background: linear-gradient(
+        125deg,
+        transparent 15%,
+        rgba(255, 236, 169, 0.08) 30%,
+        rgba(255, 244, 196, 0.24) 46%,
+        rgba(255, 225, 153, 0.08) 60%,
+        transparent 78%
+    );
+
+    filter: blur(18px);
+
+    mix-blend-mode: screen;
+
+    animation:
+        menuSunlight 8s ease-in-out infinite alternate;
+}
+
+@keyframes menuSunlight {
+
+    from {
+        opacity: 0.25;
+        transform: translateX(-4%) rotate(-2deg);
+    }
+
+    to {
+        opacity: 0.75;
+        transform: translateX(5%) rotate(2deg);
+    }
+
+}
+
+
+/* 03. Ambient Environmental Glow */
+
+.menu-ambient-glow {
+    position: absolute;
+    inset: 0;
+
+    background: radial-gradient(
+        ellipse at 25% 35%,
+        rgba(255, 240, 190, 0.18),
+        transparent 65%
+    );
+
+    mix-blend-mode: screen;
+
+    animation:
+        menuAmbient 10s ease-in-out infinite;
+}
+
+@keyframes menuAmbient {
+
+    0%, 100% {
+        opacity: 0.15;
+    }
+
+    50% {
+        opacity: 0.65;
+    }
+
+}
+
+
+/* 04. Floating Dust Particles */
+
+.menu-dust {
+    position: absolute;
+
+    left: 5%;
+    top: 5%;
+
+    width: 51%;
+    height: 82%;
+}
+
+.menu-dust span {
+    position: absolute;
+
+    width: clamp(2px, 0.25vw, 5px);
+    aspect-ratio: 1;
+
+    background: #fff5cc;
+    border-radius: 50%;
+
+    box-shadow:
+        0 0 6px rgba(255, 240, 180, 0.8);
+
+    opacity: 0;
+
+    animation:
+        menuDust 9s ease-in-out infinite;
+}
+
+
+/* Individual Particle Positions */
+
+.menu-dust span:nth-child(1) {
+    left: 12%;
+    top: 18%;
+    animation-delay: -1s;
+}
+
+.menu-dust span:nth-child(2) {
+    left: 30%;
+    top: 32%;
+    animation-delay: -4s;
+    animation-duration: 11s;
+}
+
+.menu-dust span:nth-child(3) {
+    left: 48%;
+    top: 14%;
+    animation-delay: -2s;
+}
+
+.menu-dust span:nth-child(4) {
+    left: 65%;
+    top: 45%;
+    animation-delay: -6s;
+    animation-duration: 12s;
+}
+
+.menu-dust span:nth-child(5) {
+    left: 78%;
+    top: 25%;
+    animation-delay: -3s;
+}
+
+.menu-dust span:nth-child(6) {
+    left: 22%;
+    top: 58%;
+    animation-delay: -5s;
+}
+
+.menu-dust span:nth-child(7) {
+    left: 42%;
+    top: 70%;
+    animation-delay: -7s;
+}
+
+.menu-dust span:nth-child(8) {
+    left: 85%;
+    top: 60%;
+    animation-delay: -2s;
+    animation-duration: 10s;
+}
+
+.menu-dust span:nth-child(9) {
+    left: 55%;
+    top: 85%;
+    animation-delay: -8s;
+}
+
+.menu-dust span:nth-child(10) {
+    left: 9%;
+    top: 76%;
+    animation-delay: -4s;
+}
+
+.menu-dust span:nth-child(11) {
+    left: 92%;
+    top: 12%;
+    animation-delay: -6s;
+}
+
+.menu-dust span:nth-child(12) {
+    left: 36%;
+    top: 46%;
+    animation-delay: -3s;
+    animation-duration: 12s;
+}
+
+@keyframes menuDust {
+
+    0%, 100% {
+        opacity: 0;
+        transform: translate(0, 12px);
+    }
+
+    25% {
+        opacity: 0.35;
+    }
+
+    50% {
+        opacity: 0.65;
+        transform: translate(14px, -12px);
+    }
+
+    75% {
+        opacity: 0.3;
+    }
+
+}
+
+
+/* 05. Sleeping Zzz Animation */
+
+.menu-sleep {
+    position: absolute;
+
+    left: 36.5%;
+    top: 45%;
+
+    width: 9%;
+    height: 14%;
+}
+
+.menu-sleep span {
+    position: absolute;
+
+    color: #ffe3a9;
+
+    font-family:
+        "Trebuchet MS",
+        sans-serif;
+
+    font-weight: 900;
+
+    font-size:
+        clamp(12px, 2vw, 36px);
+
+    text-shadow:
+        0 2px 0 rgba(190, 120, 65, 0.2);
+
+    opacity: 0;
+
+    animation:
+        menuSleep 4.8s ease-out infinite;
+}
+
+.menu-sleep span:nth-child(1) {
+    left: 0;
+    top: 30%;
+    animation-delay: 0s;
+}
+
+.menu-sleep span:nth-child(2) {
+    left: 18%;
+    top: 15%;
+    animation-delay: 1.6s;
+    font-size: clamp(10px, 1.6vw, 28px);
+}
+
+.menu-sleep span:nth-child(3) {
+    left: 36%;
+    top: 0;
+    animation-delay: 3.2s;
+    font-size: clamp(8px, 1.2vw, 22px);
+}
+
+@keyframes menuSleep {
+
+    0% {
+        opacity: 0;
+        transform: translate(0, 8px) scale(0.75);
+    }
+
+    25% {
+        opacity: 0.65;
+    }
+
+    65% {
+        opacity: 0.45;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(18px, -42px) scale(1.1);
+    }
+
+}
+
+
+/* 06. Enhanced Button Feedback */
+
+.menu-hitbox:hover:not(:disabled) {
+    background: rgba(255, 248, 220, 0.14);
+
+    box-shadow:
+        0 0 24px rgba(255, 224, 160, 0.65),
+        inset 0 0 12px rgba(255, 248, 220, 0.25);
+}
+
+.menu-hitbox:active:not(:disabled) {
+    transform:
+        translate(-50%, -50%)
+        scale(0.97);
+
+    background: rgba(145, 85, 45, 0.14);
+
+    box-shadow: none;
+}
+
+
+/* 07. Main Menu Entrance */
+
+#main-menu:not([hidden]):not(.menu-exit) {
+    animation:
+        menuOpening 0.8s ease-out;
+}
+
+@keyframes menuOpening {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+
+/* 08. Pause Animations During Exit */
+
+#main-menu.menu-exit .menu-atmosphere *,
+#main-menu[hidden] .menu-atmosphere * {
+    animation-play-state: paused;
+}
+
+
+/* 09. Reduced Motion Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #main-menu,
+    #main-menu:not([hidden]):not(.menu-exit),
+    .menu-atmosphere,
+    .menu-atmosphere *,
+    .menu-hitbox {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .menu-dust,
+    .menu-sleep {
+        display: none;
+    }
+
+}
+
+
+
 </style>
 </head>
 
 <body>
 
-    <!-- ========================================
-         MAIN MENU
-         UI/UX Design - Chang Shu
-    ========================================= -->
+   
+<!-- ========================================
+     MAIN MENU
+     UI/UX & Animation Design - Chang Shu
+     Version 0.5
+========================================= -->
 
-    <section id="main-menu" aria-label="Main menu">
+<section id="main-menu" aria-label="Main menu">
 
-        <div class="menu-artwork">
+    <div class="menu-artwork">
 
-            <button
-                id="menu-play"
-                class="menu-hitbox"
-                aria-label="Play">
-            </button>
+        <!-- Ambient Animation Layers -->
 
-            <button
-                id="menu-help"
-                class="menu-hitbox"
-                aria-label="How to Play">
-            </button>
+        <div class="menu-atmosphere" aria-hidden="true">
 
-            <button
-                id="menu-settings"
-                class="menu-hitbox"
-                aria-label="Settings">
-            </button>
+            <!-- Warm Sunlight -->
+
+            <div class="menu-sunlight"></div>
+
+            <div class="menu-ambient-glow"></div>
+
+            <!-- Floating Dust Particles -->
+
+            <div class="menu-dust">
+
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+
+            </div>
+
+            <!-- Sleeping Cat Animation -->
+
+            <div class="menu-sleep">
+
+                <span>Z</span>
+                <span>z</span>
+                <span>z</span>
+
+            </div>
 
         </div>
 
-    </section>
+        <!-- Existing Interactive Buttons -->
+
+        <button
+            id="menu-play"
+            class="menu-hitbox"
+            aria-label="Play">
+        </button>
+
+        <button
+            id="menu-help"
+            class="menu-hitbox"
+            aria-label="How to Play">
+        </button>
+
+        <button
+            id="menu-settings"
+            class="menu-hitbox"
+            aria-label="Settings">
+        </button>
+
+    </div>
+
+</section>
 
 
     <!-- ========================================
