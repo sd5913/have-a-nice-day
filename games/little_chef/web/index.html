@@ -17,36 +17,81 @@
 
 <body>
 
-    <!-- ========================================
-         MAIN MENU
-         UI/UX Design - Chang Shu
-    ========================================= -->
+   
+<!-- ========================================
+     MAIN MENU
+     UI/UX & Animation Design - Chang Shu
+     Version 0.5
+========================================= -->
 
-    <section id="main-menu" aria-label="Main menu">
+<section id="main-menu" aria-label="Main menu">
 
-        <div class="menu-artwork">
+    <div class="menu-artwork">
 
-            <button
-                id="menu-play"
-                class="menu-hitbox"
-                aria-label="Play">
-            </button>
+        <!-- Ambient Animation Layers -->
 
-            <button
-                id="menu-help"
-                class="menu-hitbox"
-                aria-label="How to Play">
-            </button>
+        <div class="menu-atmosphere" aria-hidden="true">
 
-            <button
-                id="menu-settings"
-                class="menu-hitbox"
-                aria-label="Settings">
-            </button>
+            <!-- Warm Sunlight -->
+
+            <div class="menu-sunlight"></div>
+
+            <div class="menu-ambient-glow"></div>
+
+            <!-- Floating Dust Particles -->
+
+            <div class="menu-dust">
+
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+
+            </div>
+
+            <!-- Sleeping Cat Animation -->
+
+            <div class="menu-sleep">
+
+                <span>Z</span>
+                <span>z</span>
+                <span>z</span>
+
+            </div>
 
         </div>
 
-    </section>
+        <!-- Existing Interactive Buttons -->
+
+        <button
+            id="menu-play"
+            class="menu-hitbox"
+            aria-label="Play">
+        </button>
+
+        <button
+            id="menu-help"
+            class="menu-hitbox"
+            aria-label="How to Play">
+        </button>
+
+        <button
+            id="menu-settings"
+            class="menu-hitbox"
+            aria-label="Settings">
+        </button>
+
+    </div>
+
+</section>
 
 
     <!-- ========================================
