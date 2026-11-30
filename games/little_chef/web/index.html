@@ -345,65 +345,65 @@
     </main>
 
 
-    <!-- ========================================
-         HOW TO PLAY
-    ========================================= -->
+   
+<!-- ========================================
+     HOW TO PLAY
+     Illustrated Tutorial v0.4
+     UI/UX Design - Chang Shu
+========================================= -->
 
-    <dialog id="intro">
+<dialog id="intro" aria-label="How to Play">
 
-        <h2>Welcome to your little kitchen.</h2>
+    <div class="tutorial-artwork">
 
-        <p>
-            Start with six ingredients: chicken,
-            turkey, carrots, fish, pumpkin and peas.
-            Serve five orders each day, including
-            a returning customer. Complete meals
-            to earn XP; perfect orders earn more.
-            Open the delivery box at 20 XP to unlock
-            eggs and broccoli. Read their orders,
-            cook a meal and see how they like it.
-        </p>
+        <img
+            class="tutorial-image"
+            src="assets/how-to-play.png"
+            alt="How to Play: Order, Cook and Serve.">
 
-        <ol>
+        <div class="tutorial-accessible">
 
-            <li>
-                Drag food from the fridge or table
-                into the bowl.
-            </li>
+            <h2>How to Play</h2>
 
-            <li>
-                Select <b>Mix ingredients</b>,
-                then hold the mixing button or hold
-                the mouse button and draw circles
-                around the bowl.
-            </li>
+            <p>
+                Read the cat's order and drag the
+                correct ingredients into the bowl.
+            </p>
 
-            <li>
-                When mixing is done, the bowl slides
-                to your guest automatically.
-                Watch the taste test, read the review,
-                then meet the next guest.
-            </li>
+            <p>
+                Select Mix ingredients, then hold
+                the mixing button or draw circles
+                around the bowl to stir.
+            </p>
 
-        </ol>
+            <p>
+                For hand control, open your hand,
+                pinch to grab and release to drop.
+                Hold your fingers together and
+                circle the bowl to stir.
+            </p>
 
-        <p>
-            No timer. No penalty for a wrong order.
-            Use your mouse or enable hand control.
-            Pinch to grab, release to drop.
-            Hold your fingers together and circle to stir.
-            Camera images stay on your device;
-            internet is needed to load the hand model.
-        </p>
+            <p>
+                Serve five guests each day and earn XP.
+                Unlock new ingredients at 20 XP.
+                There is no timer or penalty.
+                Internet is required to load the
+                hand recognition model.
+                Camera images stay on your device.
+            </p>
+
+        </div>
 
         <button
-            class="primary"
-            id="begin">
-            Let's cook
+            id="begin"
+            class="tutorial-hitbox"
+            aria-label="Got it!">
+            Got it!
         </button>
 
-    </dialog>
+    </div>
 
+</dialog>
 
     <!-- ========================================
          DAILY SUMMARY
