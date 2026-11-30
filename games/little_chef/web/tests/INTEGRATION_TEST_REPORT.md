@@ -343,18 +343,79 @@ have been preserved within the tested scope.
 Individual UI/UX and animation development is complete
 and ready for subsequent team integration.
 
+
 ---
 
-Final Tested Version: v0.7.1
+## 13. Gameplay Animation & Visual Effects — v0.8.2
 
-Individual Development Status: COMPLETED
+**Contributor:** Chang Shu
+**Role:** UI/UX & Animation Design
+**Status:** Completed
 
-Reported Test Results: 66/66 PASS
+### Development Updates
+
+- Implemented ingredient hover and pickup animations.
+- Added visual feedback for successful ingredient drops.
+- Introduced animated order completion indicators.
+- Added mixing bowl lighting and button glow effects.
+- Implemented cooking completion particles and floating text.
+- Developed state-driven visual effects using MutationObserver.
+- Preserved original artwork and character animations.
+- Maintained existing gameplay and hand tracking logic.
+- Incorporated reduced-motion support.
+
+### I. Gameplay Animation Testing
+
+| ID | Test Case | Result |
+| --- | --- | --- |
+| I-01 | Ingredient hover animation | PASS |
+| I-02 | Ingredient pickup animation | PASS |
+| I-03 | Locked ingredient behavior | PASS |
+| I-04 | Ingredient drop visual feedback | PASS |
+| I-05 | Order checkmark animation | PASS |
+| I-06 | Complete order highlight | PASS |
+| I-07 | Incorrect order feedback validation | PASS |
+| I-08 | Mixing bowl visual effects | PASS |
+| I-09 | Mixing button animation | PASS |
+| I-10 | Cooking completion particles and text | PASS |
+| I-11 | Automatic serving and cat eating animation | PASS |
+| I-12 | Customer review and XP progression | PASS |
+| I-13 | Mouse control compatibility | PASS |
+| I-14 | Hand tracking compatibility | PASS |
+| I-15 | Undo, restart and guest transitions | PASS |
+| I-16 | Main menu, tutorial and settings regression | PASS |
+
+**Testing Result: 16/16 PASS**
+
+### Updated Overall Testing Summary
+
+| Version | Module | Passed | Failed |
+| --- | --- | ---: | ---: |
+| v0.3 | Multi-contributor Integration | 28 | 0 |
+| v0.4 | Illustrated Tutorial | 8 | 0 |
+| v0.5 | Main Menu Animation | 10 | 0 |
+| v0.6 | Settings Interface | 10 | 0 |
+| v0.7.1 | Gameplay HUD | 10 | 0 |
+| v0.8.2 | Gameplay Animation & Visual Effects | 16 | 0 |
+| **Total** | **All Modules** | **82** | **0** |
 
 Reported Pass Rate: 100%
 
-Contributor: Chang Shu
+The total includes repeated manual regression tests
+across six development stages.
 
-Role: UI/UX & Animation Design
+### Integration Assessment
+
+All 16 documented gameplay animation tests passed
+within the local browser environment.
+
+The new visual effects operate independently of
+the existing gameplay mechanics and preserve
+mouse and hand gesture interactions.
+
+Final Tested Version: v0.8.2
+
+Reported Test Results: 82/82 PASS
 
 Last Updated: November 30, 2026
+
