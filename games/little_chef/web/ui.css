@@ -2084,3 +2084,615 @@ body > header button:focus-visible,
     }
 
 }
+
+
+/* ========================================
+   SAVE & RESUME SYSTEM
+   Little Cat Kitchen
+   UI/UX & Animation Design - Chang Shu
+   Version 0.9.0
+======================================== */
+
+
+/* ========================================
+   01. NEW MAIN MENU ARTWORK
+======================================== */
+
+#main-menu.save-menu-v2 {
+
+    background-image: url("assets/main-menu-v2.png");
+
+    background-color: #e5c9a5;
+
+    background-position: center;
+
+    background-repeat: no-repeat;
+
+    background-size: contain;
+
+}
+
+
+#main-menu.save-menu-v2 .menu-artwork {
+
+    container-type: inline-size;
+
+    width: min(100vw, calc(100vh * 1648 / 928));
+
+    aspect-ratio: 1648 / 928;
+
+}
+
+
+/* ========================================
+   02. MENU BUTTON POSITIONS
+======================================== */
+
+.save-menu-v2 .menu-hitbox {
+
+    position: absolute;
+
+    left: 75%;
+
+    width: 29%;
+
+    height: 9%;
+
+    z-index: 10;
+
+    border-radius: 18px;
+
+    background: transparent;
+
+    border: none;
+
+    box-shadow: none;
+
+    cursor: pointer;
+
+}
+
+
+/* Continue */
+
+.save-menu-v2 #menu-continue {
+
+    top: 48%;
+
+    height: 13%;
+
+}
+
+
+/* New Game */
+
+.save-menu-v2 #menu-play {
+
+    top: 61%;
+
+}
+
+
+/* How to Play */
+
+.save-menu-v2 #menu-help {
+
+    top: 73%;
+
+}
+
+
+/* Settings */
+
+.save-menu-v2 #menu-settings {
+
+    top: 85%;
+
+}
+
+
+/* ========================================
+   03. BUTTON INTERACTION
+======================================== */
+
+.save-menu-v2 .menu-hitbox:hover:not(:disabled) {
+
+    background: rgba(255, 250, 230, 0.16);
+
+    box-shadow:
+        0 0 22px rgba(255, 238, 200, 0.55),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+
+}
+
+
+.save-menu-v2 .menu-hitbox:active:not(:disabled) {
+
+    transform:
+        translate(-50%, -50%)
+        scale(0.97);
+
+    background: rgba(112, 83, 54, 0.12);
+
+}
+
+
+.save-menu-v2 .menu-hitbox:focus-visible {
+
+    outline: 3px solid #fff5d8;
+
+    outline-offset: 4px;
+
+}
+
+
+/* Disabled Continue Button */
+
+.save-menu-v2 #menu-continue:disabled {
+
+    cursor: not-allowed;
+
+    background: rgba(117, 107, 91, 0.22);
+
+    box-shadow: none;
+
+}
+
+
+/* ========================================
+   04. DYNAMIC SAVE PREVIEW
+======================================== */
+
+#menu-save-preview {
+
+    position: absolute;
+
+    left: 75%;
+
+    top: 51.1%;
+
+    transform: translate(-50%, -50%);
+
+    width: 24%;
+
+    min-height: 3.2%;
+
+    padding: 0.3% 0.5%;
+
+    box-sizing: border-box;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    z-index: 12;
+
+    background: #f5ecd5;
+
+    color: #657052;
+
+    border-radius: 5px;
+
+    font-family: inherit;
+
+    font-size: clamp(9px, 1.15vw, 18px);
+
+    font-size: clamp(8px, 1.15cqw, 18px);
+
+    font-weight: 600;
+
+    line-height: 1.25;
+
+    text-align: center;
+
+    white-space: nowrap;
+
+    pointer-events: none;
+
+}
+
+
+#menu-save-preview.no-save {
+
+    color: #9a8973;
+
+}
+
+
+#menu-save-preview.has-save {
+
+    color: #5f7951;
+
+}
+
+
+/* ========================================
+   05. NEW GAME CONFIRMATION DIALOG
+======================================== */
+
+#new-game-dialog {
+
+    position: fixed;
+
+    inset: 0;
+
+    box-sizing: border-box;
+
+    width: min(460px, 90vw);
+
+    max-height: 90vh;
+
+    margin: auto;
+
+    padding: 32px;
+
+    background: #fff8eb;
+
+    color: #765b43;
+
+    border: 2px solid #d6bd9b;
+
+    border-radius: 26px;
+
+    box-shadow:
+        0 24px 80px rgba(70, 45, 25, 0.28);
+
+    overflow-y: auto;
+
+}
+
+
+#new-game-dialog[open] {
+
+    animation: saveDialogEnter 0.3s ease both;
+
+}
+
+
+#new-game-dialog::backdrop {
+
+    background: rgba(64, 45, 30, 0.45);
+
+    backdrop-filter: blur(6px);
+
+}
+
+
+/* ========================================
+   06. CONFIRMATION CONTENT
+======================================== */
+
+.save-confirm-content {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    text-align: center;
+
+}
+
+
+.save-confirm-icon {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 62px;
+
+    height: 62px;
+
+    margin-bottom: 14px;
+
+    border-radius: 50%;
+
+    background: #eee2cc;
+
+    color: #b68b65;
+
+    font-size: 36px;
+
+    line-height: 1;
+
+}
+
+
+#new-game-dialog .settings-eyebrow {
+
+    color: #a28b70;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    letter-spacing: 2.5px;
+
+}
+
+
+#new-game-title {
+
+    margin: 10px 0 12px;
+
+    color: #674c35;
+
+    font-size: 30px;
+
+    font-weight: 700;
+
+    line-height: 1.2;
+
+}
+
+
+#new-game-description {
+
+    margin: 0 0 20px;
+
+    color: #8b725b;
+
+    font-size: 15px;
+
+    line-height: 1.65;
+
+}
+
+
+/* ========================================
+   07. CURRENT SAVE DETAILS
+======================================== */
+
+.save-confirm-preview {
+
+    box-sizing: border-box;
+
+    width: 100%;
+
+    padding: 17px 14px;
+
+    background: #f0e6d4;
+
+    border: 1px solid #e0cfb3;
+
+    border-radius: 15px;
+
+    color: #715a42;
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+    line-height: 1.8;
+
+    white-space: pre-line;
+
+}
+
+
+.save-confirm-note {
+
+    margin: 16px 0 22px;
+
+    color: #9a826b;
+
+    font-size: 12px;
+
+    line-height: 1.7;
+
+}
+
+
+/* ========================================
+   08. CONFIRMATION BUTTONS
+======================================== */
+
+.save-confirm-actions {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    width: 100%;
+
+}
+
+
+#new-game-dialog button {
+
+    box-sizing: border-box;
+
+    width: 100%;
+
+    min-height: 46px;
+
+    margin: 0;
+
+    padding: 12px 18px;
+
+    border-radius: 14px;
+
+    font-family: inherit;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+
+}
+
+
+/* Safe Primary Action */
+
+#new-game-cancel {
+
+    background: #81966f;
+
+    color: #fffaf0;
+
+    border: 1px solid #748963;
+
+    box-shadow: 0 3px 0 #6d815d;
+
+}
+
+
+#new-game-cancel:hover {
+
+    background: #718861;
+
+    transform: translateY(-1px);
+
+}
+
+
+/* Destructive Secondary Action */
+
+#new-game-confirm {
+
+    background: transparent;
+
+    color: #aa765b;
+
+    border: 1px solid #cda78b;
+
+    box-shadow: none;
+
+}
+
+
+#new-game-confirm:hover {
+
+    background: #f3e1d2;
+
+}
+
+
+#new-game-dialog button:active {
+
+    transform: translateY(1px);
+
+}
+
+
+#new-game-dialog button:focus-visible {
+
+    outline: 3px solid #b5c3a1;
+
+    outline-offset: 3px;
+
+}
+
+
+/* ========================================
+   09. DIALOG ANIMATION
+======================================== */
+
+@keyframes saveDialogEnter {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateY(12px)
+            scale(0.97);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateY(0)
+            scale(1);
+
+    }
+
+}
+
+
+/* ========================================
+   10. RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 600px) {
+
+    #new-game-dialog {
+
+        padding: 24px;
+
+        border-radius: 20px;
+
+    }
+
+    #new-game-title {
+
+        font-size: 25px;
+
+    }
+
+    #new-game-description {
+
+        font-size: 13px;
+
+    }
+
+    .save-confirm-preview {
+
+        font-size: 13px;
+
+    }
+
+    .save-confirm-icon {
+
+        width: 48px;
+
+        height: 48px;
+
+        font-size: 28px;
+
+    }
+
+}
+
+
+/* ========================================
+   11. REDUCED MOTION ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #new-game-dialog,
+
+    #new-game-dialog button,
+
+    .save-menu-v2 .menu-hitbox {
+
+        animation: none;
+
+        transition: none;
+
+    }
+
+}
+
+
+/* ========================================
+   END - SAVE & RESUME UI v0.9.0
+======================================== */
