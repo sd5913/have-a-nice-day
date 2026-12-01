@@ -109,7 +109,7 @@ These elements contribute to an intuitive, responsive, and immersive cooking exp
 | Team Member | Roles & Responsibilities |
 | --- | --- |
 | **Chang Shu** | UI/UX Design, Game Interface Design & Animation Design |
-| **Li Xinyang** | Game Art Design, Game Programming & Hand Gesture Tracking |
+| **Li Xinyang** | Gameplay & Game Mechanics Design, Game Art Design, Game Programming & Hand Gesture Tracking |
 | **Lin Tian Miao** | Visual Effects (VFX) & Sound Design (SFX) |
 | **Lindes** |
 
