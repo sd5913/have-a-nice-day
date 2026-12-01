@@ -26,7 +26,7 @@ Then visit http://localhost:8000/games/little_chef/web/ . On Windows, `py -m htt
 
 ## Progress
 
-Five orders per day, served to four cat characters with a returning customer. Six ingredients are initially available; ingredient deliveries unlock at 20, 50 and 90 XP. Perfect meals earn 10 XP; other meals earn 5 XP without a deduction. XP and claimed deliveries are saved in this browser. Restart day clears current orders, not saved XP.
+Five orders per day, served to four cat characters with a returning customer. Six ingredients are initially available; ingredient deliveries unlock at 20, 50 and 90 XP. Perfect meals earn 10 XP; other meals earn 5 XP without a deduction. XP, claimed deliveries, day number, each cat’s friendship and completed orders are saved in this browser. Correct orders add 5 friendship to that cat (maximum 100); wrong orders never subtract friendship. Refreshing resumes at the next unfinished order; ingredients in an unfinished bowl are not saved. Restart order retries only the unfinished order and keeps completed rewards. After five meals, the daily summary shows earned XP, friendship gains and claimed ingredient deliveries. Open the next day to receive fresh orders and returning-customer greetings.
 
 ## Files to edit
 

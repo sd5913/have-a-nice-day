@@ -25,6 +25,10 @@ try {
     storageOK=false;
 }
 
+day=savedProgress.day;
+receipts=savedProgress.receipts;
+guestIndex=Math.min(receipts.length,4);
+
 function saveProgress(){
     try{
         localStorage.setItem(SAVE_KEY,JSON.stringify(savedProgress));
@@ -142,6 +146,7 @@ function setStage(s){
     );
 
     $('#undo').disabled=s!=='ingredients'||!added.length;
+    $('#restart').disabled=['result','closed'].includes(s);
 
     const labels={
         ingredients:'Mix ingredients',
@@ -222,6 +227,7 @@ function renderGuestProfile(){
     const g=current();
 
     $('#profileName').textContent=g.name+' · '+g.personality;
+    $('#bondLabel').textContent='♥ '+savedProgress.bonds[g.name]+' · '+bondLabel(savedProgress.bonds[g.name]);
 
     $('#favoriteFoods').replaceChildren();
 
@@ -246,10 +252,12 @@ function startGuest(){
 
     const g=current();
 
-    recipe=chooseRecipe(savedProgress,guestIndex,day);
+    recipe=savedProgress.activeRecipe||chooseRecipe(savedProgress,guestIndex,day);
+    savedProgress.activeRecipe=recipe.slice();
 
     saveProgress();
 
+    $('#score').textContent=`Satisfied guests: ${receipts.filter(r=>r.correct).length} / ${receipts.length}`;
     $('#unlockNotice').hidden=true;
 
     added=[];
@@ -263,7 +271,7 @@ function startGuest(){
     $('#catName').textContent=g.type;
     $('#preference').textContent=g.likes;
 
-    $('#speech').textContent='Hello! Could you make this for me?';
+    $('#speech').textContent=catGreeting(savedProgress,guestIndex);
 
     $('#day').textContent=`DAY ${day} · GUEST ${guestIndex+1} / 5`;
 
@@ -274,7 +282,7 @@ function startGuest(){
     renderGuestProfile();
 
     setMessage(
-        (guestIndex>=guests.length?'Welcome back, '+g.name+'! ':'')+g.greeting
+        catGreeting(savedProgress,guestIndex)
     );
 }
 
@@ -317,17 +325,10 @@ function finishMeal(){
 
     let r=judge(recipe,added);
 
-    const earned=r.correct?10:5;
-
-    savedProgress.xp+=earned;
-
+    const receipt=recordMeal(savedProgress,guestIndex,r);
+    if(!receipt)return;
+    const earned=receipt.earned;
     saveProgress();
-
-    receipts.push({
-        name:current().name,
-        earned,
-        ...r
-    });
 
     setStage('result');
 
@@ -350,13 +351,14 @@ function finishMeal(){
     $('#score').textContent=`Satisfied guests: ${receipts.filter(r=>r.correct).length} / ${receipts.length}`;
 
     setMessage(
-        $('#message').textContent+' +'+earned+' XP'+
+        $('#message').textContent+' +'+earned+' XP · '+(receipt.bondGain?'♥ +'+receipt.bondGain:'Friendship stays the same')+
         (availableBox(savedProgress)
             ?' · A new ingredient delivery is ready!'
             :'')
     );
 
     renderProgress();
+    renderGuestProfile();
     renderCatReview(r,earned);
 }
 
@@ -447,32 +449,39 @@ function renderCatReview(r,earned){
 
 function closeDay(){
     setStage('closed');
-
-    $('#totals').textContent=`You served 5 meals. ${receipts.filter(r=>r.correct).length} guests loved their orders. Thank you for cooking!`;
-
+    const correct=receipts.filter(r=>r.correct).length;
+    const xp=receipts.reduce((n,r)=>n+r.earned,0);
+    const friendship=receipts.reduce((n,r)=>n+r.bondGain,0);
+    $('#summaryTitle').textContent='Day '+day+' · A cozy day together';
+    $('#totals').textContent=`5 meals served · ${correct} perfect orders · +${xp} XP · ♥ +${friendship}`;
     $('#receipts').replaceChildren();
-
-    receipts.forEach((r,i)=>{
-        const p=document.createElement('p');
-
-        p.textContent=`${i+1}. ${r.name} — ${r.correct?'A perfect little meal ♥':'Thanks for the meal. Let’s try again soon.'}`;
-
-        $('#receipts').append(p);
-    });
-
-    $('#summary').showModal();
+    for(const profile of CAT_PROFILES){
+        const orders=receipts.filter(r=>r.name===profile.name);
+        const row=document.createElement('div');row.className='summary-cat';
+        const title=document.createElement('strong');title.textContent=profile.name;
+        const detail=document.createElement('span');
+        detail.textContent=`${orders.length} meal${orders.length===1?'':'s'} · ♥ +${orders.reduce((n,r)=>n+r.bondGain,0)} · ${bondLabel(savedProgress.bonds[profile.name])}`;
+        row.append(title,detail);$('#receipts').append(row);
+    }
+    const unlocked=MILESTONES.filter(m=>savedProgress.claimed.includes(m.xp)&&!savedProgress.dayStartClaimed.includes(m.xp)).flatMap(m=>m.foods);
+    const ready=availableBox(savedProgress);
+    $('#dailyUnlocks').textContent=unlocked.length?'New ingredients today: '+unlocked.join(', '):ready?'An ingredient delivery is waiting. Open it tomorrow!':'Your ingredients and friendships are saved.';
+    $('#tomorrow').textContent='Tomorrow: familiar faces, fresh orders'+(ready?' and a new delivery.':'. Your regulars will remember you.');
+    $('#again').textContent='Open day '+(day+1);
+    if(!paused&&!$('#summary').open)$('#summary').showModal();
+    saveProgress();
 }
 
 function restart(next=false){
     cancelDrag();
-
-    day=next?day+1:day;
-
-    guestIndex=0;
-    receipts=[];
-
-    $('#score').textContent='Satisfied guests: 0';
-
+    if(next){
+        if(!advanceDay(savedProgress))return;
+        day=savedProgress.day;receipts=savedProgress.receipts;guestIndex=0;
+    }else{
+        if(stage==='closed'){closeDay();return;}
+        if(stage==='result')return;
+        // Retry only the unfinished order; completed rewards remain recorded.
+    }
     startGuest();
 }
 
@@ -487,7 +496,7 @@ $('#undo').onclick=()=>{
 };
 
 $('#restart').onclick=()=>{
-    if(confirm('Restart this day? Current orders will be cleared.')){
+    if(confirm('Restart this unfinished order? Completed meals, XP and friendship will be kept.')){
         restart();
     }
 };
@@ -690,6 +699,7 @@ function animate(t){
 
     if(!paused&&!document.hidden){
 
+        if(stage==='closed'&&!$('#summary').open)$('#summary').showModal();
         clock+=dt;
         stageTime+=dt;
 
@@ -1118,6 +1128,7 @@ function initArtFoods(){
     renderProgress();
 
     startGuest();
+    if(receipts.length===5){paused=true;closeDay();}
 
 
     // Pause gameplay while the opening UI is visible

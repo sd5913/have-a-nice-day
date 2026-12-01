@@ -293,6 +293,7 @@
         <section id="guestProfile">
 
             <span id="profileName"></span>
+            <span id="bondLabel" aria-label="Friendship"></span>
 
             <span class="favorite-label">♥</span>
 
@@ -337,7 +338,7 @@
             </span>
 
             <button id="restart">
-                Restart day
+                Restart order
             </button>
 
         </footer>
@@ -388,7 +389,7 @@
         </ol>
 
         <p>
-            No timer. No penalty for a wrong order.
+            No timer. No penalty for a wrong order. Correct orders add 5 friendship with your guest. Your day and completed meals are saved; an unfinished bowl restarts when you reopen the game.
             Use your mouse or enable hand control.
             Pinch to grab, release to drop.
             Hold your fingers together and circle to stir.
@@ -413,11 +414,13 @@
 
         <small>KITCHEN CLOSED</small>
 
-        <h2>A lovely day's work.</h2>
+        <h2 id="summaryTitle">A cozy day together.</h2>
 
         <p id="totals"></p>
 
         <div id="receipts"></div>
+        <p id="dailyUnlocks"></p>
+        <p id="tomorrow"></p>
 
         <button
             class="primary"
