@@ -148,7 +148,6 @@ function setStage(s){
     $('#undo').disabled=s!=='ingredients'||!added.length;
     $('#restart').disabled=['arriving','result','closed'].includes(s);
     $('#kitchen').classList.toggle('customer-arriving',s==='arriving');
-    $('#skipEntrance').hidden=s!=='arriving';
 
     const labels={
         arriving:'Guest arriving…',
@@ -297,7 +296,6 @@ function finishEntrance(){
     window.CatEntrance.finish();clock=0;setStage('ingredients');
     setMessage(catGreeting(savedProgress,guestIndex));
 }
-$('#skipEntrance').onclick=()=>{if(!paused)finishEntrance();};
 
 function action(){
     if(paused)return;
@@ -486,13 +484,12 @@ async function playRoundTransition(filename, fit="contain"){
                     nextButton.hidden=video.currentTime<1.25;
                 };
             }
-            overlay.oncancel=event=>{
-                event.preventDefault();
-                resolve();
+            overlay.onkeydown=event=>{
+                if(event.key==='Escape'){event.preventDefault();resolve();}
             };
             video.style.objectFit=fit;
             video.src='assets/transition animations/'+filename;
-            overlay.showModal();
+            overlay.hidden=false;
             const play=()=>{
                 playButton.hidden=true;
                 video.play().catch(error=>{
@@ -518,11 +515,11 @@ async function playRoundTransition(filename, fit="contain"){
         skip.hidden=false;
         playButton.onclick=null;
         playButton.hidden=true;
-        overlay.oncancel=null;
+        overlay.onkeydown=null;
         video.pause();
         video.removeAttribute('src');
         video.load();
-        overlay.close();
+        overlay.hidden=true;
         lastTime=0;
         paused=wasPaused;
         for(const audio of playingAudio)audio.play().catch(()=>{});
@@ -585,13 +582,14 @@ $('#restart').onclick=()=>{
 };
 
 $('#again').onclick=async ()=>{
-    if(!$('#summary').open||$('#roundTransition').open)return;
+    if(!$('#summary').open||!$('#roundTransition').hidden)return;
     $('#summary').close();
     await playRoundTransition('next_round_transition.mp4');
     restart(true);
 };
 
 $('#help').onclick=()=>{
+    if(!$('#roundTransition').hidden)return;
     paused=true;
     $('#intro').showModal();
 };
@@ -784,7 +782,7 @@ function animate(t){
 
     if(!paused&&!document.hidden){
 
-        if(stage==='closed'&&!$('#summary').open&&!$('#roundTransition').open)$('#summary').showModal();
+        if(stage==='closed'&&!$('#summary').open&&$('#roundTransition').hidden)$('#summary').showModal();
         clock+=dt;
         stageTime+=dt;
         if(stage==='arriving'&&window.CatEntrance.render(stageTime))finishEntrance();

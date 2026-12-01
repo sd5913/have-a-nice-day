@@ -62,3 +62,6 @@ Each customer now enters through the doorway before their order becomes interact
 Download the complete repository ZIP and keep `Play.html` beside the `play-bundle` folder to play offline in a current Chrome, Edge or Safari. The launcher reconstructs the embedded game locally; it makes no network request. Do not download `Play.html` alone. Video transitions still use the existing files under `assets/transition animations/`.
 
 For development, serve this directory (for example `python3 -m http.server 8000`) and open `index.html`. Run `python3 build_standalone.py` to rebuild the offline launcher and its parts. `cat-entrance.js` owns the arrival renderer; gameplay starts and advances it using the existing paused game clock. Image data modules are under `entrance-assets/`; the artwork is AI-generated raster animation, not rigged 3D.
+
+
+Day-transition videos play inside the kitchen scene, rather than in a fullscreen dialog. The customer entrance plays automatically without a Skip entrance button.

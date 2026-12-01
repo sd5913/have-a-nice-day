@@ -209,8 +209,9 @@ header{gap:5px;height:39px}
 
 #roundTransition {
     container-type: size;
-    position: fixed;
+    position: absolute;
     inset: 0;
+    z-index: 40;
     width: 100%;
     height: 100%;
     max-width: none;
@@ -219,10 +220,6 @@ header{gap:5px;height:39px}
     padding: 0;
     border: 0;
     overflow: hidden;
-    background: #000;
-}
-
-#roundTransition::backdrop {
     background: #000;
 }
 
@@ -273,6 +270,5 @@ header{gap:5px;height:39px}
 
 /* Arrival canvas shares the kitchen coordinate system; gameplay remains above it. */
 #customerEntrance{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
-#skipEntrance{position:absolute;left:50%;top:43%;transform:translateX(-50%);z-index:26;font-size:11px;padding:5px 10px}
 #kitchen.customer-arriving #cat,#kitchen.customer-arriving #order,#kitchen.customer-arriving #catReview{visibility:hidden}
 #kitchen.customer-arriving .food{pointer-events:none}

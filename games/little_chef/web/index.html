@@ -122,7 +122,14 @@
                 alt="A cozy kitchen with a fridge and low cooking table">
 
             <canvas id="customerEntrance" width="1600" height="900" aria-label="Cat arriving from the doorway" hidden></canvas>
-<button id="skipEntrance" type="button" hidden>Skip entrance</button>
+
+
+                <div id="roundTransition" role="region" aria-label="Day transition" hidden>
+        <video playsinline preload="none" aria-hidden="true"></video>
+        <button type="button" id="transitionPlay" hidden>Play with sound</button>
+        <button type="button" id="transitionNext" aria-label="Next" hidden></button>
+        <button type="button" autofocus>Skip</button>
+    </div>
 
             <!-- Camera and Hand Tracking -->
 
@@ -438,12 +445,7 @@
          GAME MODULES
     ========================================= -->
 
-    <dialog id="roundTransition" aria-label="Round transition">
-        <video playsinline preload="none" aria-hidden="true"></video>
-        <button type="button" id="transitionPlay" hidden>Play with sound</button>
-        <button type="button" id="transitionNext" aria-label="Next" hidden></button>
-        <button type="button" autofocus>Skip</button>
-    </dialog>
+
 
     <script src="art-assets.js"></script>
 
