@@ -219,6 +219,69 @@ header{gap:5px;height:39px}
 #summary #again{width:100%;margin-top:8px}
 @media(max-width:650px){#bondLabel{font-size:8px;margin-left:4px}.summary-cat{font-size:11px}#summary{padding:16px}}
 
+#roundTransition {
+    container-type: size;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: #000;
+}
+
+#roundTransition::backdrop {
+    background: #000;
+}
+
+#roundTransition video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#roundTransition button {
+    position: absolute;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    padding: .6rem 1rem;
+    border: 1px solid #fff;
+    border-radius: .5rem;
+    background: #202020;
+    color: #fff;
+    cursor: pointer;
+}
+
+#roundTransition #transitionPlay {
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+}
+
+#roundTransition #transitionNext {
+    /* Match the button bounds in the centered 16:9 video after cover scaling. */
+    --frame-width: max(100cqw, 177.778cqh);
+    --frame-height: max(56.25cqw, 100cqh);
+    inset: calc(50% + var(--frame-height) * .192) auto auto
+        calc(50% + var(--frame-width) * .0054);
+    transform: translate(-50%, -50%);
+    width: calc(var(--frame-width) * .17);
+    height: calc(var(--frame-height) * .105);
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+}
+
+#roundTransition #transitionNext:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}
+
 </style>
 
     <!-- Opening UI Styles - Chang Shu -->
@@ -992,6 +1055,13 @@ header{gap:5px;height:39px}
          GAME MODULES
     ========================================= -->
 
+    <dialog id="roundTransition" aria-label="Round transition">
+        <video playsinline preload="none" aria-hidden="true"></video>
+        <button type="button" id="transitionPlay" hidden>Play with sound</button>
+        <button type="button" id="transitionNext" aria-label="Next" hidden></button>
+        <button type="button" autofocus>Skip</button>
+    </dialog>
+
     <script>
 // Low-poly artwork with explicit sprite bounds and transparent padding.
 let catFrames=[];let catTasteFrames=[];
@@ -1421,6 +1491,7 @@ function startGuest(){
 }
 
 function action(){
+    if(paused)return;
     if(stage==='ingredients'){
 
         if(added.length<2){
@@ -1446,7 +1517,7 @@ function action(){
     }else if(stage==='result'){
 
         if(guestIndex===4){
-            closeDay();
+            return closeDay(true);
         }else{
             guestIndex++;
             startGuest();
@@ -1581,7 +1652,75 @@ function renderCatReview(r,earned){
     $('#catReview').hidden=false;
 }
 
-function closeDay(){
+async function playRoundTransition(filename, fit="contain"){
+    const overlay=$('#roundTransition');
+    const video=overlay.querySelector('video');
+    const skip=overlay.querySelector('button[autofocus]');
+    const playButton=$('#transitionPlay');
+    const nextButton=$('#transitionNext');
+    const isRoundEnd=filename==='round_end_summary.mp4';
+    const wasPaused=paused;
+    const playingAudio=[...document.querySelectorAll('audio')].filter(audio=>!audio.paused);
+    paused=true;
+    cancelDrag();
+    for(const audio of playingAudio)audio.pause();
+
+    try{
+        await new Promise(resolve=>{
+            video.onended=resolve;
+            video.onerror=resolve;
+            skip.hidden=isRoundEnd;
+            skip.onclick=resolve;
+            if(isRoundEnd){
+                nextButton.onclick=resolve;
+                video.ontimeupdate=()=>{
+                    nextButton.hidden=video.currentTime<1.25;
+                };
+            }
+            overlay.oncancel=event=>{
+                event.preventDefault();
+                resolve();
+            };
+            video.style.objectFit=fit;
+            video.src='assets/transition animations/'+filename;
+            overlay.showModal();
+            const play=()=>{
+                playButton.hidden=true;
+                video.play().catch(error=>{
+                    if(video.onended!==resolve)return;
+                    if(error.name==='NotAllowedError'){
+                        playButton.hidden=false;
+                        playButton.focus();
+                    }else{
+                        resolve();
+                    }
+                });
+            };
+            playButton.onclick=play;
+            play();
+        });
+    }finally{
+        video.ontimeupdate=null;
+        nextButton.onclick=null;
+        nextButton.hidden=true;
+        video.onended=null;
+        video.onerror=null;
+        skip.onclick=null;
+        skip.hidden=false;
+        playButton.onclick=null;
+        playButton.hidden=true;
+        overlay.oncancel=null;
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        overlay.close();
+        lastTime=0;
+        paused=wasPaused;
+        for(const audio of playingAudio)audio.play().catch(()=>{});
+    }
+}
+
+async function closeDay(withTransition=false){
     setStage('closed');
     const correct=receipts.filter(r=>r.correct).length;
     const xp=receipts.reduce((n,r)=>n+r.earned,0);
@@ -1602,8 +1741,9 @@ function closeDay(){
     $('#dailyUnlocks').textContent=unlocked.length?'New ingredients today: '+unlocked.join(', '):ready?'An ingredient delivery is waiting. Open it tomorrow!':'Your ingredients and friendships are saved.';
     $('#tomorrow').textContent='Tomorrow: familiar faces, fresh orders'+(ready?' and a new delivery.':'. Your regulars will remember you.');
     $('#again').textContent='Open day '+(day+1);
-    if(!paused&&!$('#summary').open)$('#summary').showModal();
     saveProgress();
+    if(withTransition)await playRoundTransition('round_end_summary.mp4','cover');
+    if(!paused&&!$('#summary').open)$('#summary').showModal();
 }
 
 function restart(next=false){
@@ -1635,8 +1775,10 @@ $('#restart').onclick=()=>{
     }
 };
 
-$('#again').onclick=()=>{
+$('#again').onclick=async ()=>{
+    if(!$('#summary').open||$('#roundTransition').open)return;
     $('#summary').close();
+    await playRoundTransition('next_round_transition.mp4');
     restart(true);
 };
 
@@ -1833,7 +1975,7 @@ function animate(t){
 
     if(!paused&&!document.hidden){
 
-        if(stage==='closed'&&!$('#summary').open)$('#summary').showModal();
+        if(stage==='closed'&&!$('#summary').open&&!$('#roundTransition').open)$('#summary').showModal();
         clock+=dt;
         stageTime+=dt;
 
