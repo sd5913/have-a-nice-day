@@ -550,3 +550,637 @@
 })();
 
 
+// ========================================
+// SAVE & RESUME CONTROLLER
+// Little Cat Kitchen
+// UI/UX Design - Chang Shu
+// Version 0.9.0
+// ========================================
+
+(function () {
+
+    "use strict";
+
+    // ========================================
+    // 01. UI ELEMENTS
+    // ========================================
+
+    const menu =
+        document.getElementById("main-menu");
+
+    const continueButton =
+        document.getElementById("menu-continue");
+
+    const newGameButton =
+        document.getElementById("menu-play");
+
+    const savePreview =
+        document.getElementById("menu-save-preview");
+
+    const confirmDialog =
+        document.getElementById("new-game-dialog");
+
+    const confirmDetails =
+        document.getElementById("new-game-save-details");
+
+    const cancelButton =
+        document.getElementById("new-game-cancel");
+
+    const confirmButton =
+        document.getElementById("new-game-confirm");
+
+    const intro =
+        document.getElementById("intro");
+
+    const beginButton =
+        document.getElementById("begin");
+
+    const summary =
+        document.getElementById("summary");
+
+    const cameraButton =
+        document.getElementById("cameraButton");
+
+    if (
+        !menu ||
+        !continueButton ||
+        !newGameButton ||
+        !savePreview ||
+        !confirmDialog ||
+        !confirmDetails ||
+        !cancelButton ||
+        !confirmButton
+    ) return;
+
+
+    // ========================================
+    // 02. STORAGE CONFIGURATION
+    // ========================================
+
+    const PROGRESS_KEY =
+        "little-cat-kitchen-progress-v1";
+
+    const STARTED_KEY =
+        "little-cat-kitchen-started-v1";
+
+    let transitioning = false;
+
+    let pendingNewGame = false;
+
+    let sessionStarted = false;
+
+
+    // ========================================
+    // 03. READ EXISTING GAME PROGRESS
+    // ========================================
+
+    function readSave() {
+
+        try {
+
+            const raw =
+                localStorage.getItem(PROGRESS_KEY);
+
+            if (!raw) return null;
+
+            const parsed = JSON.parse(raw);
+
+            if (
+                !parsed ||
+                typeof parsed !== "object" ||
+                Array.isArray(parsed)
+            ) return null;
+
+            return cleanProgress(parsed);
+
+        } catch (error) {
+
+            console.warn(
+                "[Save UI] Unable to read save.",
+                error
+            );
+
+            return null;
+
+        }
+
+    }
+
+
+    // ========================================
+    // 04. DETECT REAL PLAYER PROGRESS
+    // ========================================
+
+    function hasSavedGame(data) {
+
+        if (!data) return false;
+
+        let previouslyStarted = sessionStarted;
+
+        try {
+
+            previouslyStarted =
+                previouslyStarted ||
+                localStorage.getItem(STARTED_KEY) === "1";
+
+        } catch (error) {
+
+            console.warn(
+                "[Save UI] Storage unavailable."
+            );
+
+        }
+
+        return (
+
+            previouslyStarted ||
+
+            data.day > 1 ||
+
+            data.xp > 0 ||
+
+            data.receipts.length > 0 ||
+
+            data.claimed.length > 0 ||
+
+            Object.values(data.bonds).some(
+                value => value > 0
+            )
+
+        );
+
+    }
+
+
+    // ========================================
+    // 05. FORMAT SAVE INFORMATION
+    // ========================================
+
+    function formatSave(data) {
+
+        return (
+
+            "Day " +
+
+            data.day +
+
+            " · " +
+
+            data.receipts.length +
+
+            " / 5 orders complete"
+
+        );
+
+    }
+
+
+    // ========================================
+    // 06. REFRESH MAIN MENU
+    // ========================================
+
+    function refreshSaveMenu() {
+
+        const data = readSave();
+
+        const exists = hasSavedGame(data);
+
+        const ready =
+            window.kitchenReady === true;
+
+        continueButton.disabled =
+            !exists || !ready || transitioning;
+
+        newGameButton.disabled =
+            !ready || transitioning;
+
+        savePreview.classList.toggle(
+            "has-save",
+            exists
+        );
+
+        savePreview.classList.toggle(
+            "no-save",
+            !exists
+        );
+
+        if (exists) {
+
+            savePreview.textContent =
+                formatSave(data);
+
+        } else {
+
+            savePreview.textContent =
+                "No saved game yet";
+
+        }
+
+        if (data && exists) {
+
+            const familiarGuests =
+                Object.values(data.bonds).filter(
+                    value => value > 0
+                ).length;
+
+            confirmDetails.textContent =
+
+                formatSave(data) +
+
+                "\n" +
+
+                data.xp +
+
+                " XP · " +
+
+                familiarGuests +
+
+                " familiar guests";
+
+        }
+
+    }
+
+
+    // ========================================
+    // 07. MARK GAME AS STARTED
+    // ========================================
+
+    function markGameStarted() {
+
+        sessionStarted = true;
+
+        try {
+
+            localStorage.setItem(
+                STARTED_KEY,
+                "1"
+            );
+
+        } catch (error) {
+
+            console.warn(
+                "[Save UI] Unable to save start marker.",
+                error
+            );
+
+        }
+
+    }
+
+
+    // ========================================
+    // 08. APPLY CONTROL PREFERENCE
+    // ========================================
+
+    function applyControlPreference() {
+
+        const selectedMode =
+            document.querySelector(
+                'input[name="menu-input"]:checked'
+            );
+
+        if (
+            selectedMode &&
+            selectedMode.value === "hand" &&
+            cameraButton &&
+            cameraButton.textContent.includes("Enable")
+        ) {
+
+            cameraButton.click();
+
+        }
+
+    }
+
+
+    // ========================================
+    // 09. ENTER GAMEPLAY
+    // ========================================
+
+    function enterKitchen() {
+
+        if (
+            transitioning ||
+            window.kitchenReady !== true
+        ) return;
+
+        transitioning = true;
+
+        paused = true;
+
+        markGameStarted();
+
+        applyControlPreference();
+
+        continueButton.disabled = true;
+
+        newGameButton.disabled = true;
+
+        menu.classList.add("menu-exit");
+
+        const reduceMotion =
+            window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+            ).matches;
+
+        setTimeout(function () {
+
+            menu.hidden = true;
+
+            paused = false;
+
+            transitioning = false;
+
+            // Resume completed-day summary
+            // instead of replaying completed meals.
+
+            if (
+                stage === "closed" &&
+                summary &&
+                !summary.open
+            ) {
+
+                summary.showModal();
+
+            }
+
+            console.log(
+                "[Save UI] Kitchen opened.",
+                savedProgress.day,
+                savedProgress.receipts.length
+            );
+
+        }, reduceMotion ? 0 : 600);
+
+    }
+
+
+    // ========================================
+    // 10. CONTINUE EXISTING GAME
+    // ========================================
+
+    continueButton.addEventListener(
+        "click",
+        function () {
+
+            if (
+                continueButton.disabled ||
+                transitioning
+            ) return;
+
+            const data = readSave();
+
+            if (!hasSavedGame(data)) {
+
+                refreshSaveMenu();
+
+                return;
+
+            }
+
+            // Existing game.js has already restored
+            // the saved day, XP, recipe and friendship.
+
+            enterKitchen();
+
+        }
+    );
+
+
+    // ========================================
+    // 11. OPEN NEW GAME TUTORIAL
+    // ========================================
+
+    function openNewGameTutorial() {
+
+        pendingNewGame = true;
+
+        paused = true;
+
+        beginButton.textContent = "Let's Cook!";
+
+        if (!intro.open) {
+
+            intro.showModal();
+
+        }
+
+    }
+
+
+    // ========================================
+    // 12. NEW GAME BUTTON
+    // ========================================
+
+    newGameButton.addEventListener(
+        "click",
+        function (event) {
+
+            // Prevent the legacy Play handler
+            // from running alongside this controller.
+
+            event.preventDefault();
+
+            event.stopImmediatePropagation();
+
+            if (
+                newGameButton.disabled ||
+                transitioning ||
+                window.kitchenReady !== true
+            ) return;
+
+            const data = readSave();
+
+            if (hasSavedGame(data)) {
+
+                refreshSaveMenu();
+
+                if (!confirmDialog.open) {
+
+                    confirmDialog.showModal();
+
+                }
+
+            } else {
+
+                openNewGameTutorial();
+
+            }
+
+        },
+        true
+    );
+
+
+    // ========================================
+    // 13. CANCEL NEW GAME
+    // ========================================
+
+    cancelButton.addEventListener(
+        "click",
+        function () {
+
+            confirmDialog.close();
+
+            pendingNewGame = false;
+
+            refreshSaveMenu();
+
+            console.log(
+                "[Save UI] Reset cancelled. Save preserved."
+            );
+
+        }
+    );
+
+
+    // ========================================
+    // 14. CONFIRM NEW GAME
+    // ========================================
+
+    confirmButton.addEventListener(
+        "click",
+        function () {
+
+            if (transitioning) return;
+
+            // Reset only after explicit confirmation.
+
+            try {
+
+                const freshProgress =
+                    cleanProgress(null);
+
+                localStorage.setItem(
+                    PROGRESS_KEY,
+                    JSON.stringify(freshProgress)
+                );
+
+                try {
+
+                    localStorage.removeItem(
+                        STARTED_KEY
+                    );
+
+                } catch (markerError) {
+
+                    console.warn(
+                        "[Save UI] Start marker reset failed.",
+                        markerError
+                    );
+
+                }
+
+                // Reload so game.js initializes
+                // all gameplay variables from the new save.
+
+                window.location.reload();
+
+            } catch (error) {
+
+                console.error(
+                    "[Save UI] Reset failed.",
+                    error
+                );
+
+                confirmDetails.textContent =
+
+                    "Unable to reset your saved game. " +
+
+                    "Please check browser storage settings.";
+
+            }
+
+        }
+    );
+
+
+    // ========================================
+    // 15. NEW GAME TUTORIAL CONFIRMATION
+    // ========================================
+
+    beginButton.addEventListener(
+        "click",
+        function (event) {
+
+            if (!pendingNewGame) return;
+
+            event.preventDefault();
+
+            event.stopImmediatePropagation();
+
+            pendingNewGame = false;
+
+            intro.close();
+
+            // Wait for the existing tutorial close
+            // handlers to finish before entering gameplay.
+
+            intro.addEventListener(
+                "close",
+                function () {
+
+                    enterKitchen();
+
+                },
+                { once: true }
+            );
+
+        },
+        true
+    );
+
+
+    // ========================================
+    // 16. TUTORIAL CANCELLATION
+    // ========================================
+
+    intro.addEventListener(
+        "cancel",
+        function () {
+
+            pendingNewGame = false;
+
+        }
+    );
+
+
+    confirmDialog.addEventListener(
+        "cancel",
+        function () {
+
+            pendingNewGame = false;
+
+        }
+    );
+
+
+    // ========================================
+    // 17. SYNCHRONIZE GAME READINESS
+    // ========================================
+
+    document.addEventListener(
+        "kitchen-ready",
+        refreshSaveMenu
+    );
+
+
+    window.addEventListener(
+        "pageshow",
+        refreshSaveMenu
+    );
+
+
+    // ========================================
+    // 18. INITIALIZE SAVE MENU
+    // ========================================
+
+    refreshSaveMenu();
+
+    console.log(
+        "[Save UI] Save & Resume v0.9.0 initialized."
+    );
+
+})();
+
