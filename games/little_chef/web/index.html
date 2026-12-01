@@ -11,7 +11,7 @@
     <!-- Existing Gameplay Styles -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- Opening UI Styles - Chang Shu -->
+    <!-- UI/UX & Animation Styles - Chang Shu -->
     <link rel="stylesheet" href="ui.css">
 </head>
 
@@ -19,12 +19,52 @@
 
     <!-- ========================================
          MAIN MENU
-         UI/UX Design - Chang Shu
+         UI/UX & Animation Design - Chang Shu
+         Integration v0.9
     ========================================= -->
 
     <section id="main-menu" aria-label="Main menu">
 
         <div class="menu-artwork">
+
+            <!-- Ambient Animation Layers -->
+
+            <div class="menu-atmosphere" aria-hidden="true">
+
+                <div class="menu-sunlight"></div>
+
+                <div class="menu-ambient-glow"></div>
+
+                <div class="menu-dust">
+
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+
+                </div>
+
+                <!-- Sleeping Cat Animation -->
+
+                <div class="menu-sleep">
+
+                    <span>Z</span>
+                    <span>z</span>
+                    <span>z</span>
+
+                </div>
+
+            </div>
+
+            <!-- Interactive Menu Buttons -->
 
             <button
                 id="menu-play"
@@ -51,44 +91,115 @@
 
     <!-- ========================================
          SETTINGS INTERFACE
+         UI/UX Design - Chang Shu
     ========================================= -->
 
-    <dialog id="menu-settings-dialog">
+    <dialog
+        id="menu-settings-dialog"
+        aria-labelledby="settings-title">
 
-        <h2>Settings</h2>
+        <div class="settings-header">
 
-        <p>Choose your preferred control mode.</p>
+            <span class="settings-eyebrow">
+                LITTLE CAT KITCHEN
+            </span>
 
-        <label>
-            <input
-                type="radio"
-                name="menu-input"
-                value="mouse"
-                checked>
-            Mouse Control
-        </label>
+            <h2 id="settings-title">Settings</h2>
 
-        <p>
-            <label>
+            <p>Make yourself at home.</p>
+
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <fieldset class="settings-options">
+
+            <legend>Control Mode</legend>
+
+            <!-- Mouse Control -->
+
+            <label class="settings-option">
+
+                <input
+                    type="radio"
+                    name="menu-input"
+                    value="mouse"
+                    checked>
+
+                <span class="settings-option-content">
+
+                    <strong>Mouse Control</strong>
+
+                    <small>
+                        Click, drag and stir with your mouse.
+                    </small>
+
+                </span>
+
+                <span
+                    class="settings-indicator"
+                    aria-hidden="true">
+                </span>
+
+            </label>
+
+            <!-- Hand Gesture Control -->
+
+            <label class="settings-option">
+
                 <input
                     type="radio"
                     name="menu-input"
                     value="hand">
-                Hand Gesture Control
+
+                <span class="settings-option-content">
+
+                    <strong>Hand Gesture</strong>
+
+                    <small>
+                        Pinch, move and release using your hand.
+                    </small>
+
+                </span>
+
+                <span
+                    class="settings-indicator"
+                    aria-hidden="true">
+                </span>
+
             </label>
-        </p>
+
+            <!-- Camera Requirements -->
+
+            <div class="settings-camera-note">
+
+                <strong>Before you start</strong>
+
+                <p>
+                    Camera access and an internet connection
+                    are required for hand gesture recognition.
+                </p>
+
+            </div>
+
+        </fieldset>
+
+        <div class="settings-divider"></div>
 
         <button
             id="menu-settings-close"
-            class="primary">
+            class="primary"
+            type="button">
+
             Back
+
         </button>
 
     </dialog>
 
 
     <!-- ========================================
-         EXISTING GAMEPLAY MODULE
+         GAMEPLAY HEADER
     ========================================= -->
 
     <header>
@@ -112,7 +223,9 @@
 
     <main>
 
-        <!-- Kitchen Scene -->
+        <!-- ========================================
+             KITCHEN SCENE
+        ========================================= -->
 
         <section id="kitchen">
 
@@ -120,6 +233,7 @@
                 class="room"
                 src="assets/background.png"
                 alt="A cozy kitchen with a fridge and low cooking table">
+
 
             <!-- Camera and Hand Tracking -->
 
@@ -192,7 +306,12 @@
                 <div id="contents"></div>
 
                 <svg viewBox="0 0 120 120">
-                    <circle cx="60" cy="60" r="51"/>
+
+                    <circle
+                        cx="60"
+                        cy="60"
+                        r="51"/>
+
                 </svg>
 
                 <span id="mixLabel"></span>
@@ -269,7 +388,9 @@
         </section>
 
 
-        <!-- Gameplay Status -->
+        <!-- ========================================
+             GAMEPLAY STATUS
+        ========================================= -->
 
         <section class="bar">
 
@@ -288,12 +409,19 @@
         </section>
 
 
-        <!-- Guest Profile -->
+        <!-- ========================================
+             GUEST PROFILE & FRIENDSHIP
+             Preserve Latest Team Progression System
+        ========================================= -->
 
         <section id="guestProfile">
 
             <span id="profileName"></span>
-            <span id="bondLabel" aria-label="Friendship"></span>
+
+            <span
+                id="bondLabel"
+                aria-label="Friendship">
+            </span>
 
             <span class="favorite-label">♥</span>
 
@@ -305,7 +433,9 @@
         </section>
 
 
-        <!-- Experience and Progression -->
+        <!-- ========================================
+             EXPERIENCE & PROGRESSION
+        ========================================= -->
 
         <section id="progressPanel">
 
@@ -325,7 +455,9 @@
         </section>
 
 
-        <!-- Footer -->
+        <!-- ========================================
+             GAMEPLAY FOOTER
+        ========================================= -->
 
         <footer>
 
@@ -348,84 +480,128 @@
 
     <!-- ========================================
          HOW TO PLAY
+         Illustrated Tutorial - Chang Shu
+         Updated Progression Instructions
     ========================================= -->
 
-    <dialog id="intro">
+    <dialog id="intro" aria-label="How to Play">
 
-        <h2>Welcome to your little kitchen.</h2>
+        <div class="tutorial-artwork">
 
-        <p>
-            Start with six ingredients: chicken,
-            turkey, carrots, fish, pumpkin and peas.
-            Serve five orders each day, including
-            a returning customer. Complete meals
-            to earn XP; perfect orders earn more.
-            Open the delivery box at 20 XP to unlock
-            eggs and broccoli. Read their orders,
-            cook a meal and see how they like it.
-        </p>
+            <img
+                class="tutorial-image"
+                src="assets/how-to-play.png"
+                alt="How to Play: Order, Cook and Serve.">
 
-        <ol>
+            <div class="tutorial-accessible">
 
-            <li>
-                Drag food from the fridge or table
-                into the bowl.
-            </li>
+                <h2>How to Play</h2>
 
-            <li>
-                Select <b>Mix ingredients</b>,
-                then hold the mixing button or hold
-                the mouse button and draw circles
-                around the bowl.
-            </li>
+                <p>
+                    Start with six ingredients: chicken,
+                    turkey, carrots, fish, pumpkin and peas.
+                </p>
 
-            <li>
-                When mixing is done, the bowl slides
-                to your guest automatically.
-                Watch the taste test, read the review,
-                then meet the next guest.
-            </li>
+                <p>
+                    Read the cat's order and drag the
+                    correct ingredients into the bowl.
+                </p>
 
-        </ol>
+                <p>
+                    Select Mix ingredients, then hold
+                    the mixing button or draw circles
+                    around the bowl to stir.
+                </p>
 
-        <p>
-            No timer. No penalty for a wrong order. Correct orders add 5 friendship with your guest. Your day and completed meals are saved; an unfinished bowl restarts when you reopen the game.
-            Use your mouse or enable hand control.
-            Pinch to grab, release to drop.
-            Hold your fingers together and circle to stir.
-            Camera images stay on your device;
-            internet is needed to load the hand model.
-        </p>
+                <p>
+                    When mixing is complete, the bowl
+                    slides to your guest automatically.
+                    Watch the taste test, read the review,
+                    and meet the next guest.
+                </p>
 
-        <button
-            class="primary"
-            id="begin">
-            Let's cook
-        </button>
+                <p>
+                    For hand control, open your hand,
+                    pinch to grab and release to drop.
+                    Hold your fingers together and
+                    circle the bowl to stir.
+                </p>
+
+                <p>
+                    Serve five orders each day,
+                    including a returning customer.
+                    Complete meals to earn XP;
+                    perfect orders earn more.
+                </p>
+
+                <p>
+                    Open the delivery box at 20 XP
+                    to unlock eggs and broccoli.
+                </p>
+
+                <p>
+                    Correct orders add 5 friendship
+                    points with your guest.
+                </p>
+
+                <p>
+                    Your day and completed meals are
+                    saved automatically on this browser.
+                    An unfinished bowl restarts when
+                    you reopen the game.
+                </p>
+
+                <p>
+                    There is no timer or penalty
+                    for a wrong order.
+                    Internet is required to load
+                    the hand recognition model.
+                    Camera images stay on your device.
+                </p>
+
+            </div>
+
+            <button
+                id="begin"
+                class="tutorial-hitbox"
+                aria-label="Got it!">
+
+                Got it!
+
+            </button>
+
+        </div>
 
     </dialog>
 
 
     <!-- ========================================
          DAILY SUMMARY
+         Preserve Latest Team Implementation
     ========================================= -->
 
     <dialog id="summary">
 
         <small>KITCHEN CLOSED</small>
 
-        <h2 id="summaryTitle">A cozy day together.</h2>
+        <h2 id="summaryTitle">
+            A cozy day together.
+        </h2>
 
         <p id="totals"></p>
 
         <div id="receipts"></div>
+
         <p id="dailyUnlocks"></p>
+
         <p id="tomorrow"></p>
 
         <button
             class="primary"
             id="again">
+
             Open another day
+
         </button>
 
     </dialog>
@@ -433,6 +609,7 @@
 
     <!-- ========================================
          GAME MODULES
+         Preserve Existing Loading Order
     ========================================= -->
 
     <script src="art-assets.js"></script>
@@ -443,12 +620,10 @@
 
     <script src="hand.js"></script>
 
-
-    <!-- Opening UI Module - Chang Shu -->
+    <!-- UI/UX & Animation Module - Chang Shu -->
 
     <script src="ui.js"></script>
 
 </body>
 
 </html>
-
