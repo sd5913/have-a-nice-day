@@ -20,10 +20,13 @@
     <!-- ========================================
          MAIN MENU
          UI/UX & Animation Design - Chang Shu
-         Integration v0.9
+         v0.9.0 - Save & Resume System
     ========================================= -->
 
-    <section id="main-menu" aria-label="Main menu">
+    <section
+        id="main-menu"
+        class="save-menu-v2"
+        aria-label="Main menu">
 
         <div class="menu-artwork">
 
@@ -64,29 +67,148 @@
 
             </div>
 
-            <!-- Interactive Menu Buttons -->
+
+            <!-- Continue Existing Game -->
+
+            <button
+                id="menu-continue"
+                class="menu-hitbox"
+                type="button"
+                aria-label="Continue saved game"
+                aria-describedby="menu-save-preview"
+                disabled>
+            </button>
+
+
+            <!-- Dynamic Save Preview -->
+
+            <div
+                id="menu-save-preview"
+                class="menu-save-preview"
+                role="status"
+                aria-live="polite">
+
+                No saved game yet
+
+            </div>
+
+
+            <!-- New Game -->
 
             <button
                 id="menu-play"
                 class="menu-hitbox"
-                aria-label="Play">
+                type="button"
+                aria-label="New Game">
             </button>
+
+
+            <!-- How to Play -->
 
             <button
                 id="menu-help"
                 class="menu-hitbox"
+                type="button"
                 aria-label="How to Play">
             </button>
+
+
+            <!-- Settings -->
 
             <button
                 id="menu-settings"
                 class="menu-hitbox"
+                type="button"
                 aria-label="Settings">
             </button>
 
         </div>
 
     </section>
+
+
+    <!-- ========================================
+         NEW GAME CONFIRMATION
+         Protect Existing Saved Progress
+    ========================================= -->
+
+    <dialog
+        id="new-game-dialog"
+        class="save-confirm-dialog"
+        aria-labelledby="new-game-title"
+        aria-describedby="new-game-description">
+
+        <div class="save-confirm-content">
+
+            <span
+                class="save-confirm-icon"
+                aria-hidden="true">
+
+                ♡
+
+            </span>
+
+            <span class="settings-eyebrow">
+
+                LITTLE CAT KITCHEN
+
+            </span>
+
+            <h2 id="new-game-title">
+
+                A fresh start?
+
+            </h2>
+
+            <p id="new-game-description">
+
+                Starting a new game will replace
+                your current saved progress.
+
+            </p>
+
+            <div
+                id="new-game-save-details"
+                class="save-confirm-preview">
+
+                Your current kitchen
+
+            </div>
+
+            <p class="save-confirm-note">
+
+                Your completed orders, XP,
+                unlocked ingredients and friendships
+                will be reset.
+
+            </p>
+
+            <div class="save-confirm-actions">
+
+                <button
+                    id="new-game-cancel"
+                    class="save-cancel-button"
+                    type="button"
+                    autofocus>
+
+                    Keep my kitchen
+
+                </button>
+
+                <button
+                    id="new-game-confirm"
+                    class="save-reset-button"
+                    type="button">
+
+                    Start New Game
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
 
 
     <!-- ========================================
@@ -143,6 +265,7 @@
 
             </label>
 
+
             <!-- Hand Gesture Control -->
 
             <label class="settings-option">
@@ -168,6 +291,7 @@
                 </span>
 
             </label>
+
 
             <!-- Camera Requirements -->
 
@@ -207,15 +331,21 @@
         <span>little cat kitchen</span>
 
         <div id="day">
+
             DAY 1 · GUEST 1 / 5
+
         </div>
 
         <button id="cameraButton">
+
             Enable hand control
+
         </button>
 
         <button id="help">
+
             How to play
+
         </button>
 
     </header>
@@ -253,7 +383,9 @@
                 </canvas>
 
                 <div id="handStatus" role="status">
+
                     Camera off
+
                 </div>
 
             </div>
@@ -375,7 +507,9 @@
             <div class="actions">
 
                 <button id="undo">
+
                     Undo
+
                 </button>
 
                 <button
@@ -411,7 +545,7 @@
 
         <!-- ========================================
              GUEST PROFILE & FRIENDSHIP
-             Preserve Latest Team Progression System
+             Preserve Team Progression System
         ========================================= -->
 
         <section id="guestProfile">
@@ -462,15 +596,21 @@
         <footer>
 
             <span id="score">
+
                 Satisfied guests: 0
+
             </span>
 
             <span>
+
                 A little meal, a happy little visitor.
+
             </span>
 
             <button id="restart">
+
                 Restart order
+
             </button>
 
         </footer>
@@ -585,7 +725,9 @@
         <small>KITCHEN CLOSED</small>
 
         <h2 id="summaryTitle">
+
             A cozy day together.
+
         </h2>
 
         <p id="totals"></p>
