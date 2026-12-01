@@ -1184,3 +1184,131 @@
 
 })();
 
+
+// ========================================
+// ADAPTIVE MAIN MENU CONTROLLER
+// Little Cat Kitchen
+// UI/UX Design - Chang Shu
+// Version 0.9.0.1
+// ========================================
+
+(function () {
+
+    "use strict";
+
+    const menu =
+        document.getElementById("main-menu");
+
+    const preview =
+        document.getElementById("menu-save-preview");
+
+    const playButton =
+        document.getElementById("menu-play");
+
+    const continueButton =
+        document.getElementById("menu-continue");
+
+    if (
+        !menu ||
+        !preview ||
+        !playButton ||
+        !continueButton
+    ) return;
+
+
+    // ========================================
+    // 01. SWITCH MENU STATE
+    // ========================================
+
+    function updateMenuState() {
+
+        const hasSave =
+            preview.classList.contains("has-save");
+
+        menu.classList.toggle(
+            "menu-fresh",
+            !hasSave
+        );
+
+        menu.classList.toggle(
+            "menu-resume",
+            hasSave
+        );
+
+        menu.dataset.menuState =
+            hasSave ? "resume" : "fresh";
+
+
+        // Update accessibility labels
+
+        playButton.setAttribute(
+            "aria-label",
+            hasSave ? "New Game" : "Play"
+        );
+
+        continueButton.setAttribute(
+            "aria-hidden",
+            String(!hasSave)
+        );
+
+        preview.setAttribute(
+            "aria-hidden",
+            String(!hasSave)
+        );
+
+        menu.classList.remove(
+            "menu-initializing"
+        );
+
+        console.log(
+            "[Adaptive Menu] Current state:",
+            hasSave ? "RESUME" : "FRESH"
+        );
+
+    }
+
+
+    // ========================================
+    // 02. OBSERVE EXISTING SAVE CONTROLLER
+    // ========================================
+
+    const observer = new MutationObserver(
+        updateMenuState
+    );
+
+    observer.observe(preview, {
+
+        attributes: true,
+
+        attributeFilter: ["class"]
+
+    });
+
+
+    // ========================================
+    // 03. SYNCHRONIZE GAME READINESS
+    // ========================================
+
+    document.addEventListener(
+        "kitchen-ready",
+        updateMenuState
+    );
+
+    window.addEventListener(
+        "pageshow",
+        updateMenuState
+    );
+
+
+    // ========================================
+    // 04. INITIALIZE CORRECT MENU
+    // ========================================
+
+    updateMenuState();
+
+    console.log(
+        "[Adaptive Menu] v0.9.0.1 initialized."
+    );
+
+})();
+
