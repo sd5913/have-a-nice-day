@@ -287,6 +287,7 @@ function startGuest(){
 }
 
 function action(){
+    if(paused)return;
     if(stage==='ingredients'){
 
         if(added.length<2){
@@ -312,7 +313,7 @@ function action(){
     }else if(stage==='result'){
 
         if(guestIndex===4){
-            closeDay();
+            return closeDay(true);
         }else{
             guestIndex++;
             startGuest();
@@ -447,7 +448,75 @@ function renderCatReview(r,earned){
     $('#catReview').hidden=false;
 }
 
-function closeDay(){
+async function playRoundTransition(filename, fit="contain"){
+    const overlay=$('#roundTransition');
+    const video=overlay.querySelector('video');
+    const skip=overlay.querySelector('button[autofocus]');
+    const playButton=$('#transitionPlay');
+    const nextButton=$('#transitionNext');
+    const isRoundEnd=filename==='round_end_summary.mp4';
+    const wasPaused=paused;
+    const playingAudio=[...document.querySelectorAll('audio')].filter(audio=>!audio.paused);
+    paused=true;
+    cancelDrag();
+    for(const audio of playingAudio)audio.pause();
+
+    try{
+        await new Promise(resolve=>{
+            video.onended=resolve;
+            video.onerror=resolve;
+            skip.hidden=isRoundEnd;
+            skip.onclick=resolve;
+            if(isRoundEnd){
+                nextButton.onclick=resolve;
+                video.ontimeupdate=()=>{
+                    nextButton.hidden=video.currentTime<1.25;
+                };
+            }
+            overlay.oncancel=event=>{
+                event.preventDefault();
+                resolve();
+            };
+            video.style.objectFit=fit;
+            video.src='assets/transition animations/'+filename;
+            overlay.showModal();
+            const play=()=>{
+                playButton.hidden=true;
+                video.play().catch(error=>{
+                    if(video.onended!==resolve)return;
+                    if(error.name==='NotAllowedError'){
+                        playButton.hidden=false;
+                        playButton.focus();
+                    }else{
+                        resolve();
+                    }
+                });
+            };
+            playButton.onclick=play;
+            play();
+        });
+    }finally{
+        video.ontimeupdate=null;
+        nextButton.onclick=null;
+        nextButton.hidden=true;
+        video.onended=null;
+        video.onerror=null;
+        skip.onclick=null;
+        skip.hidden=false;
+        playButton.onclick=null;
+        playButton.hidden=true;
+        overlay.oncancel=null;
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        overlay.close();
+        lastTime=0;
+        paused=wasPaused;
+        for(const audio of playingAudio)audio.play().catch(()=>{});
+    }
+}
+
+async function closeDay(withTransition=false){
     setStage('closed');
     const correct=receipts.filter(r=>r.correct).length;
     const xp=receipts.reduce((n,r)=>n+r.earned,0);
@@ -468,8 +537,9 @@ function closeDay(){
     $('#dailyUnlocks').textContent=unlocked.length?'New ingredients today: '+unlocked.join(', '):ready?'An ingredient delivery is waiting. Open it tomorrow!':'Your ingredients and friendships are saved.';
     $('#tomorrow').textContent='Tomorrow: familiar faces, fresh orders'+(ready?' and a new delivery.':'. Your regulars will remember you.');
     $('#again').textContent='Open day '+(day+1);
-    if(!paused&&!$('#summary').open)$('#summary').showModal();
     saveProgress();
+    if(withTransition)await playRoundTransition('round_end_summary.mp4','cover');
+    if(!paused&&!$('#summary').open)$('#summary').showModal();
 }
 
 function restart(next=false){
@@ -501,8 +571,10 @@ $('#restart').onclick=()=>{
     }
 };
 
-$('#again').onclick=()=>{
+$('#again').onclick=async ()=>{
+    if(!$('#summary').open||$('#roundTransition').open)return;
     $('#summary').close();
+    await playRoundTransition('next_round_transition.mp4');
     restart(true);
 };
 
@@ -699,7 +771,7 @@ function animate(t){
 
     if(!paused&&!document.hidden){
 
-        if(stage==='closed'&&!$('#summary').open)$('#summary').showModal();
+        if(stage==='closed'&&!$('#summary').open&&!$('#roundTransition').open)$('#summary').showModal();
         clock+=dt;
         stageTime+=dt;
 
