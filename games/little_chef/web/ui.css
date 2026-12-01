@@ -2790,3 +2790,116 @@ body > header button:focus-visible,
 
 }
 
+
+/* ========================================
+   ADAPTIVE MAIN MENU
+   Little Cat Kitchen
+   UI/UX Design - Chang Shu
+   Version 0.9.0.1
+======================================== */
+
+
+/* 01. Original Main Menu - No Save */
+
+#main-menu.save-menu-v2.menu-fresh {
+
+    background-image: url("assets/main-menu.jpg");
+
+    background-color: var(--ui-peach);
+
+}
+
+
+/* Hide Save-specific Elements */
+
+#main-menu.menu-fresh #menu-continue,
+
+#main-menu.menu-fresh #menu-save-preview {
+
+    display: none;
+
+}
+
+
+/* Restore Original Button Dimensions */
+
+#main-menu.menu-fresh .menu-hitbox {
+
+    left: 75%;
+
+    width: 28.4%;
+
+    height: 11.5%;
+
+    border-radius: 999px;
+
+}
+
+
+/* Original Play Button */
+
+#main-menu.menu-fresh #menu-play {
+
+    top: 55.5%;
+
+}
+
+
+/* Original How to Play Button */
+
+#main-menu.menu-fresh #menu-help {
+
+    top: 69%;
+
+}
+
+
+/* Original Settings Button */
+
+#main-menu.menu-fresh #menu-settings {
+
+    top: 82.5%;
+
+}
+
+
+/* 02. Saved Game Main Menu */
+
+#main-menu.save-menu-v2.menu-resume {
+
+    background-image: url("assets/main-menu-v2.png");
+
+    background-color: #e5c9a5;
+
+}
+
+
+#main-menu.menu-resume #menu-continue {
+
+    display: block;
+
+}
+
+
+#main-menu.menu-resume #menu-save-preview {
+
+    display: flex;
+
+}
+
+
+/* 03. Prevent Incorrect Menu Flash */
+
+#main-menu.menu-initializing .menu-hitbox,
+
+#main-menu.menu-initializing #menu-save-preview {
+
+    visibility: hidden;
+
+}
+
+
+/* ========================================
+   END - ADAPTIVE MAIN MENU
+======================================== */
+
