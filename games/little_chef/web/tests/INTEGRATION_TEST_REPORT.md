@@ -442,3 +442,132 @@ Integration testing status: PENDING
 
 Historical test results do not constitute validation
 of the newly integrated version.
+
+
+---
+
+## 15. Save & Resume System — v0.9.0
+
+### Development Overview
+
+- Contributor: Chang Shu
+- Responsibility: UI/UX Design and Interaction
+- Branch: ui-integration-v0.9
+- Integration Date: 2026-12-01
+- Testing Method: Manual browser testing
+
+### Implemented Features
+
+- Dynamic saved-game preview
+- Continue from saved progress
+- New Game confirmation dialog
+- Safe cancellation and progress reset
+- Integration with existing automatic saving
+- Preservation of existing gameplay logic
+- Compatibility with daily progression
+
+### Test Results
+
+| Test ID | Test Description | Result |
+|---|---|---|
+| SAVE-01 | Saved-game menu layout | PASS |
+| SAVE-02 | Dynamic day and order preview | PASS |
+| SAVE-03 | Automatic order progress saving | PASS |
+| SAVE-04 | Continue saved game | PASS |
+| SAVE-05 | New Game confirmation dialog | PASS |
+| SAVE-06 | Display actual saved progress | PASS |
+| SAVE-07 | Reset saved progress | PASS |
+| SAVE-08 | Cross-day save persistence | Pending confirmation |
+| SAVE-09 | Friendship and ingredient persistence | Pending confirmation |
+
+---
+
+## 16. Adaptive Main Menu — v0.9.0.1
+
+### Design Objective
+
+Preserve the original main menu experience while
+introducing a dedicated returning-player interface.
+
+The menu automatically adapts to the player's
+saved-game status without requiring separate pages.
+
+### Implemented Features
+
+#### Fresh Game State
+
+- Original main menu artwork
+- Play button
+- How to Play button
+- Settings button
+- Hidden saved-game controls
+
+#### Returning Player State
+
+- Updated main menu artwork
+- Continue button
+- Dynamic saved-game preview
+- New Game button
+- How to Play button
+- Settings button
+- Automatic save information
+
+### Technical Implementation
+
+- CSS-based menu state switching
+- MutationObserver-based state synchronization
+- Shared menu controls and event handlers
+- Dynamic accessibility labels
+- Existing save-controller integration
+- No intentional changes to core gameplay logic
+
+### Modified Files
+
+- index.html
+- ui.css
+- ui.js
+- assets/main-menu-v2.png
+- Play.html (generated standalone build)
+
+### Test Environment
+
+- Local HTTP server
+- Port: 8089
+- Standalone HTML build
+- Manual browser testing
+
+### Test Results
+
+| Test ID | Test Description | Result |
+|---|---|---|
+| MENU-01 | Original menu on fresh access | PASS |
+| MENU-02 | Original menu visual layout | PASS |
+| MENU-03 | Play and tutorial interaction | Pending confirmation |
+| MENU-04 | Automatic saved-menu switching | Pending confirmation |
+| MENU-05 | Continue saved progress | Pending confirmation |
+| MENU-06 | Cancel New Game | Pending confirmation |
+| MENU-07 | Reset restores original menu | Pending confirmation |
+| MENU-08 | Shared controls and animations | Pending confirmation |
+
+### Integration Assessment
+
+The adaptive menu has been implemented and
+the initial fresh-game state has been verified.
+
+Existing progression and save systems are reused
+to minimize conflicts between contributors.
+
+Full lifecycle and regression verification
+remain part of the final acceptance process.
+
+### Next Development Phase
+
+v0.9.1 — Cat Entry & Exit Animation
+
+- Customer entrance animation
+- Customer idle animation
+- Order completion reaction
+- Customer departure animation
+- Synchronization with existing gameplay states
+
+---
