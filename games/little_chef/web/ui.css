@@ -2696,3 +2696,97 @@ body > header button:focus-visible,
 /* ========================================
    END - SAVE & RESUME UI v0.9.0
 ======================================== */
+
+
+/* ========================================
+   v0.9.0 - Save Menu Visual Alignment Fix
+======================================== */
+
+.save-menu-v2 .menu-hitbox {
+
+    left: 74.1%;
+
+    width: 31.5%;
+
+    height: 10.5%;
+
+    border-radius: 999px;
+
+}
+
+/* Continue */
+
+.save-menu-v2 #menu-continue {
+
+    top: 41.3%;
+
+    width: 34.5%;
+
+    height: 15.5%;
+
+}
+
+/* New Game */
+
+.save-menu-v2 #menu-play {
+
+    top: 56.5%;
+
+}
+
+/* How to Play */
+
+.save-menu-v2 #menu-help {
+
+    top: 68.8%;
+
+}
+
+/* Settings */
+
+.save-menu-v2 #menu-settings {
+
+    top: 81%;
+
+}
+
+/* Correct Dynamic Save Text Position */
+
+#menu-save-preview {
+
+    left: 78%;
+
+    top: 44.2%;
+
+    width: 23.5%;
+
+    height: 4%;
+
+    padding: 0;
+
+    background: #fce6be;
+
+    border-radius: 0;
+
+    color: #994c30;
+
+    font-size: clamp(8px, 1.5cqw, 25px);
+
+    font-weight: 700;
+
+    line-height: 1;
+
+}
+
+#menu-save-preview.has-save {
+
+    color: #994c30;
+
+}
+
+#menu-save-preview.no-save {
+
+    color: #9b8971;
+
+}
+
