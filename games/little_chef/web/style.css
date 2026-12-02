@@ -222,17 +222,6 @@ header{gap:5px;height:39px}
     box-shadow: none;
 }
 
-#dawnSkip {
-    position: absolute;
-    right: max(1rem, env(safe-area-inset-right));
-    bottom: max(1rem, env(safe-area-inset-bottom));
-    padding: .6rem 1rem;
-    border: 1px solid #fff;
-    border-radius: .5rem;
-    background: #302838;
-    color: #fff;
-}
-
 #kitchen:has(> #dawnLighting:not([hidden])) :is(#cat, #cat-lick, #customerEntrance) {
     display: none;
 }
@@ -378,11 +367,13 @@ header{gap:5px;height:39px}
 }
 
 .round-end-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    margin: 0 0 .25em;
+    color: #5c463a;
+    font: inherit;
+    font-size: clamp(16px, 3.8vw, 26px);
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
 }
 
 .round-end-fish {

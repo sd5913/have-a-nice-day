@@ -4,7 +4,7 @@ const elements=new Map(),windowEvents={},documentEvents={};function el(){const c
 const context={localStorage:{getItem(key){return key==='little-cat-kitchen-progress-v1'?JSON.stringify({xp:55,claimed:[20],featured:null}):null},setItem(){}},console,Math,Image:class{style={};dataset={};remove(){}},requestAnimationFrame(){},confirm:()=>true,document:{querySelectorAll(){return []},querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s)},createElement:el,body:el(),addEventListener(type,handler){documentEvents[type]=handler},hidden:false},window:{addEventListener(type,handler){windowEvents[type]=handler}}};vm.createContext(context);vm.runInContext(source('art-assets.js'),context);vm.runInContext(source('progression.js'),context);vm.runInContext(source('game.js'),context);
 async function run(){
 const sounds=[];
-for(const name of ['button-click','grab-food','place-food','stir-food','pass-food','satisfied-meow','disappointed-meow','special-box','unbox','cat-walking','paw-plop-first','paw-plop-second','cat-ordering','lick-something']){
+for(const name of ['button-click','grab-food','place-food','stir-food','pass-food','satisfied-meow','disappointed-meow','special-box','unbox','cat-walking','paw-plop-first','paw-plop-second','cat-ordering','lick-something','victory','birds2']){
  const audio=context.document.querySelector('#sound-'+name);
  audio.play=()=>{sounds.push(name);return Promise.resolve()};
  audio.pause=()=>sounds.push('stop-'+name);
@@ -34,7 +34,12 @@ context.sounds=sounds;
 context.windowEvents=windowEvents;
 context.documentEvents=documentEvents;
 context.performance={now:()=>1000};
-context.setTimeout=setTimeout;
+let finishDawn;
+context.setTimeout=(callback,duration)=>{
+ if(duration===4800)finishDawn=callback;
+ return setTimeout(callback,duration);
+};
+context.finishDawn=()=>finishDawn();
 context.clearTimeout=clearTimeout;
 for(const selector of ['#dawnLighting','#dawnTransition','#roundEndCard']){
  context.document.querySelector(selector).hidden=true;
@@ -101,7 +106,7 @@ for(let i=0;i<5;i++){
  if(sounds.filter(name=>name.endsWith('-meow')).at(-1)!==(receipts[i].correct?'satisfied-meow':'disappointed-meow'))throw Error('cat response sound');
  closing=action();
 }
-if(stage!=='closed'||receipts.length!==5)throw Error('day end');
+if(stage!=='closed'||receipts.length!==5||sounds.at(-1)!=='victory')throw Error('day end sound');
 if(!paused||$('#roundEndCard').hidden||$('#summary').open)throw Error('round end card should block gameplay and summary');
 if(!$('#dawnTransition').hidden||!$('#dawnLighting').hidden)throw Error('dawn must wait until the next day is requested');
 const fish=$('#roundEndFish').children;
@@ -111,10 +116,10 @@ await closing;
 if(paused||!$('#roundEndCard').hidden||!$('#summary').open)throw Error('Next should open the summary');
 const next=$('#again').onclick();
 if(!paused||$('#dawnTransition').hidden||$('#summary').open||day!==1)throw Error('next day started before transition ended');
-if($('#dawnLighting').hidden)throw Error('dawn should light the live kitchen');
-$('#dawnSkip').onclick();
+if($('#dawnLighting').hidden||sounds.at(-1)!=='birds2')throw Error('dawn should light the live kitchen and play birds');
+finishDawn();
 await next;
-if(paused||!$('#dawnTransition').hidden||!$('#dawnLighting').hidden||day!==2||guestIndex!==0||receipts.length||stage!=='ingredients')throw Error('new day after skipping');
+if(paused||!$('#dawnTransition').hidden||!$('#dawnLighting').hidden||day!==2||guestIndex!==0||receipts.length||stage!=='ingredients')throw Error('new day after dawn completes');
 added=['Kibble','Kibble'];setStage('ready');action();setStage('eat');finishMeal();if(receipts[0].correct||receipts[0].missing.length===0)throw Error('wrong order feedback');
 if(judge(['Turkey','Turkey'],['Turkey']).correct)throw Error('quantities');
 if(judge(['Turkey'],['Turkey','Peas']).correct)throw Error('extras');
