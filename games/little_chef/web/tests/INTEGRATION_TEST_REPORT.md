@@ -626,3 +626,64 @@ Historical test results are retained as previous-version
 evidence and do not constitute v0.10 runtime verification.
 
 The main branch remains unchanged.
+
+
+---
+
+## 18. Runtime Integration Acceptance — v0.10.0
+
+**Date:** 2026-12-02
+**Branch:** ui-integration-v0.10
+**Tester:** Chang Shu
+**Environment:** macOS, localhost:8092
+**Testing Method:** Manual gameplay testing
+
+### 18.1 Runtime Test Results
+
+| ID | Test Case | Result |
+|---|---|---|
+| RT-01 | Adaptive main menu and Continue | PASS |
+| RT-02 | Illustrated How to Play interface | PASS |
+| RT-03 | Settings interface | PASS |
+| RT-04 | Customer entrance animations | PASS |
+| RT-05 | Ingredient interaction and mixing | PASS |
+| RT-06 | Gameplay feedback animations | PASS |
+| RT-07 | Customer reviews and guest progression | PASS |
+| RT-08 | XP, friendship and ingredient unlocks | PASS |
+| RT-09 | Daily closing transition | PASS |
+| RT-10 | Morning transition and skip control | PASS |
+| RT-11 | Cross-day save recovery | PASS |
+| RT-12 | New Game reset | PASS |
+
+### 18.2 Bug Resolution
+
+**INT2-BUG-001 — Missing tutorial image**
+
+- Issue: Illustrated tutorial image failed to load.
+- Resolution: Restored the tutorial asset and rebuilt
+  the standalone game.
+- Status: RESOLVED.
+
+### 18.3 Build Verification
+
+- Standalone build: PASS
+- Uncompressed HTML size: 39.81 MB
+- Offline package: 22 parts
+- Local HTTP server: PASS
+
+### 18.4 Acceptance Summary
+
+- Static integration verification: 7/7 PASS
+- Manual runtime verification: 12/12 PASS
+- Total integration verification: 19/19 PASS
+
+Runtime results are based on manual tester confirmation.
+
+### 18.5 Release Status
+
+v0.10.0 is accepted as a stable integration candidate.
+
+Final merge remains subject to synchronization with
+the latest main branch and verification of the
+regenerated offline package.
+
