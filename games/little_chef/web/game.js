@@ -13,6 +13,7 @@ const sprites={};
 const portionSprites={};
 
 let stirTarget=0,stirPhase=0,buttonMixing=false;
+let stirSoundActive=false,stirSoundUntil=0;
 
 const SAVE_KEY='little-cat-kitchen-progress-v1';
 
@@ -42,20 +43,25 @@ function saveProgress(){
         :'Saving unavailable — keep this page open';
 }
 
+let visibleDelivery=null;
+
 function renderProgress(){
     const next=nextMilestone(savedProgress);
+    const delivery=availableBox(savedProgress);
 
     $('#xpLabel').textContent='XP '+savedProgress.xp;
     $('#xpBar').max=next?next.xp:90;
     $('#xpBar').value=savedProgress.xp;
 
     $('#nextUnlock').textContent=next
-        ?(availableBox(savedProgress)
+        ?(delivery
             ?'Delivery ready!'
             :next.foods.join(' + ')+' at '+next.xp+' XP')
         :'All ingredients unlocked!';
 
-    $('#delivery').hidden=!availableBox(savedProgress);
+    $('#delivery').hidden=!delivery;
+    if(delivery&&delivery!==visibleDelivery)playKitchenSound('special-box');
+    visibleDelivery=delivery;
 
     const allowed=unlockedFoods(savedProgress);
 
@@ -84,6 +90,7 @@ $('#delivery').onclick=()=>{
 
     if(!box)return;
 
+    playKitchenSound('unbox');
     saveProgress();
     renderProgress();
 
@@ -127,7 +134,28 @@ function setMessage(s){
     $('#message').textContent=s;
 }
 
+function playKitchenSound(name){
+    const sound=$('#sound-'+name);
+    sound.currentTime=0;
+    sound.play().catch(()=>{});
+}
+
+function playStirSound(){
+    stirSoundUntil=performance.now()+260;
+    if(stirSoundActive)return;
+    stirSoundActive=true;
+    playKitchenSound('stir-food');
+}
+
+function stopStirSound(){
+    if(!stirSoundActive)return;
+    stirSoundActive=false;
+    stirSoundUntil=0;
+    $('#sound-stir-food').pause();
+}
+
 function setStage(s){
+    if(s!=='stir')stopStirSound();
     stage=s;
     stageTime=0;
     lastAngle=null;
@@ -317,6 +345,7 @@ function action(){
     }else if(stage==='ready'){
 
         setStage('approach');
+        playKitchenSound('pass-food');
 
         $('#speech').textContent='On my way!';
 
@@ -344,6 +373,7 @@ function finishMeal(){
     saveProgress();
 
     setStage('result');
+    playKitchenSound(receipt.correct?'satisfied-meow':'disappointed-meow');
 
     cat.className=r.correct?'happy':'';
 
@@ -622,12 +652,14 @@ $('#intro').addEventListener('close',()=>{
 $('#action').addEventListener('pointerdown',e=>{
     if(stage==='stir'&&!paused){
         buttonMixing=true;
+        playStirSound();
         e.preventDefault();
     }
 });
 
 function cancelDrag(){
     buttonMixing=false;
+    stopStirSound();
 
     if(drag){
         drag.el.remove();
@@ -667,6 +699,7 @@ $('#kitchen').addEventListener('pointerdown',e=>{
         el.style.top=e.clientY+'px';
 
         document.body.append(el);
+        playKitchenSound('grab-food');
 
         drag={
             name:f.dataset.name,
@@ -727,6 +760,7 @@ window.addEventListener('pointermove',e=>{
                     );
 
                     stirTarget+=delta;
+                    playStirSound();
 
                     $('#mixLabel').textContent=`Mixing ${Math.round(progress*100)}%`;
 
@@ -765,6 +799,7 @@ window.addEventListener('pointerup',e=>{
             }else{
 
                 added.push(drag.name);
+                playKitchenSound('place-food');
 
                 renderOrder();
 
@@ -796,6 +831,8 @@ function animate(t){
     let dt=lastTime?Math.min((t-lastTime)/1000,.05):0;
 
     lastTime=t;
+
+    if(paused||document.hidden||(!buttonMixing&&t>=stirSoundUntil))stopStirSound();
 
     if(!paused&&!document.hidden){
 
