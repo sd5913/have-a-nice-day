@@ -134,9 +134,9 @@ function setMessage(s){
     $('#message').textContent=s;
 }
 
-function playKitchenSound(name){
+function playKitchenSound(name,startAt=0){
     const sound=$('#sound-'+name);
-    sound.currentTime=0;
+    sound.currentTime=startAt;
     sound.play().catch(()=>{});
 }
 
@@ -150,7 +150,7 @@ function syncCatMotionSound(name=null){
 }
 
 function playPawContact(index){
-    playKitchenSound(index===0?'paw-plop-first':'paw-plop-second');
+    playKitchenSound(index===0?'paw-plop-first':'paw-plop-second',.76);
 }
 
 function playStirSound(){
@@ -813,7 +813,7 @@ window.addEventListener('pointerup',e=>{
             }else{
 
                 added.push(drag.name);
-                playKitchenSound('place-food');
+                playKitchenSound('place-food',1.10);
 
                 renderOrder();
 
