@@ -44,6 +44,8 @@ for name in stylesheets:
 # ========================================
 
 scripts = [
+    *[str(p.relative_to(root)) for p in sorted((root / "entrance-assets").glob("*.js"))],
+    "cat-entrance.js",
     "art-assets.js",
     "progression.js",
     "game.js",
@@ -129,3 +131,8 @@ print(f"Output: {output.name}")
 print(f"File size: {size_mb:.2f} MB")
 print("========================================")
 
+
+
+# Keep the checked-in offline launcher and its script parts in sync.
+import runpy
+runpy.run_path(str(root / 'package_play.py'), run_name='__main__')

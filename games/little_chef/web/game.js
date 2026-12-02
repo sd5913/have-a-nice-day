@@ -146,9 +146,11 @@ function setStage(s){
     );
 
     $('#undo').disabled=s!=='ingredients'||!added.length;
-    $('#restart').disabled=['result','closed'].includes(s);
+    $('#restart').disabled=['arriving','result','closed'].includes(s);
+    $('#kitchen').classList.toggle('customer-arriving',s==='arriving');
 
     const labels={
+        arriving:'Guest arriving…',
         ingredients:'Mix ingredients',
         stir:'Hold to mix',
         ready:'Serving shortly…',
@@ -161,10 +163,11 @@ function setStage(s){
     $('#action').textContent=labels[s];
 
     $('#action').disabled=[
-        'ready','approach','eat','closed'
+        'arriving','ready','approach','eat','closed'
     ].includes(s);
 
     $('#step').textContent={
+        arriving:'WELCOME YOUR GUEST',
         ingredients:'1 · PREPARE THE ORDER',
         stir:'2 · MIX WITH CARE',
         ready:'3 · DINNER IS READY',
@@ -275,7 +278,9 @@ function startGuest(){
 
     $('#day').textContent=`DAY ${day} · GUEST ${guestIndex+1} / 5`;
 
-    setStage('ingredients');
+    if(window.CatEntrance&&window.entranceAvailable){
+        window.CatEntrance.start(guestIndex%4);setStage('arriving');
+    }else setStage('ingredients');
 
     renderOrder();
     renderProgress();
@@ -284,6 +289,12 @@ function startGuest(){
     setMessage(
         catGreeting(savedProgress,guestIndex)
     );
+}
+
+function finishEntrance(){
+    if(stage!=='arriving')return;
+    window.CatEntrance.finish();clock=0;setStage('ingredients');
+    setMessage(catGreeting(savedProgress,guestIndex));
 }
 
 function action(){
@@ -498,23 +509,26 @@ async function showRoundEndCard(){
     }
 }
 
-async function showTimedTransition(dialog,button,duration){
+async function showTimedTransition(overlay,button,duration){
     let timeout;
     try{
         await new Promise(resolve=>{
             button.onclick=resolve;
-            dialog.oncancel=event=>{
-                event.preventDefault();
-                resolve();
+            overlay.onkeydown=event=>{
+                if(event.key==='Escape'){
+                    event.preventDefault();
+                    resolve();
+                }
             };
-            dialog.showModal();
+            overlay.hidden=false;
+            button.focus();
             timeout=setTimeout(resolve,duration);
         });
     }finally{
         clearTimeout(timeout);
         button.onclick=null;
-        dialog.oncancel=null;
-        dialog.close();
+        overlay.onkeydown=null;
+        overlay.hidden=true;
     }
 }
 
@@ -584,13 +598,14 @@ $('#restart').onclick=()=>{
 };
 
 $('#again').onclick=async ()=>{
-    if(!$('#summary').open||$('#dawnTransition').open)return;
+    if(!$('#summary').open||!$('#dawnTransition').hidden)return;
     $('#summary').close();
     await duringTransition(showDawnTransition);
     restart(true);
 };
 
 $('#help').onclick=()=>{
+    if(!$('#roundEndCard').hidden||!$('#dawnTransition').hidden)return;
     paused=true;
     $('#intro').showModal();
 };
@@ -786,6 +801,7 @@ function animate(t){
         if(stage==='closed'&&!$('#summary').open)$('#summary').showModal();
         clock+=dt;
         stageTime+=dt;
+        if(stage==='arriving'&&window.CatEntrance.render(stageTime))finishEntrance();
 
         if(stage==='stir'&&buttonMixing){
 
@@ -1255,7 +1271,7 @@ function initArtFoods(){
 
 // Load all existing restaurant artwork
 
-loadRestaurantArt()
+Promise.all([loadRestaurantArt(),(window.CatEntrance?window.CatEntrance.ready.then(()=>{window.entranceAvailable=true;}).catch(()=>{window.entranceAvailable=false;}):Promise.resolve())])
     .then(initArtFoods)
     .catch(e=>{
 
@@ -1271,4 +1287,3 @@ loadRestaurantArt()
         );
 
     });
-

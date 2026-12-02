@@ -122,6 +122,21 @@
                 alt="A cozy kitchen with a fridge and low cooking table">
 
             <div id="dawnLighting" aria-hidden="true" hidden></div>
+            <canvas id="customerEntrance" width="1600" height="900" aria-label="Cat arriving from the doorway" hidden></canvas>
+
+            <div id="roundEndCard" role="region" hidden aria-labelledby="roundEndTitle">
+                <div id="roundEndConfetti" aria-hidden="true"></div>
+                <div class="round-end-panel">
+                    <div class="round-end-bow" aria-hidden="true"><span></span></div>
+                    <h2 id="roundEndTitle" class="round-end-title">Kitchen closed</h2>
+                    <div id="roundEndFish" class="round-end-fish" role="group" aria-label="Order satisfaction"></div>
+                    <button type="button" id="roundEndNext">Next</button>
+                </div>
+            </div>
+
+            <div id="dawnTransition" role="region" hidden aria-label="Morning at the kitchen">
+                <button type="button" id="dawnSkip">Skip</button>
+            </div>
 
             <!-- Camera and Hand Tracking -->
 
@@ -437,25 +452,20 @@
          GAME MODULES
     ========================================= -->
 
-    <dialog id="roundEndCard" aria-labelledby="roundEndTitle">
-        <div id="roundEndConfetti" aria-hidden="true"></div>
-        <div class="round-end-panel">
-            <div class="round-end-bow" aria-hidden="true"><span></span></div>
-            <h2 id="roundEndTitle" class="round-end-title">Kitchen closed</h2>
-            <div id="roundEndFish" class="round-end-fish" role="group" aria-label="Order satisfaction"></div>
-            <button type="button" id="roundEndNext" autofocus>Next</button>
-        </div>
-    </dialog>
-
-    <dialog id="dawnTransition" aria-label="Morning at the kitchen">
-        <button type="button" id="dawnSkip" autofocus>Skip</button>
-    </dialog>
-
     <script src="art-assets.js"></script>
 
     <script src="progression.js"></script>
 
-    <script src="game.js"></script>
+    <script>globalThis.entranceAssets={};</script>
+<script src="entrance-assets/bg.js"></script>
+<script src="entrance-assets/cast.js"></script>
+<script src="entrance-assets/front.js"></script>
+<script src="entrance-assets/idle.js"></script>
+<script src="entrance-assets/sheet.js"></script>
+<script src="entrance-assets/side.js"></script>
+<script src="entrance-assets/side8.js"></script>
+<script src="cat-entrance.js"></script>
+<script src="game.js"></script>
 
     <script src="hand.js"></script>
 
@@ -467,4 +477,3 @@
 </body>
 
 </html>
-

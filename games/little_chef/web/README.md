@@ -53,3 +53,15 @@ This is a first prototype. The older Python implementation remains in the parent
 ## Checks
 
 Run `node tests/regression.cjs` for order flow, quantities, saved XP, and hand-tracking recovery checks. Visual alignment and real-camera behavior still need browser testing.
+
+
+## Customer entrance animations
+
+Each customer now enters through the doorway before their order becomes interactive. Mochi, Pepper and Cloud reach up onto the counter; Maple makes a short upward hop and rests both paws on the edge. The torso remains behind the counter. Help/menu pauses also pause the entrance; completed meals and existing saves are preserved.
+
+Download the complete repository ZIP and keep `Play.html` beside the `play-bundle` folder to play offline in a current Chrome, Edge or Safari. The launcher reconstructs the embedded game locally; it makes no network request. Do not download `Play.html` alone.
+
+For development, serve this directory (for example `python3 -m http.server 8000`) and open `index.html`. Run `python3 build_standalone.py` to rebuild the offline launcher and its parts. `cat-entrance.js` owns the arrival renderer; gameplay starts and advances it using the existing paused game clock. Image data modules are under `entrance-assets/`; the artwork is AI-generated raster animation, not rigged 3D.
+
+
+The animated day transitions run inside the live kitchen scene. The morning transition offers a **Skip** button, and each customer entrance plays automatically.
