@@ -148,6 +148,7 @@ function setStage(s){
     $('#undo').disabled=s!=='ingredients'||!added.length;
     $('#restart').disabled=['arriving','result','closed'].includes(s);
     $('#kitchen').classList.toggle('customer-arriving',s==='arriving');
+    $('#kitchen').classList.toggle('customer-seated',false);
 
     const labels={
         arriving:'Guest arriving…',
@@ -801,7 +802,11 @@ function animate(t){
         if(stage==='closed'&&!$('#summary').open)$('#summary').showModal();
         clock+=dt;
         stageTime+=dt;
-        if(stage==='arriving'&&window.CatEntrance.render(stageTime))finishEntrance();
+        if(stage==='arriving'){
+            const done=window.CatEntrance.render(stageTime);
+            $('#kitchen').classList.toggle('customer-seated',Boolean(window.CatEntrance.orderReady?.(stageTime)));
+            if(done)finishEntrance();
+        }
 
         if(stage==='stir'&&buttonMixing){
 
