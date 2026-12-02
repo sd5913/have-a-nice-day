@@ -121,6 +121,8 @@
                 src="assets/background.png"
                 alt="A cozy kitchen with a fridge and low cooking table">
 
+            <div id="dawnLighting" aria-hidden="true" hidden></div>
+
             <!-- Camera and Hand Tracking -->
 
             <div id="cameraPanel" hidden>
@@ -435,11 +437,18 @@
          GAME MODULES
     ========================================= -->
 
-    <dialog id="roundTransition" aria-label="Round transition">
-        <video playsinline preload="none" aria-hidden="true"></video>
-        <button type="button" id="transitionPlay" hidden>Play with sound</button>
-        <button type="button" id="transitionNext" aria-label="Next" hidden></button>
-        <button type="button" autofocus>Skip</button>
+    <dialog id="roundEndCard" aria-labelledby="roundEndTitle">
+        <div id="roundEndConfetti" aria-hidden="true"></div>
+        <div class="round-end-panel">
+            <div class="round-end-bow" aria-hidden="true"><span></span></div>
+            <h2 id="roundEndTitle" class="round-end-title">Kitchen closed</h2>
+            <div id="roundEndFish" class="round-end-fish" role="group" aria-label="Order satisfaction"></div>
+            <button type="button" id="roundEndNext" autofocus>Next</button>
+        </div>
+    </dialog>
+
+    <dialog id="dawnTransition" aria-label="Morning at the kitchen">
+        <button type="button" id="dawnSkip" autofocus>Skip</button>
     </dialog>
 
     <script src="art-assets.js"></script>
