@@ -9,6 +9,27 @@ for(const name of ['button-click','grab-food','place-food','stir-food','pass-foo
  audio.play=()=>{sounds.push(name);return Promise.resolve()};
  audio.pause=()=>sounds.push('stop-'+name);
 }
+const music=context.document.querySelector('#backgroundMusic');
+let musicPlays=0;
+Object.assign(music,{
+ paused:true,
+ currentTime:0,
+ play(){
+  musicPlays++;
+  if(musicPlays===1)return Promise.reject(new Error('Autoplay blocked'));
+  this.paused=false;
+  return Promise.resolve();
+ }
+});
+documentEvents.DOMContentLoaded();
+assert.equal(music.volume,.4);
+assert.equal(musicPlays,1);
+documentEvents.click({isTrusted:true,target:{closest:()=>null}});
+assert.equal(music.paused,false);
+music.currentTime=15;
+documentEvents.click({isTrusted:true,target:{closest:()=>null}});
+assert.equal(musicPlays,2);
+assert.equal(music.currentTime,15);
 context.sounds=sounds;
 context.windowEvents=windowEvents;
 context.documentEvents=documentEvents;

@@ -24,7 +24,12 @@ async function checkDawn(skip) {
         paused: false,
         lastTime: 1,
         cancelDrag() {},
-        document: {querySelectorAll() { return [audio]; }},
+        document: {
+            querySelectorAll(selector) {
+                assert.equal(selector, 'audio:not(#backgroundMusic, #sound-button-click)');
+                return [audio];
+            }
+        },
         setTimeout(callback, duration) {
             assert.equal(duration, 4800);
             finish = callback;
@@ -62,6 +67,8 @@ async function checkDawn(skip) {
         assert(kitchen.includes(`id="${id}"`));
     }
     assert(!html.includes('id="skipEntrance"'));
+    assert.equal((html.match(/id="backgroundMusic"/g)||[]).length, 1);
+    assert.match(html, /<audio id="backgroundMusic"[^>]*\bloop\b/);
     console.log('PASS: inline transitions, dawn completion and skip, sound restoration and entrance controls.');
 })().catch(error => {
     console.error(error);
