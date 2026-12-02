@@ -140,6 +140,12 @@ function playKitchenSound(name,startAt=0){
     sound.play().catch(()=>{});
 }
 
+document.addEventListener('click',event=>{
+    const button=event.target.closest?.('button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]');
+    if(!button||button.matches(':disabled, [aria-disabled="true"], [data-no-click-sound]'))return;
+    playKitchenSound('button-click');
+},true);
+
 let catMotionSound=null;
 
 function syncCatMotionSound(name=null){
@@ -506,7 +512,7 @@ function renderCatReview(r,earned){
 
 async function duringTransition(run){
     const wasPaused=paused;
-    const playingAudio=[...document.querySelectorAll('audio')].filter(audio=>!audio.paused);
+    const playingAudio=[...document.querySelectorAll('audio:not(#sound-button-click)')].filter(audio=>!audio.paused);
     paused=true;
     cancelDrag();
     for(const audio of playingAudio)audio.pause();
@@ -636,11 +642,19 @@ $('#undo').onclick=()=>{
     }
 };
 
+const restartOrderDialog=$('#restartOrderDialog');
 $('#restart').onclick=()=>{
-    if(confirm('Restart this unfinished order? Completed meals, XP and friendship will be kept.')){
-        restart();
-    }
+    if(paused||restartOrderDialog.open)return;
+    cancelDrag();
+    restartOrderDialog.returnValue='';
+    restartOrderDialog.showModal();
+    paused=true;
 };
+
+restartOrderDialog.addEventListener('close',()=>{
+    paused=false;
+    if(restartOrderDialog.returnValue==='restart')restart();
+});
 
 $('#again').onclick=async ()=>{
     if(!$('#summary').open||!$('#dawnTransition').hidden)return;
@@ -1274,6 +1288,7 @@ function initArtFoods(){
         const b=document.createElement('button');
 
         b.className='food';
+        b.setAttribute('data-no-click-sound','');
         b.dataset.name=n;
 
         b.setAttribute('aria-label','Drag '+n+' to the bowl');

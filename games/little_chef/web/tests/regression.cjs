@@ -1,16 +1,17 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const source=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
-const elements=new Map(),windowEvents={};function el(){const classes=new Set();return {classList:{toggle(name,on){if(on)classes.add(name);else classes.delete(name)},add(name){classes.add(name)},contains(name){return classes.has(name)}},style:{setProperty(){}},dataset:{},children:[],append(x){this.children.push(x)},replaceChildren(){this.children=[]},setAttribute(){},focus(){},events:{},addEventListener(type,handler){this.events[type]=handler},showModal(){this.open=true},close(){this.open=false},getBoundingClientRect(){return {left:0,top:0,width:1000,height:562.5}}};}
-const context={localStorage:{getItem(key){return key==='little-cat-kitchen-progress-v1'?JSON.stringify({xp:55,claimed:[20],featured:null}):null},setItem(){}},console,Math,Image:class{style={};dataset={};remove(){}},requestAnimationFrame(){},confirm:()=>true,document:{querySelectorAll(){return []},querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s)},createElement:el,body:el(),addEventListener(){},hidden:false},window:{addEventListener(type,handler){windowEvents[type]=handler}}};vm.createContext(context);vm.runInContext(source('art-assets.js'),context);vm.runInContext(source('progression.js'),context);vm.runInContext(source('game.js'),context);
+const elements=new Map(),windowEvents={},documentEvents={};function el(){const classes=new Set();return {classList:{toggle(name,on){if(on)classes.add(name);else classes.delete(name)},add(name){classes.add(name)},contains(name){return classes.has(name)}},style:{setProperty(){}},dataset:{},children:[],append(x){this.children.push(x)},replaceChildren(){this.children=[]},setAttribute(){},focus(){},events:{},addEventListener(type,handler){this.events[type]=handler},showModal(){this.open=true},close(){this.open=false},getBoundingClientRect(){return {left:0,top:0,width:1000,height:562.5}}};}
+const context={localStorage:{getItem(key){return key==='little-cat-kitchen-progress-v1'?JSON.stringify({xp:55,claimed:[20],featured:null}):null},setItem(){}},console,Math,Image:class{style={};dataset={};remove(){}},requestAnimationFrame(){},confirm:()=>true,document:{querySelectorAll(){return []},querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s)},createElement:el,body:el(),addEventListener(type,handler){documentEvents[type]=handler},hidden:false},window:{addEventListener(type,handler){windowEvents[type]=handler}}};vm.createContext(context);vm.runInContext(source('art-assets.js'),context);vm.runInContext(source('progression.js'),context);vm.runInContext(source('game.js'),context);
 async function run(){
 const sounds=[];
-for(const name of ['grab-food','place-food','stir-food','pass-food','satisfied-meow','disappointed-meow','special-box','unbox','cat-walking','paw-plop-first','paw-plop-second','cat-ordering','lick-something']){
+for(const name of ['button-click','grab-food','place-food','stir-food','pass-food','satisfied-meow','disappointed-meow','special-box','unbox','cat-walking','paw-plop-first','paw-plop-second','cat-ordering','lick-something']){
  const audio=context.document.querySelector('#sound-'+name);
  audio.play=()=>{sounds.push(name);return Promise.resolve()};
  audio.pause=()=>sounds.push('stop-'+name);
 }
 context.sounds=sounds;
 context.windowEvents=windowEvents;
+context.documentEvents=documentEvents;
 context.performance={now:()=>1000};
 context.setTimeout=setTimeout;
 context.clearTimeout=clearTimeout;
@@ -29,6 +30,27 @@ $('#delivery').onclick();
 if(!$('#delivery').hidden||sounds.join(',')!=='special-box,unbox')throw Error('unbox should play only after a successful claim');
 sounds.length=0;
 action();if(stage!=='ingredients')throw Error('empty order guard');
+const clickButton=(excluded=false)=>documentEvents.click({target:{closest:()=>({matches:()=>excluded})}});
+clickButton();
+clickButton(true);
+documentEvents.click({target:{closest:()=>null}});
+if(sounds.join(',')!=='button-click')throw Error('click sound should only play once on eligible buttons');
+const restartDialog=$('#restartOrderDialog');
+$('#restart').onclick();
+if(!paused||!restartDialog.open)throw Error('restart confirmation should pause the game');
+added.push(recipe[0]);
+clickButton();
+restartDialog.returnValue='cancel';
+restartDialog.close();
+restartDialog.events.close();
+if(paused||added.length!==1)throw Error('cancel should preserve the current bowl');
+$('#restart').onclick();
+clickButton();
+restartDialog.returnValue='restart';
+restartDialog.close();
+restartDialog.events.close();
+if(paused||added.length!==0||sounds.join(',')!=='button-click,button-click,button-click')throw Error('restart confirmation should click and clear the bowl');
+sounds.length=0;
 const food={dataset:{name:recipe[0]}};
 const pointer={target:{closest:()=>food},clientX:470,clientY:410,preventDefault(){}};
 $('#kitchen').events.pointerdown(pointer);
