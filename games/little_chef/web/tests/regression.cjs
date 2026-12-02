@@ -21,7 +21,11 @@ for(const selector of ['#dawnLighting','#dawnTransition','#roundEndCard']){
 
 await vm.runInContext(`(async ()=>{
 if(savedProgress.xp!==55||!savedProgress.claimed.includes(20))throw Error('saved progress unexpectedly reset');
+$('#main-menu').hidden=false;
 startGuest();
+if(sounds.length)throw Error('delivery must wait until the kitchen is visible');
+$('#main-menu').hidden=true;
+flushDeliverySound();
 if(stage!=='ingredients'||current().name!=='Mochi')throw Error('initial customer');
 renderProgress();
 if($('#delivery').hidden||sounds.join(',')!=='special-box')throw Error('delivery sound should play once when the box appears');
@@ -59,7 +63,7 @@ if(added.length||sounds.join(',')!=='grab-food')throw Error('invalid drop played
 $('#kitchen').events.pointerdown(pointer);
 windowEvents.pointerup(pointer);
 if(added.length!==1||sounds.join(',')!=='grab-food,grab-food,place-food')throw Error('valid drag sound sequence');
-if($('#sound-place-food').currentTime!==1.10)throw Error('placement impact should play without its lead-in');
+if($('#sound-place-food').currentTime!==0)throw Error('placement impact should play from the beginning of the trimmed asset');
 
 let closing;
 for(let i=0;i<5;i++){
