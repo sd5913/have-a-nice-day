@@ -207,9 +207,98 @@ header{gap:5px;height:39px}
 #summary #again{width:100%;margin-top:8px}
 @media(max-width:650px){#bondLabel{font-size:8px;margin-left:4px}.summary-cat{font-size:11px}#summary{padding:16px}}
 
-#roundTransition {
-    container-type: size;
+#dawnTransition {
     position: absolute;
+    z-index: 25;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+#dawnSkip {
+    position: absolute;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    padding: .6rem 1rem;
+    border: 1px solid #fff;
+    border-radius: .5rem;
+    background: #302838;
+    color: #fff;
+}
+
+#kitchen:has(> #dawnLighting:not([hidden])) :is(#cat, #cat-lick, #customerEntrance) {
+    display: none;
+}
+
+#dawnLighting,
+#dawnLighting::before,
+#dawnLighting::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+#dawnLighting {
+    z-index: 19;
+    background: rgb(37 29 64 / 58%);
+    animation: dawn-room 4.2s ease-in-out both;
+}
+
+#dawnLighting::before,
+#dawnLighting::after {
+    content: "";
+    opacity: 0;
+    mix-blend-mode: screen;
+    animation: dawn-light 4.2s ease-in-out both;
+}
+
+#dawnLighting::before {
+    background:
+        radial-gradient(ellipse at 43% 19%, #fff0b6b0, transparent 34%),
+        radial-gradient(ellipse at 85% 7%, #ffffdca0, transparent 25%);
+}
+
+#dawnLighting::after {
+    background:
+        radial-gradient(ellipse at 24% 0%, #ffe0a08c, transparent 38%),
+        radial-gradient(ellipse at 75% 0%, #ffe0a08c, transparent 42%);
+    animation-name: dawn-overhead;
+}
+
+@keyframes dawn-room {
+    0%, 9% { background-color: rgb(37 29 64 / 58%); }
+    48% { background-color: rgb(108 75 103 / 27%); }
+    100% { background-color: rgb(108 75 103 / 0%); }
+}
+
+@keyframes dawn-light {
+    25% { opacity: 0; }
+    65% { opacity: .75; }
+    100% { opacity: 0; }
+}
+
+@keyframes dawn-overhead {
+    38% { opacity: 0; }
+    75% { opacity: .55; }
+    100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #dawnLighting,
+    #dawnLighting::before,
+    #dawnLighting::after { animation: none; background: transparent; }
+}
+
+#roundEndCard {
+    position: absolute;
+    z-index: 25;
     inset: 0;
     z-index: 40;
     width: 100%;
@@ -220,53 +309,190 @@ header{gap:5px;height:39px}
     padding: 0;
     border: 0;
     overflow: hidden;
-    background: #000;
-}
-
-#roundTransition video {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-#roundTransition button {
-    position: absolute;
-    right: max(1rem, env(safe-area-inset-right));
-    bottom: max(1rem, env(safe-area-inset-bottom));
-    padding: .6rem 1rem;
-    border: 1px solid #fff;
-    border-radius: .5rem;
-    background: #202020;
-    color: #fff;
-    cursor: pointer;
-}
-
-#roundTransition #transitionPlay {
-    inset: 50% auto auto 50%;
-    transform: translate(-50%, -50%);
-}
-
-#roundTransition #transitionNext {
-    /* Match the button bounds in the centered 16:9 video after cover scaling. */
-    --frame-width: max(100cqw, 177.778cqh);
-    --frame-height: max(56.25cqw, 100cqh);
-    inset: calc(50% + var(--frame-height) * .192) auto auto
-        calc(50% + var(--frame-width) * .0054);
-    transform: translate(-50%, -50%);
-    width: calc(var(--frame-width) * .17);
-    height: calc(var(--frame-height) * .105);
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
     background: transparent;
 }
 
-#roundTransition #transitionNext:focus-visible {
-    outline: 2px solid white;
+#roundEndCard:not([hidden]) {
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+}
+
+#roundEndCard::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: rgb(35 27 48 / 38%);
+    animation: round-end-dusk .55s ease-out both;
+}
+
+.round-end-panel {
+    position: relative;
+    box-sizing: border-box;
+    width: min(390px, 83vw);
+    padding: clamp(33px, 7vw, 52px) 16px clamp(12px, 3vw, 22px);
+    border: 7px solid #f4a4ad;
+    border-radius: 24px;
+    background: linear-gradient(155deg, #ffe0c9, #fff6df 75%);
+    color: #663643;
+    text-align: center;
+    box-shadow: inset 0 0 0 2px #cc7e8a, 0 5px 0 #a96671, 0 16px 38px #35202d60;
+    animation: round-end-pop .7s .45s ease-out both;
+}
+
+.round-end-bow {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    width: 110px;
+    height: 44px;
+    transform: translateX(-50%);
+    filter: drop-shadow(0 3px 1px #a85c6870);
+}
+
+.round-end-bow::before,
+.round-end-bow::after,
+.round-end-bow span {
+    position: absolute;
+    content: "";
+    border: 2px solid #c96c80;
+    background: linear-gradient(150deg, #ffe0e5, #f5a5b4 45%, #dd7e93);
+}
+
+.round-end-bow::before,
+.round-end-bow::after {
+    top: 0;
+    width: 46%;
+    height: 85%;
+    border-radius: 28% 50% 40% 22%;
+}
+
+.round-end-bow::before { left: 5%; transform: rotate(16deg); }
+.round-end-bow::after { right: 5%; transform: scaleX(-1) rotate(16deg); }
+
+.round-end-bow span {
+    z-index: 1;
+    inset: 22% 41% 29%;
+    border-radius: 30%;
+}
+
+.round-end-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.round-end-fish {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    justify-items: center;
+    width: min(100%, 5em);
+    margin: 0 auto .3em;
+    font-size: clamp(24px, min(8vw, 9vh), 52px);
+    line-height: 1.15;
+}
+
+.round-end-fish span {
+    grid-column: span 2;
+    filter: grayscale(1) brightness(.86);
+}
+
+.round-end-fish span:first-child { grid-column: 2 / span 2; }
+.round-end-fish span:nth-child(2) { grid-column: 4 / span 2; }
+
+.round-end-fish .satisfied {
+    filter: grayscale(1) sepia(1) saturate(5) drop-shadow(0 2px 1px #a45f32);
+    animation: round-end-fish-hop .55s var(--hop-delay) ease-in-out both;
+}
+
+#roundEndNext {
+    padding: .28em 1.55em;
+    border: 2px solid #be6679;
+    border-radius: 999px;
+    background: linear-gradient(#ffc3cf, #ed91a1);
+    color: #fff8f5;
+    font: inherit;
+    font-size: clamp(17px, 3vw, 23px);
+    font-weight: 700;
+    text-shadow: 0 1px 2px #783744;
+    cursor: pointer;
+    animation: round-end-next-glow 1.65s 2s ease-in-out 3;
+}
+
+#roundEndNext:focus-visible {
+    outline: 2px solid #743443;
     outline-offset: 3px;
 }
 
+#roundEndConfetti {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+#roundEndConfetti span {
+    position: absolute;
+    top: var(--start-y);
+    left: var(--start-x);
+    width: 8px;
+    height: 10px;
+    opacity: 0;
+    background: var(--color);
+    animation: round-end-confetti var(--duration) var(--delay) linear both;
+}
+
+#roundEndConfetti span:nth-child(3n) {
+    width: 4px;
+    height: 17px;
+    border-radius: 50%;
+}
+
+#roundEndConfetti span:nth-child(2n) { animation-name: round-end-ribbon; }
+
+@keyframes round-end-dusk {
+    from { background: rgb(35 27 48 / 0%); }
+}
+
+@keyframes round-end-pop {
+    0% { opacity: 0; transform: translateY(12px) scale(.65); }
+    55% { opacity: 1; transform: scale(1.06) rotate(-2deg); }
+    78% { transform: scale(.98) rotate(1deg); }
+    100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes round-end-fish-hop {
+    45% { transform: translateY(-9px) rotate(-6deg); filter: grayscale(1) sepia(1) saturate(5) brightness(1.35) drop-shadow(0 0 7px #ffca64); }
+}
+
+@keyframes round-end-next-glow {
+    50% { box-shadow: inset 0 0 9px 2px #fff7d7, 0 0 13px #f5a9b9; }
+}
+
+@keyframes round-end-confetti {
+    0% { opacity: 0; transform: translate(0, -7vh) rotate(0); }
+    14% { opacity: .88; transform: translate(6vw, 4vh) rotate(65deg); }
+    75% { opacity: .85; transform: translate(-4vw, 72vh) rotate(250deg); }
+    100% { opacity: 0; transform: translate(var(--drift), 108vh) rotate(360deg); }
+}
+
+@keyframes round-end-ribbon {
+    0% { opacity: 0; transform: translate(0, -7vh) rotate(0); }
+    14% { opacity: .9; transform: translate(-7vw, 4vh) rotate(-70deg); }
+    75% { opacity: .8; transform: translate(5vw, 72vh) rotate(-280deg); }
+    100% { opacity: 0; transform: translate(var(--drift), 108vh) rotate(-400deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #roundEndCard::before,
+    .round-end-panel,
+    .round-end-fish .satisfied,
+    #roundEndNext,
+    #roundEndConfetti span { animation: none; }
+}
 
 /* Arrival canvas shares the kitchen coordinate system; gameplay remains above it. */
 #customerEntrance{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}

@@ -1,22 +1,69 @@
-const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
-const root=path.join(__dirname,'..');
-const source=fs.readFileSync(path.join(root,'game.js'),'utf8');
-const body=source.slice(source.indexOf('async function playRoundTransition('),source.indexOf('\nasync function closeDay('));
-async function check(filename,fail=false){
- const video={style:{},play(){queueMicrotask(()=>fail?this.onerror():this.onended());return Promise.resolve()},pause(){},load(){},removeAttribute(){}};
- const buttons={skip:{},play:{},next:{}};
- const overlay={hidden:true,querySelector(s){return s==='video'?video:buttons.skip}};
- const audio={paused:false,pause(){this.paused=true},play(){this.paused=false;return Promise.resolve()}};
- const context={paused:false,lastTime:1,cancelDrag(){},document:{querySelectorAll(){return[audio]}},$:(s)=>({'#roundTransition':overlay,'#transitionPlay':buttons.play,'#transitionNext':buttons.next}[s])};
- vm.createContext(context);vm.runInContext(body,context);
- const pending=vm.runInContext(`playRoundTransition('${filename}')`,context);
- assert.strictEqual(overlay.hidden,false);assert.strictEqual(context.paused,true);
- await pending;
- assert.strictEqual(overlay.hidden,true);assert.strictEqual(context.paused,false);assert.strictEqual(audio.paused,false);assert.strictEqual(video.onended,null);
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const source = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+const transitions = source.slice(
+    source.indexOf('async function duringTransition('),
+    source.indexOf('async function closeDay(')
+);
+
+async function checkDawn(skip) {
+    const overlay = {hidden: true};
+    const lighting = {hidden: true};
+    const button = {focus() {}};
+    const audio = {
+        paused: false,
+        pause() { this.paused = true; },
+        play() { this.paused = false; return Promise.resolve(); }
+    };
+    let finish;
+    const context = {
+        paused: false,
+        lastTime: 1,
+        cancelDrag() {},
+        document: {querySelectorAll() { return [audio]; }},
+        setTimeout(callback, duration) {
+            assert.equal(duration, 4800);
+            finish = callback;
+            return 1;
+        },
+        clearTimeout(timer) { assert.equal(timer, 1); },
+        $: id => ({'#dawnTransition': overlay, '#dawnLighting': lighting, '#dawnSkip': button}[id])
+    };
+    vm.createContext(context);
+    vm.runInContext(transitions, context);
+    const pending = vm.runInContext('duringTransition(showDawnTransition)', context);
+    assert.equal(overlay.hidden, false);
+    assert.equal(lighting.hidden, false);
+    assert.equal(context.paused, true);
+    assert.equal(audio.paused, true);
+
+    if (skip) button.onclick();
+    else finish();
+    await pending;
+
+    assert.equal(overlay.hidden, true);
+    assert.equal(lighting.hidden, true);
+    assert.equal(context.paused, false);
+    assert.equal(context.lastTime, 0);
+    assert.equal(audio.paused, false);
+    assert.equal(button.onclick, null);
 }
-(async()=>{await check('round_end_summary.mp4');await check('next_round_transition.mp4');await check('next_round_transition.mp4',true);
- const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
- assert(!html.includes('id="skipEntrance"'));
- assert(!html.includes('<dialog id="roundTransition"'));
- assert(html.indexOf('id="roundTransition"')>html.indexOf('id="kitchen"'));
- console.log('PASS: inline transitions finish or fail safely; no entrance skip button or transition dialog.');})().catch(e=>{console.error(e);process.exitCode=1});
+
+(async () => {
+    await checkDawn(false);
+    await checkDawn(true);
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    const kitchen = html.slice(html.indexOf('<section id="kitchen">'), html.indexOf('</section>', html.indexOf('<section id="kitchen">')));
+    for (const id of ['customerEntrance', 'roundEndCard', 'dawnLighting', 'dawnTransition']) {
+        assert(kitchen.includes(`id="${id}"`));
+    }
+    assert(!html.includes('id="skipEntrance"'));
+    console.log('PASS: inline transitions, dawn completion and skip, sound restoration and entrance controls.');
+})().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+});

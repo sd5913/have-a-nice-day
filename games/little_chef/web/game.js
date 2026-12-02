@@ -459,13 +459,7 @@ function renderCatReview(r,earned){
     $('#catReview').hidden=false;
 }
 
-async function playRoundTransition(filename, fit="contain"){
-    const overlay=$('#roundTransition');
-    const video=overlay.querySelector('video');
-    const skip=overlay.querySelector('button[autofocus]');
-    const playButton=$('#transitionPlay');
-    const nextButton=$('#transitionNext');
-    const isRoundEnd=filename==='round_end_summary.mp4';
+async function duringTransition(run){
     const wasPaused=paused;
     const playingAudio=[...document.querySelectorAll('audio')].filter(audio=>!audio.paused);
     paused=true;
@@ -473,56 +467,78 @@ async function playRoundTransition(filename, fit="contain"){
     for(const audio of playingAudio)audio.pause();
 
     try{
-        await new Promise(resolve=>{
-            video.onended=resolve;
-            video.onerror=resolve;
-            skip.hidden=isRoundEnd;
-            skip.onclick=resolve;
-            if(isRoundEnd){
-                nextButton.onclick=resolve;
-                video.ontimeupdate=()=>{
-                    nextButton.hidden=video.currentTime<1.25;
-                };
-            }
-            overlay.onkeydown=event=>{
-                if(event.key==='Escape'){event.preventDefault();resolve();}
-            };
-            video.style.objectFit=fit;
-            video.src='assets/transition animations/'+filename;
-            overlay.hidden=false;
-            const play=()=>{
-                playButton.hidden=true;
-                video.play().catch(error=>{
-                    if(video.onended!==resolve)return;
-                    if(error.name==='NotAllowedError'){
-                        playButton.hidden=false;
-                        playButton.focus();
-                    }else{
-                        resolve();
-                    }
-                });
-            };
-            playButton.onclick=play;
-            play();
-        });
+        await run();
     }finally{
-        video.ontimeupdate=null;
-        nextButton.onclick=null;
-        nextButton.hidden=true;
-        video.onended=null;
-        video.onerror=null;
-        skip.onclick=null;
-        skip.hidden=false;
-        playButton.onclick=null;
-        playButton.hidden=true;
-        overlay.onkeydown=null;
-        video.pause();
-        video.removeAttribute('src');
-        video.load();
-        overlay.hidden=true;
         lastTime=0;
         paused=wasPaused;
         for(const audio of playingAudio)audio.play().catch(()=>{});
+    }
+}
+
+async function showRoundEndCard(){
+    const card=$('#roundEndCard');
+    const next=$('#roundEndNext');
+    const fish=$('#roundEndFish');
+    fish.replaceChildren();
+    receipts.forEach((receipt,index)=>{
+        const icon=document.createElement('span');
+        icon.textContent='🐟';
+        icon.className=receipt.correct?'satisfied':'';
+        icon.setAttribute('role','img');
+        icon.setAttribute('aria-label',`Order ${index+1}, ${receipt.name}: ${receipt.correct?'satisfied':'not satisfied'}`);
+        icon.style.setProperty('--hop-delay',`${1.25+index*.25}s`);
+        fish.append(icon);
+    });
+
+    const confetti=$('#roundEndConfetti');
+    const colors=['#f9a9bc','#ffe092','#a9dfc0','#a8d9f4','#d6bbf3'];
+    for(let i=0;i<24;i++){
+        const piece=document.createElement('span');
+        piece.style.setProperty('--color',colors[i%colors.length]);
+        piece.style.setProperty('--start-x',(i*37%100)+'%');
+        piece.style.setProperty('--start-y',i%3===0?'19%':'-3%');
+        piece.style.setProperty('--drift',(i*19%70-35)+'vw');
+        piece.style.setProperty('--delay',(1.16+i%7*.14)+'s');
+        piece.style.setProperty('--duration',(2.8+i%5*.55)+'s');
+        confetti.append(piece);
+    }
+    try{
+        await showTimedTransition(card,next,10000);
+    }finally{
+        confetti.replaceChildren();
+    }
+}
+
+async function showTimedTransition(overlay,button,duration){
+    let timeout;
+    try{
+        await new Promise(resolve=>{
+            button.onclick=resolve;
+            overlay.onkeydown=event=>{
+                if(event.key==='Escape'){
+                    event.preventDefault();
+                    resolve();
+                }
+            };
+            overlay.hidden=false;
+            button.focus();
+            timeout=setTimeout(resolve,duration);
+        });
+    }finally{
+        clearTimeout(timeout);
+        button.onclick=null;
+        overlay.onkeydown=null;
+        overlay.hidden=true;
+    }
+}
+
+async function showDawnTransition(){
+    const lighting=$('#dawnLighting');
+    lighting.hidden=false;
+    try{
+        await showTimedTransition($('#dawnTransition'),$('#dawnSkip'),4800);
+    }finally{
+        lighting.hidden=true;
     }
 }
 
@@ -548,7 +564,7 @@ async function closeDay(withTransition=false){
     $('#tomorrow').textContent='Tomorrow: familiar faces, fresh orders'+(ready?' and a new delivery.':'. Your regulars will remember you.');
     $('#again').textContent='Open day '+(day+1);
     saveProgress();
-    if(withTransition)await playRoundTransition('round_end_summary.mp4','cover');
+    if(withTransition)await duringTransition(showRoundEndCard);
     if(!paused&&!$('#summary').open)$('#summary').showModal();
 }
 
@@ -582,14 +598,14 @@ $('#restart').onclick=()=>{
 };
 
 $('#again').onclick=async ()=>{
-    if(!$('#summary').open||!$('#roundTransition').hidden)return;
+    if(!$('#summary').open||!$('#dawnTransition').hidden)return;
     $('#summary').close();
-    await playRoundTransition('next_round_transition.mp4');
+    await duringTransition(showDawnTransition);
     restart(true);
 };
 
 $('#help').onclick=()=>{
-    if(!$('#roundTransition').hidden)return;
+    if(!$('#roundEndCard').hidden||!$('#dawnTransition').hidden)return;
     paused=true;
     $('#intro').showModal();
 };
@@ -782,7 +798,7 @@ function animate(t){
 
     if(!paused&&!document.hidden){
 
-        if(stage==='closed'&&!$('#summary').open&&$('#roundTransition').hidden)$('#summary').showModal();
+        if(stage==='closed'&&!$('#summary').open)$('#summary').showModal();
         clock+=dt;
         stageTime+=dt;
         if(stage==='arriving'&&window.CatEntrance.render(stageTime))finishEntrance();
@@ -1271,5 +1287,3 @@ Promise.all([loadRestaurantArt(),(window.CatEntrance?window.CatEntrance.ready.th
         );
 
     });
-
-

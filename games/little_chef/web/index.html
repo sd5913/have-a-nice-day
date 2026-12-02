@@ -121,15 +121,22 @@
                 src="assets/background.png"
                 alt="A cozy kitchen with a fridge and low cooking table">
 
+            <div id="dawnLighting" aria-hidden="true" hidden></div>
             <canvas id="customerEntrance" width="1600" height="900" aria-label="Cat arriving from the doorway" hidden></canvas>
 
+            <div id="roundEndCard" role="region" hidden aria-labelledby="roundEndTitle">
+                <div id="roundEndConfetti" aria-hidden="true"></div>
+                <div class="round-end-panel">
+                    <div class="round-end-bow" aria-hidden="true"><span></span></div>
+                    <h2 id="roundEndTitle" class="round-end-title">Kitchen closed</h2>
+                    <div id="roundEndFish" class="round-end-fish" role="group" aria-label="Order satisfaction"></div>
+                    <button type="button" id="roundEndNext">Next</button>
+                </div>
+            </div>
 
-                <div id="roundTransition" role="region" aria-label="Day transition" hidden>
-        <video playsinline preload="none" aria-hidden="true"></video>
-        <button type="button" id="transitionPlay" hidden>Play with sound</button>
-        <button type="button" id="transitionNext" aria-label="Next" hidden></button>
-        <button type="button" autofocus>Skip</button>
-    </div>
+            <div id="dawnTransition" role="region" hidden aria-label="Morning at the kitchen">
+                <button type="button" id="dawnSkip">Skip</button>
+            </div>
 
             <!-- Camera and Hand Tracking -->
 
@@ -445,8 +452,6 @@
          GAME MODULES
     ========================================= -->
 
-
-
     <script src="art-assets.js"></script>
 
     <script src="progression.js"></script>
@@ -472,5 +477,3 @@
 </body>
 
 </html>
-
-
