@@ -140,6 +140,19 @@ function playKitchenSound(name){
     sound.play().catch(()=>{});
 }
 
+let catMotionSound=null;
+
+function syncCatMotionSound(name=null){
+    if(name===catMotionSound)return;
+    if(catMotionSound)$('#sound-'+catMotionSound).pause();
+    catMotionSound=name;
+    if(name)playKitchenSound(name);
+}
+
+function playPawContact(index){
+    playKitchenSound(index===0?'paw-plop-first':'paw-plop-second');
+}
+
 function playStirSound(){
     stirSoundUntil=performance.now()+260;
     if(stirSoundActive)return;
@@ -156,6 +169,7 @@ function stopStirSound(){
 
 function setStage(s){
     if(s!=='stir')stopStirSound();
+    if(s!==stage&&(stage==='arriving'||stage==='eat'))syncCatMotionSound();
     stage=s;
     stageTime=0;
     lastAngle=null;
@@ -823,6 +837,7 @@ window.addEventListener('blur',cancelDrag);
 
 document.addEventListener('visibilitychange',()=>{
     cancelDrag();
+    if(document.hidden)syncCatMotionSound();
     lastTime=0;
 });
 
@@ -840,8 +855,11 @@ function animate(t){
         clock+=dt;
         stageTime+=dt;
         if(stage==='arriving'){
-            const done=window.CatEntrance.render(stageTime);
-            $('#kitchen').classList.toggle('customer-seated',Boolean(window.CatEntrance.orderReady?.(stageTime)));
+            const done=window.CatEntrance.render(stageTime,playPawContact);
+            const seated=Boolean(window.CatEntrance.orderReady?.(stageTime));
+            const kitchen=$('#kitchen');
+            if(seated&&!kitchen.classList.contains('customer-seated'))playKitchenSound('cat-ordering');
+            kitchen.classList.toggle('customer-seated',seated);
             if(done)finishEntrance();
         }
 
@@ -902,6 +920,11 @@ function animate(t){
         stirPhase+=(stirTarget-stirPhase)*Math.min(1,dt*10);
     }
 
+    if(paused||document.hidden)syncCatMotionSound();
+    else if(stage==='arriving'&&window.CatEntrance.isWalking?.(stageTime))syncCatMotionSound('cat-walking');
+    else if(stage==='eat'&&stageTime>=LICK_START&&stageTime<LICK_END)syncCatMotionSound('lick-something');
+    else syncCatMotionSound();
+
     renderServiceBowl();
 
     animateBowl();
@@ -924,10 +947,13 @@ const tasteMouths=[
     [163,258]
 ];
 
+const LICK_START=.65;
+const LICK_PERIOD=.8;
+const LICK_END=LICK_START+LICK_PERIOD*(2+.65);
+
 function lickAmount(time){
-    const elapsed=time-.65,period=.8;
-    if(elapsed<0||elapsed>=period*3)return 0;
-    const phase=(elapsed%period)/period;
+    if(time<LICK_START||time>=LICK_END)return 0;
+    const phase=((time-LICK_START)%LICK_PERIOD)/LICK_PERIOD;
     return phase<.65?Math.sin(phase/.65*Math.PI):0;
 }
 function alignTastingMouth(){

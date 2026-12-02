@@ -56,7 +56,14 @@ for(const sequence of frontFrames){
 }
 ready=true;
 }).catch(error=>{status.textContent='素材加载失败，请刷新后重试';throw error;});
-function draw(now){const elapsed=hold??Math.max(0,(now-start)/1000),trait=traits[catIndex];let raw=elapsed/trait.walk;const stop=catIndex===1?1.35:catIndex===2?3.8:catIndex===3?4.2:99;const lookPhase=catIndex===2?Math.max(0,Math.min(1,(raw-stop)/1.4)):0;const slowPhase=Math.max(0,Math.min(1,(raw-stop)/1.4));const slowAmount=[0,.28,.38,.42][catIndex];raw-=slowAmount*(slowPhase-Math.sin(slowPhase*Math.PI*2)/(Math.PI*2));const time=Math.max(0,raw-3.2);idleFrame=(catIndex===3?blinkFrames:idleFrames)[catIndex];ctx.clearRect(0,0,1600,900);ctx.drawImage(bg,0,0,1600,900);
+const slowAmounts=[0,.28,.38,.42];
+let pawContacts=0;
+
+function entranceTime(seconds){
+ return seconds*1.2/traits[catIndex].walk-slowAmounts[catIndex];
+}
+
+function draw(now,onPawContact){const elapsed=hold??Math.max(0,(now-start)/1000),trait=traits[catIndex];let raw=elapsed/trait.walk;const stop=catIndex===1?1.35:catIndex===2?3.8:catIndex===3?4.2:99;const lookPhase=catIndex===2?Math.max(0,Math.min(1,(raw-stop)/1.4)):0;const slowPhase=Math.max(0,Math.min(1,(raw-stop)/1.4));const slowAmount=slowAmounts[catIndex];raw-=slowAmount*(slowPhase-Math.sin(slowPhase*Math.PI*2)/(Math.PI*2));const time=Math.max(0,raw-3.2);idleFrame=(catIndex===3?blinkFrames:idleFrames)[catIndex];ctx.clearRect(0,0,1600,900);ctx.drawImage(bg,0,0,1600,900);
 const edge=435;
 function shadow(x,y,w){
  ctx.save();ctx.translate(x,y);ctx.scale(1,.19);
@@ -126,8 +133,12 @@ if(raw>=3.2&&time>=5.5){
  ctx.save();
  ctx.beginPath();ctx.rect(0,0,1600,edge+1);ctx.clip();
  drawCat();ctx.restore();
- for(const [l,r,delay] of (catIndex===1?[[.27,.49,0],[.61,.84,trait.pawGap]]:catIndex===2?[[.15,.38,0],[.47,.70,trait.pawGap]]:catIndex===3?[[.13,.36,0],[.49,.72,trait.pawGap]]:[[.28,.50,0],[.66,.86,trait.pawGap]])){
-  const reach=catIndex===2?smooth((pop-.55)/.15):smooth((pop-delay)/.30);
+ for(const [index,[l,r,delay]] of (catIndex===1?[[.27,.49,0],[.61,.84,trait.pawGap]]:catIndex===2?[[.15,.38,0],[.47,.70,trait.pawGap]]:catIndex===3?[[.13,.36,0],[.49,.72,trait.pawGap]]:[[.28,.50,0],[.66,.86,trait.pawGap]]).entries()){
+  const reach=catIndex===2?smooth((pop-.55-delay)/.15):smooth((pop-delay)/.30);
+  if(reach===1&&pawContacts===index){
+   pawContacts++;
+   onPawContact?.(index);
+  }
   if(reach<=0)continue;
   const pw=(r-l)*w,px=x-w/2+l*w,centerY=restY-32;
   // Move the whole paw onto the edge; never reveal it through an expanding hole.
@@ -148,9 +159,17 @@ if(catIndex===2&&lookPhase>0&&lookPhase<1)status.textContent='Maple：放慢脚�
 
 window.CatEntrance={
  ready:loaded,
- orderReady(seconds){const trait=traits[catIndex],delay=[0,.28,.38,.42][catIndex];const pop=seconds*1.2/trait.walk-delay-8.7;return pop>=(catIndex===2?.70:.48+trait.rise);},
- start(customer){catIndex=customer%4;hold=0;canvas.hidden=false;},
- render(seconds){hold=seconds*1.2;draw(0);const trait=traits[catIndex];const delay=[0,.28,.38,.42][catIndex];return hold/trait.walk-delay>=8.7+.48+trait.rise+1.6;},
+ isWalking(seconds){return entranceTime(seconds)<8.2;},
+ orderReady(seconds){
+  const trait=traits[catIndex],pop=entranceTime(seconds)-8.7;
+  return pawContacts===2&&pop>=(catIndex===2?.70+trait.pawGap:.48+trait.rise);
+ },
+ start(customer){catIndex=customer%4;pawContacts=0;hold=0;canvas.hidden=false;},
+ render(seconds,onPawContact){
+  hold=seconds*1.2;
+  draw(0,onPawContact);
+  return entranceTime(seconds)>=8.7+.48+traits[catIndex].rise+1.6;
+ },
  finish(){canvas.hidden=true;}
 };
 

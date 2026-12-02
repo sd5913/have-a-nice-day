@@ -1,10 +1,10 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const source=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
-const elements=new Map(),windowEvents={};function el(){return {classList:{toggle(){},add(){}},style:{setProperty(){}},dataset:{},children:[],append(x){this.children.push(x)},replaceChildren(){this.children=[]},setAttribute(){},focus(){},events:{},addEventListener(type,handler){this.events[type]=handler},showModal(){this.open=true},close(){this.open=false},getBoundingClientRect(){return {left:0,top:0,width:1000,height:562.5}}};}
+const elements=new Map(),windowEvents={};function el(){const classes=new Set();return {classList:{toggle(name,on){if(on)classes.add(name);else classes.delete(name)},add(name){classes.add(name)},contains(name){return classes.has(name)}},style:{setProperty(){}},dataset:{},children:[],append(x){this.children.push(x)},replaceChildren(){this.children=[]},setAttribute(){},focus(){},events:{},addEventListener(type,handler){this.events[type]=handler},showModal(){this.open=true},close(){this.open=false},getBoundingClientRect(){return {left:0,top:0,width:1000,height:562.5}}};}
 const context={localStorage:{getItem(key){return key==='little-cat-kitchen-progress-v1'?JSON.stringify({xp:55,claimed:[20],featured:null}):null},setItem(){}},console,Math,Image:class{style={};dataset={};remove(){}},requestAnimationFrame(){},confirm:()=>true,document:{querySelectorAll(){return []},querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s)},createElement:el,body:el(),addEventListener(){},hidden:false},window:{addEventListener(type,handler){windowEvents[type]=handler}}};vm.createContext(context);vm.runInContext(source('art-assets.js'),context);vm.runInContext(source('progression.js'),context);vm.runInContext(source('game.js'),context);
 async function run(){
 const sounds=[];
-for(const name of ['grab-food','place-food','stir-food','pass-food','satisfied-meow','disappointed-meow','special-box','unbox']){
+for(const name of ['grab-food','place-food','stir-food','pass-food','satisfied-meow','disappointed-meow','special-box','unbox','cat-walking','paw-plop-first','paw-plop-second','cat-ordering','lick-something']){
  const audio=context.document.querySelector('#sound-'+name);
  audio.play=()=>{sounds.push(name);return Promise.resolve()};
  audio.pause=()=>sounds.push('stop-'+name);
@@ -110,8 +110,33 @@ if(savedProgress.xp!==beforeEntryXP)throw Error('entry changed rewards');
 startGuest();animateBowl=()=>{};renderServiceBowl=()=>{};updateCatArt=()=>{};alignTastingMouth=()=>{};
 animate(1000);
 if(stage!=='ingredients'||entryEnds!==2)throw Error('arrival did not complete on game clock');
+sounds.length=0;
+let arrivalFrame=0;
+window.CatEntrance.isWalking=()=>arrivalFrame===1;
+window.CatEntrance.orderReady=()=>arrivalFrame>=3;
+window.CatEntrance.render=(seconds,onPawContact)=>{
+ arrivalFrame++;
+ if(arrivalFrame===2||arrivalFrame===3)onPawContact(arrivalFrame-2);
+ return arrivalFrame===5;
+};
+startGuest();
+for(let frame=1;frame<=5;frame++)animate(1000+frame*16);
+if(sounds.join(',')!=='cat-walking,paw-plop-first,stop-cat-walking,paw-plop-second,cat-ordering')throw Error('arrival sound sequence');
+if(stage!=='ingredients')throw Error('arrival did not settle after sound cues');
+sounds.length=0;
+setStage('eat');
+lastTime=0;
+animate(1200);
+if(sounds.length)throw Error('lick sound started before the lick');
+stageTime=LICK_START;
+animate(1200);
+if(sounds.join(',')!=='lick-something')throw Error('lick sound did not start');
+stageTime=LICK_END;
+animate(1200);
+if(sounds.join(',')!=='lick-something,stop-lick-something')throw Error('lick sound did not stop');
+
 `,context);
-console.log('PASS: arrivals lock actions, respect pause and complete without changing XP.');
+console.log('PASS: arrivals lock actions, respect pause and complete without changing XP. Arrival and licking sound cues match the animation phases.');
 
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});
