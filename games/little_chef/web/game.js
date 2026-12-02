@@ -43,7 +43,23 @@ function saveProgress(){
         :'Saving unavailable — keep this page open';
 }
 
-let visibleDelivery=null;
+let visibleDelivery=null,pendingDeliverySound=null,deliverySoundBlocked=false;
+
+function flushDeliverySound(fromGesture=false){
+    if(!pendingDeliverySound||paused||document.hidden||stage==='closed')return;
+    const menu=$('#main-menu');
+    if((menu&&!menu.hidden)||(deliverySoundBlocked&&!fromGesture))return;
+
+    const delivery=pendingDeliverySound;
+    pendingDeliverySound=null;
+    deliverySoundBlocked=false;
+    playKitchenSound('special-box',0,error=>{
+        if(error.name==='NotAllowedError'&&visibleDelivery===delivery){
+            pendingDeliverySound=delivery;
+            deliverySoundBlocked=true;
+        }
+    });
+}
 
 function renderProgress(){
     const next=nextMilestone(savedProgress);
@@ -60,8 +76,12 @@ function renderProgress(){
         :'All ingredients unlocked!';
 
     $('#delivery').hidden=!delivery;
-    if(delivery&&delivery!==visibleDelivery)playKitchenSound('special-box');
-    visibleDelivery=delivery;
+    if(delivery!==visibleDelivery){
+        visibleDelivery=delivery;
+        pendingDeliverySound=delivery;
+        deliverySoundBlocked=false;
+    }
+    flushDeliverySound();
 
     const allowed=unlockedFoods(savedProgress);
 
@@ -134,13 +154,18 @@ function setMessage(s){
     $('#message').textContent=s;
 }
 
-function playKitchenSound(name,startAt=0){
+function playKitchenSound(name,startAt=0,onError=()=>{}){
     const sound=$('#sound-'+name);
     sound.currentTime=startAt;
-    sound.play().catch(()=>{});
+    sound.play().catch(onError);
 }
 
+document.addEventListener('pointerdown',event=>{
+    if(event.isTrusted&&deliverySoundBlocked)flushDeliverySound(true);
+},true);
+
 document.addEventListener('click',event=>{
+    if(event.isTrusted&&deliverySoundBlocked)flushDeliverySound(true);
     const button=event.target.closest?.('button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]');
     if(!button||button.matches(':disabled, [aria-disabled="true"], [data-no-click-sound]'))return;
     playKitchenSound('button-click');
@@ -827,7 +852,7 @@ window.addEventListener('pointerup',e=>{
             }else{
 
                 added.push(drag.name);
-                playKitchenSound('place-food',1.10);
+                playKitchenSound('place-food');
 
                 renderOrder();
 
@@ -865,6 +890,7 @@ function animate(t){
 
     if(!paused&&!document.hidden){
 
+        flushDeliverySound();
         if(stage==='closed'&&!$('#summary').open)$('#summary').showModal();
         clock+=dt;
         stageTime+=dt;
