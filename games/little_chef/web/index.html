@@ -168,6 +168,7 @@
 
             <button
                 id="delivery"
+                data-no-click-sound
                 hidden
                 aria-label="Open ingredient delivery">
 
@@ -427,6 +428,15 @@
          DAILY SUMMARY
     ========================================= -->
 
+    <dialog id="restartOrderDialog" aria-labelledby="restartOrderTitle" aria-describedby="restartOrderDescription">
+        <h2 id="restartOrderTitle">Restart this unfinished order?</h2>
+        <p id="restartOrderDescription">Completed meals, XP and friendship will be kept.</p>
+        <form method="dialog">
+            <button type="submit" value="cancel" autofocus>Cancel</button>
+            <button type="submit" value="restart" class="primary">Restart order</button>
+        </form>
+    </dialog>
+
     <dialog id="summary">
 
         <small>KITCHEN CLOSED</small>
@@ -452,6 +462,7 @@
          GAME MODULES
     ========================================= -->
 
+    <audio id="sound-button-click" src="assets/sounds/button-click.mp3" preload="auto" hidden></audio>
     <audio id="sound-grab-food" src="assets/sounds/grab-food.mp3" preload="auto" hidden></audio>
     <audio id="sound-place-food" src="assets/sounds/place-food.mp3" preload="auto" hidden></audio>
     <audio id="sound-stir-food" src="assets/sounds/stir-food.mp3" preload="auto" loop hidden></audio>
