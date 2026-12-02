@@ -10,20 +10,25 @@ const transitions = source.slice(
     source.indexOf('async function closeDay(')
 );
 
-async function checkDawn(skip) {
+async function checkDawn() {
     const overlay = {hidden: true};
     const lighting = {hidden: true};
-    const button = {focus() {}};
     const audio = {
         paused: false,
         pause() { this.paused = true; },
         play() { this.paused = false; return Promise.resolve(); }
     };
+    const birds = {paused: false, pause() { this.paused = true; }};
     let finish;
     const context = {
         paused: false,
         lastTime: 1,
         cancelDrag() {},
+        playKitchenSound(name) {
+            assert.equal(name, 'birds2');
+            birds.paused = false;
+            return birds;
+        },
         document: {
             querySelectorAll(selector) {
                 assert.equal(selector, 'audio:not(#backgroundMusic, #sound-button-click)');
@@ -36,7 +41,7 @@ async function checkDawn(skip) {
             return 1;
         },
         clearTimeout(timer) { assert.equal(timer, 1); },
-        $: id => ({'#dawnTransition': overlay, '#dawnLighting': lighting, '#dawnSkip': button}[id])
+        $: id => ({'#dawnTransition': overlay, '#dawnLighting': lighting}[id])
     };
     vm.createContext(context);
     vm.runInContext(transitions, context);
@@ -45,9 +50,10 @@ async function checkDawn(skip) {
     assert.equal(lighting.hidden, false);
     assert.equal(context.paused, true);
     assert.equal(audio.paused, true);
+    assert.equal(birds.paused, false);
 
-    if (skip) button.onclick();
-    else finish();
+    assert.equal(overlay.onkeydown, undefined);
+    finish();
     await pending;
 
     assert.equal(overlay.hidden, true);
@@ -55,21 +61,21 @@ async function checkDawn(skip) {
     assert.equal(context.paused, false);
     assert.equal(context.lastTime, 0);
     assert.equal(audio.paused, false);
-    assert.equal(button.onclick, null);
+    assert.equal(birds.paused, true);
 }
 
 (async () => {
-    await checkDawn(false);
-    await checkDawn(true);
+    await checkDawn();
     const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
     const kitchen = html.slice(html.indexOf('<section id="kitchen">'), html.indexOf('</section>', html.indexOf('<section id="kitchen">')));
     for (const id of ['customerEntrance', 'roundEndCard', 'dawnLighting', 'dawnTransition']) {
         assert(kitchen.includes(`id="${id}"`));
     }
     assert(!html.includes('id="skipEntrance"'));
+    assert(!html.includes('id="dawnSkip"'));
     assert.equal((html.match(/id="backgroundMusic"/g)||[]).length, 1);
     assert.match(html, /<audio id="backgroundMusic"[^>]*\bloop\b/);
-    console.log('PASS: inline transitions, dawn completion and skip, sound restoration and entrance controls.');
+    console.log('PASS: inline transitions, automatic dawn completion, sound restoration and entrance controls.');
 })().catch(error => {
     console.error(error);
     process.exitCode = 1;

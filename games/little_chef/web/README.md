@@ -64,4 +64,4 @@ Download the complete repository ZIP and keep `Play.html` beside the `play-bundl
 For development, serve this directory (for example `python3 -m http.server 8000`) and open `index.html`. Run `python3 build_standalone.py` to rebuild the offline launcher and its parts. `cat-entrance.js` owns the arrival renderer; gameplay starts and advances it using the existing paused game clock. Image data modules are under `entrance-assets/`; the artwork is AI-generated raster animation, not rigged 3D.
 
 
-The animated day transitions run inside the live kitchen scene. The morning transition offers a **Skip** button, and each customer entrance plays automatically.
+The animated day transitions run inside the live kitchen scene. The morning transition and each customer entrance play automatically.

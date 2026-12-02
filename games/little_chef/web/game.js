@@ -158,6 +158,7 @@ function playKitchenSound(name,startAt=0,onError=()=>{}){
     const sound=$('#sound-'+name);
     sound.currentTime=startAt;
     sound.play().catch(onError);
+    return sound;
 }
 
 function startBackgroundMusic(){
@@ -595,30 +596,34 @@ async function showRoundEndCard(){
         confetti.append(piece);
     }
     try{
-        await showTimedTransition(card,next,10000);
+        await showTimedTransition(card,next,10000,'victory');
     }finally{
         confetti.replaceChildren();
     }
 }
 
-async function showTimedTransition(overlay,button,duration){
-    let timeout;
+async function showTimedTransition(overlay,button,duration,soundName){
+    let timeout,sound;
     try{
         await new Promise(resolve=>{
-            button.onclick=resolve;
-            overlay.onkeydown=event=>{
-                if(event.key==='Escape'){
-                    event.preventDefault();
-                    resolve();
-                }
-            };
+            if(button){
+                button.onclick=resolve;
+                overlay.onkeydown=event=>{
+                    if(event.key==='Escape'){
+                        event.preventDefault();
+                        resolve();
+                    }
+                };
+            }
             overlay.hidden=false;
-            button.focus();
+            button?.focus();
+            sound=playKitchenSound(soundName);
             timeout=setTimeout(resolve,duration);
         });
     }finally{
         clearTimeout(timeout);
-        button.onclick=null;
+        sound?.pause();
+        if(button)button.onclick=null;
         overlay.onkeydown=null;
         overlay.hidden=true;
     }
@@ -628,7 +633,7 @@ async function showDawnTransition(){
     const lighting=$('#dawnLighting');
     lighting.hidden=false;
     try{
-        await showTimedTransition($('#dawnTransition'),$('#dawnSkip'),4800);
+        await showTimedTransition($('#dawnTransition'),null,4800,'birds2');
     }finally{
         lighting.hidden=true;
     }
