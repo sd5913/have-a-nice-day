@@ -149,7 +149,7 @@ if(catIndex===2&&lookPhase>0&&lookPhase<1)status.textContent='Maple：放慢脚�
 window.CatEntrance={
  ready:loaded,
  start(customer){catIndex=customer%4;hold=0;canvas.hidden=false;},
- render(seconds){hold=seconds;draw(0);const trait=traits[catIndex];const delay=[0,.28,.38,.42][catIndex];return seconds/trait.walk-delay>=8.7+.48+trait.rise+1.6;},
+ render(seconds){hold=seconds*1.2;draw(0);const trait=traits[catIndex];const delay=[0,.28,.38,.42][catIndex];return hold/trait.walk-delay>=8.7+.48+trait.rise+1.6;},
  finish(){canvas.hidden=true;}
 };
 
