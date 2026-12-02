@@ -77,6 +77,7 @@ supported_formats = {
     ".gif",
     ".svg",
     ".mp3",
+    ".wav",
 }
 
 assets = sorted(
@@ -93,7 +94,7 @@ for asset in assets:
     if asset.suffix.lower() not in supported_formats:
         continue
 
-    mime_type = mimetypes.guess_type(asset.name)[0]
+    mime_type = "audio/wav" if asset.suffix.lower() == ".wav" else mimetypes.guess_type(asset.name)[0]
 
     if not mime_type:
         continue

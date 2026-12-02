@@ -37,6 +37,7 @@ if(added.length||sounds.join(',')!=='grab-food')throw Error('invalid drop played
 $('#kitchen').events.pointerdown(pointer);
 windowEvents.pointerup(pointer);
 if(added.length!==1||sounds.join(',')!=='grab-food,grab-food,place-food')throw Error('valid drag sound sequence');
+if($('#sound-place-food').currentTime!==1.10)throw Error('placement impact should play without its lead-in');
 
 let closing;
 for(let i=0;i<5;i++){
@@ -122,6 +123,7 @@ window.CatEntrance.render=(seconds,onPawContact)=>{
 startGuest();
 for(let frame=1;frame<=5;frame++)animate(1000+frame*16);
 if(sounds.join(',')!=='cat-walking,paw-plop-first,stop-cat-walking,paw-plop-second,cat-ordering')throw Error('arrival sound sequence');
+if($('#sound-paw-plop-first').currentTime!==.76||$('#sound-paw-plop-second').currentTime!==.76)throw Error('both paw impacts should play without their lead-in');
 if(stage!=='ingredients')throw Error('arrival did not settle after sound cues');
 sounds.length=0;
 setStage('eat');
