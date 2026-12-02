@@ -160,12 +160,28 @@ function playKitchenSound(name,startAt=0,onError=()=>{}){
     sound.play().catch(onError);
 }
 
+function startBackgroundMusic(){
+    const music=$('#backgroundMusic');
+    if(music.paused)music.play().catch(()=>{});
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+    $('#backgroundMusic').volume=.4;
+    startBackgroundMusic();
+},{once:true});
+
 document.addEventListener('pointerdown',event=>{
-    if(event.isTrusted&&deliverySoundBlocked)flushDeliverySound(true);
+    if(event.isTrusted){
+        startBackgroundMusic();
+        if(deliverySoundBlocked)flushDeliverySound(true);
+    }
 },true);
 
 document.addEventListener('click',event=>{
-    if(event.isTrusted&&deliverySoundBlocked)flushDeliverySound(true);
+    if(event.isTrusted){
+        startBackgroundMusic();
+        if(deliverySoundBlocked)flushDeliverySound(true);
+    }
     const button=event.target.closest?.('button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]');
     if(!button||button.matches(':disabled, [aria-disabled="true"], [data-no-click-sound]'))return;
     playKitchenSound('button-click');
@@ -537,7 +553,7 @@ function renderCatReview(r,earned){
 
 async function duringTransition(run){
     const wasPaused=paused;
-    const playingAudio=[...document.querySelectorAll('audio:not(#sound-button-click)')].filter(audio=>!audio.paused);
+    const playingAudio=[...document.querySelectorAll('audio:not(#backgroundMusic, #sound-button-click)')].filter(audio=>!audio.paused);
     paused=true;
     cancelDrag();
     for(const audio of playingAudio)audio.pause();
