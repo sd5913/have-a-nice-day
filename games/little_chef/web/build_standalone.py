@@ -66,7 +66,7 @@ for name in scripts:
 
 
 # ========================================
-# 03. EMBED VISUAL ASSETS
+# 03. EMBED MEDIA ASSETS
 # ========================================
 
 supported_formats = {
@@ -76,6 +76,7 @@ supported_formats = {
     ".webp",
     ".gif",
     ".svg",
+    ".mp3",
 }
 
 assets = sorted(

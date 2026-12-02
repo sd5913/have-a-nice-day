@@ -1,8 +1,17 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const source=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
-const elements=new Map();function el(){return {classList:{toggle(){}},style:{setProperty(){}},dataset:{},children:[],append(x){this.children.push(x)},replaceChildren(){this.children=[]},setAttribute(){},focus(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false},getBoundingClientRect(){return {left:0,top:0,width:1000,height:562.5}}};}
-const context={localStorage:{getItem(key){return key==='little-cat-kitchen-progress-v1'?JSON.stringify({xp:55,claimed:[20],featured:null}):null},setItem(){}},console,Math,Image:class{},requestAnimationFrame(){},confirm:()=>true,document:{querySelectorAll(){return []},querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s)},createElement:el,body:el(),addEventListener(){},hidden:false},window:{addEventListener(){}}};vm.createContext(context);vm.runInContext(source('art-assets.js'),context);vm.runInContext(source('progression.js'),context);vm.runInContext(source('game.js'),context);
+const elements=new Map(),windowEvents={};function el(){return {classList:{toggle(){},add(){}},style:{setProperty(){}},dataset:{},children:[],append(x){this.children.push(x)},replaceChildren(){this.children=[]},setAttribute(){},focus(){},events:{},addEventListener(type,handler){this.events[type]=handler},showModal(){this.open=true},close(){this.open=false},getBoundingClientRect(){return {left:0,top:0,width:1000,height:562.5}}};}
+const context={localStorage:{getItem(key){return key==='little-cat-kitchen-progress-v1'?JSON.stringify({xp:55,claimed:[20],featured:null}):null},setItem(){}},console,Math,Image:class{style={};dataset={};remove(){}},requestAnimationFrame(){},confirm:()=>true,document:{querySelectorAll(){return []},querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s)},createElement:el,body:el(),addEventListener(){},hidden:false},window:{addEventListener(type,handler){windowEvents[type]=handler}}};vm.createContext(context);vm.runInContext(source('art-assets.js'),context);vm.runInContext(source('progression.js'),context);vm.runInContext(source('game.js'),context);
 async function run(){
+const sounds=[];
+for(const name of ['grab-food','place-food','stir-food','pass-food','satisfied-meow','disappointed-meow','special-box','unbox']){
+ const audio=context.document.querySelector('#sound-'+name);
+ audio.play=()=>{sounds.push(name);return Promise.resolve()};
+ audio.pause=()=>sounds.push('stop-'+name);
+}
+context.sounds=sounds;
+context.windowEvents=windowEvents;
+context.performance={now:()=>1000};
 context.setTimeout=setTimeout;
 context.clearTimeout=clearTimeout;
 for(const selector of ['#dawnLighting','#dawnTransition','#roundEndCard']){
@@ -13,13 +22,35 @@ await vm.runInContext(`(async ()=>{
 if(savedProgress.xp!==55||!savedProgress.claimed.includes(20))throw Error('saved progress unexpectedly reset');
 startGuest();
 if(stage!=='ingredients'||current().name!=='Mochi')throw Error('initial customer');
+renderProgress();
+if($('#delivery').hidden||sounds.join(',')!=='special-box')throw Error('delivery sound should play once when the box appears');
+$('#delivery').onclick();
+$('#delivery').onclick();
+if(!$('#delivery').hidden||sounds.join(',')!=='special-box,unbox')throw Error('unbox should play only after a successful claim');
+sounds.length=0;
 action();if(stage!=='ingredients')throw Error('empty order guard');
+const food={dataset:{name:recipe[0]}};
+const pointer={target:{closest:()=>food},clientX:470,clientY:410,preventDefault(){}};
+$('#kitchen').events.pointerdown(pointer);
+windowEvents.pointerup({...pointer,clientX:0,clientY:0});
+if(added.length||sounds.join(',')!=='grab-food')throw Error('invalid drop played a placement sound');
+$('#kitchen').events.pointerdown(pointer);
+windowEvents.pointerup(pointer);
+if(added.length!==1||sounds.join(',')!=='grab-food,grab-food,place-food')throw Error('valid drag sound sequence');
+
 let closing;
 for(let i=0;i<5;i++){
  added=recipe.slice();action();if(stage!=='stir')throw Error('mix stage');
- setStage('ready');action();if(stage!=='approach')throw Error('serve');
+ if(i===0){
+  $('#action').events.pointerdown(pointer);
+  if(sounds.at(-1)!=='stir-food')throw Error('stir sound did not start');
+  windowEvents.pointerup(pointer);
+  if(sounds.at(-1)!=='stop-stir-food')throw Error('stir sound did not stop');
+ }
+ setStage('ready');action();if(stage!=='approach'||sounds.at(-1)!=='pass-food')throw Error('serve sound');
  setStage('eat');if(i===1||i===3)added.push(recipe[0]);
  finishMeal();if(receipts.length!==i+1||receipts[i].correct!==(i!==1&&i!==3))throw Error('score');
+ if(sounds.filter(name=>name.endsWith('-meow')).at(-1)!==(receipts[i].correct?'satisfied-meow':'disappointed-meow'))throw Error('cat response sound');
  closing=action();
 }
 if(stage!=='closed'||receipts.length!==5)throw Error('day end');
