@@ -4,7 +4,7 @@ const elements=new Map(),windowEvents={},documentEvents={};function el(){const c
 const context={localStorage:{getItem(key){return key==='little-cat-kitchen-progress-v1'?JSON.stringify({xp:55,claimed:[20],featured:null}):null},setItem(){}},console,Math,Image:class{style={};dataset={};remove(){}},requestAnimationFrame(){},confirm:()=>true,document:{querySelectorAll(){return []},querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s)},createElement:el,body:el(),addEventListener(type,handler){documentEvents[type]=handler},hidden:false},window:{addEventListener(type,handler){windowEvents[type]=handler}}};vm.createContext(context);vm.runInContext(source('art-assets.js'),context);vm.runInContext(source('progression.js'),context);vm.runInContext(source('game.js'),context);
 async function run(){
 const sounds=[];
-for(const name of ['button-click','grab-food','place-food','stir-food','pass-food','satisfied-meow','disappointed-meow','special-box','unbox','cat-walking','car-honking','cicada','paw-plop-first','paw-plop-second','cat-ordering','lick-something','victory','birds2']){
+for(const name of ['button-click','grab-food','place-food','stir-food','mixing-complete','pass-food','satisfied-meow','disappointed-meow','special-box','unbox','cat-walking','car-honking','cicada','paw-plop-first','paw-plop-second','cat-ordering','lick-something','victory','birds2']){
  const audio=context.document.querySelector('#sound-'+name);
  audio.play=()=>{sounds.push(name);return Promise.resolve()};
  audio.pause=()=>sounds.push('stop-'+name);
@@ -100,7 +100,9 @@ for(let i=0;i<5;i++){
   windowEvents.pointerup(pointer);
   if(sounds.at(-1)!=='stop-stir-food')throw Error('stir sound did not stop');
  }
- setStage('ready');action();if(stage!=='approach'||sounds.at(-1)!=='pass-food')throw Error('serve sound');
+ completeMixing();
+ if(stage!=='ready'||!$('#message').textContent.startsWith('All mixed!')||sounds.at(-1)!=='mixing-complete')throw Error('mixing completion cue');
+ action();if(stage!=='approach'||sounds.at(-1)!=='pass-food')throw Error('serve sound');
  setStage('eat');if(i===1||i===3)added.push(recipe[0]);
  finishMeal();if(receipts.length!==i+1||receipts[i].correct!==(i!==1&&i!==3))throw Error('score');
  if(sounds.filter(name=>name.endsWith('-meow')).at(-1)!==(receipts[i].correct?'satisfied-meow':'disappointed-meow'))throw Error('cat response sound');

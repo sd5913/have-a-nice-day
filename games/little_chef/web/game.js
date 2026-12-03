@@ -281,6 +281,13 @@ function playStirSound(){
     playKitchenSound('stir-food');
 }
 
+function completeMixing(){
+    setStage('ready');
+    $('#mixLabel').textContent='';
+    setMessage('All mixed! Your bowl is on its way.');
+    playKitchenSound('mixing-complete');
+}
+
 function stopStirSound(){
     if(!stirSoundActive)return;
     stirSoundActive=false;
@@ -920,11 +927,7 @@ window.addEventListener('pointermove',e=>{
 
                     if(progress>=1){
 
-                        setStage('ready');
-
-                        $('#mixLabel').textContent='';
-
-                        setMessage('All mixed! Your bowl is on its way.');
+                        completeMixing();
 
                         sayCat(catLine(savedProgress,guestIndex,'ready'));
                     }
@@ -1018,11 +1021,7 @@ function animate(t){
 
                 buttonMixing=false;
 
-                setStage('ready');
-
-                $('#mixLabel').textContent='';
-
-                setMessage('All mixed! Your bowl is on its way.');
+                completeMixing();
             }
         }
 
