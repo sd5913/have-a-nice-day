@@ -2115,7 +2115,7 @@ body > header button:focus-visible,
 
 #main-menu.save-menu-v2 {
 
-    background-image: url("assets/main-menu-v2.png");
+    background-image: url("assets/main-menu-v2-clean.png");
 
     background-color: #e5c9a5;
 
@@ -2882,7 +2882,7 @@ body > header button:focus-visible,
 
 #main-menu.save-menu-v2.menu-resume {
 
-    background-image: url("assets/main-menu-v2.png");
+    background-image: url("assets/main-menu-v2-clean.png");
 
     background-color: #e5c9a5;
 
