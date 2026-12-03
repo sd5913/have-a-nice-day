@@ -250,13 +250,24 @@ document.addEventListener('click',event=>{
     playKitchenSound('button-click');
 },true);
 
-let catMotionSound=null;
+let catMotionSound=null,doorAmbience=null;
 
 function syncCatMotionSound(name=null){
     if(name===catMotionSound)return;
     if(catMotionSound)$('#sound-'+catMotionSound).pause?.();
     catMotionSound=name;
     if(name)playKitchenSound(name);
+}
+
+function syncDoorAmbience(remaining=0){
+    const orderNumber=(day-1)*5+guestIndex;
+    const name=remaining>0?(orderNumber%2===0?'car-honking':'cicada'):null;
+    if(doorAmbience&&doorAmbience!==name)$('#sound-'+doorAmbience).pause();
+    if(name){
+        $('#sound-'+name).volume=Math.min(1,remaining/.45);
+        if(doorAmbience!==name)playKitchenSound(name);
+    }
+    doorAmbience=name;
 }
 
 function playPawContact(index){
@@ -280,6 +291,7 @@ function stopStirSound(){
 function setStage(s){
     if(s!=='stir')stopStirSound();
     if(s!==stage&&(stage==='arriving'||stage==='eat'))syncCatMotionSound();
+    if(s!=='arriving')syncDoorAmbience();
     stage=s;
     if(['arriving','closed'].includes(s)){$('#catDialogue').hidden=true;catDialogueTime=0;}
     if(s==='closed')window.FriendsParty?.clearScene?.();
@@ -962,7 +974,7 @@ window.addEventListener('blur',cancelDrag);
 
 document.addEventListener('visibilitychange',()=>{
     cancelDrag();
-    if(document.hidden)syncCatMotionSound();
+    if(document.hidden){syncCatMotionSound();syncDoorAmbience();}
     lastTime=0;
 });
 
@@ -973,7 +985,7 @@ function animate(t){
 
     lastTime=t;
     if(paused||document.hidden||(!buttonMixing&&t>=stirSoundUntil))stopStirSound();
-    if(paused||document.hidden){syncCatMotionSound();requestAnimationFrame(animate);return;}
+    if(paused||document.hidden){syncCatMotionSound();syncDoorAmbience();requestAnimationFrame(animate);return;}
 
     if(!paused&&!document.hidden){
 
@@ -1050,6 +1062,7 @@ function animate(t){
         stirPhase+=(stirTarget-stirPhase)*Math.min(1,dt*10);
     }
 
+    syncDoorAmbience(stage==='arriving'?window.CatEntrance?.doorTimeRemaining?.(stageTime):0);
     if(stage==='arriving'&&window.CatEntrance.isWalking?.(stageTime))syncCatMotionSound('cat-walking');
     else if(stage==='eat'&&stageTime>=.65&&stageTime<2.77)syncCatMotionSound('lick-something');
     else syncCatMotionSound();

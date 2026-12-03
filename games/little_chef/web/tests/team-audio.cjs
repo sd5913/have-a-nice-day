@@ -4,7 +4,7 @@ const elements=new Map(),windowEvents={},documentEvents={};function el(){const c
 const context={localStorage:{getItem(key){return key==='little-cat-kitchen-progress-v1'?JSON.stringify({xp:55,claimed:[20],featured:null}):null},setItem(){}},console,Math,Image:class{style={};dataset={};remove(){}},requestAnimationFrame(){},confirm:()=>true,document:{querySelectorAll(){return []},querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s)},createElement:el,body:el(),addEventListener(type,handler){documentEvents[type]=handler},hidden:false},window:{addEventListener(type,handler){windowEvents[type]=handler}}};vm.createContext(context);vm.runInContext(source('art-assets.js'),context);vm.runInContext(source('progression.js'),context);vm.runInContext(source('game.js'),context);
 async function run(){
 const sounds=[];
-for(const name of ['button-click','grab-food','place-food','stir-food','pass-food','satisfied-meow','disappointed-meow','special-box','unbox','cat-walking','paw-plop-first','paw-plop-second','cat-ordering','lick-something','victory','birds2']){
+for(const name of ['button-click','grab-food','place-food','stir-food','pass-food','satisfied-meow','disappointed-meow','special-box','unbox','cat-walking','car-honking','cicada','paw-plop-first','paw-plop-second','cat-ordering','lick-something','victory','birds2']){
  const audio=context.document.querySelector('#sound-'+name);
  audio.play=()=>{sounds.push(name);return Promise.resolve()};
  audio.pause=()=>sounds.push('stop-'+name);
@@ -188,6 +188,22 @@ if(sounds.join(',')!=='lick-something')throw Error('lick sound did not start');
 stageTime=LICK_END;
 animate(1200);
 if(sounds.join(',')!=='lick-something,stop-lick-something')throw Error('lick sound did not stop');
+sounds.length=0;
+day=1;
+for(let i=0;i<6;i++){
+ day=1+Math.floor(i/5);
+ guestIndex=i%5;
+ syncDoorAmbience(1);
+ syncDoorAmbience(.225);
+ const ambience=$('#sound-'+(i%2?'cicada':'car-honking'));
+ if(ambience.volume!==.5)throw Error('door ambience should fade out before stopping');
+ syncDoorAmbience();
+}
+if(sounds.join(',')!==Array.from({length:6},(_,i)=>{
+ const name=i%2?'cicada':'car-honking';
+ return name+',stop-'+name;
+}).join(','))throw Error('door ambience must play once per entrance and alternate across days');
+
 
 `,context);
 console.log('PASS: arrivals lock actions, respect pause and complete without changing XP. Arrival and licking sound cues match the animation phases.');
