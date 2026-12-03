@@ -17,6 +17,14 @@ let stirSoundActive=false,stirSoundUntil=0;
 
 const SAVE_KEY='little-cat-kitchen-progress-v1';
 
+// Explicit fresh-start link resets only this game's progress.
+if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('newGame')==='1'){
+    localStorage.removeItem(SAVE_KEY);
+    const cleanURL=new URL(location.href);cleanURL.searchParams.delete('newGame');
+    history.replaceState(null,'',cleanURL.href);
+}
+
+
 let savedProgress,storageOK=true;
 
 try {
@@ -28,7 +36,7 @@ try {
 
 day=savedProgress.day;
 receipts=savedProgress.receipts;
-guestIndex=Math.min(receipts.length,4);
+guestIndex=Math.min(receipts.length,dayOrderCount(savedProgress)-1);
 
 function saveProgress(){
     try{
@@ -43,6 +51,7 @@ function saveProgress(){
         :'Saving unavailable — keep this page open';
 }
 
+let deliveryMotion=null;
 let visibleDelivery=null,pendingDeliverySound=null,deliverySoundBlocked=false;
 
 function flushDeliverySound(fromGesture=false){
@@ -61,21 +70,24 @@ function flushDeliverySound(fromGesture=false){
     });
 }
 
+
+
 function renderProgress(){
-    const next=nextMilestone(savedProgress);
     const delivery=availableBox(savedProgress);
+    const next=nextMilestone(savedProgress);
 
     $('#xpLabel').textContent='XP '+savedProgress.xp;
     $('#xpBar').max=next?next.xp:90;
     $('#xpBar').value=savedProgress.xp;
 
     $('#nextUnlock').textContent=next
-        ?(delivery
+        ?(availableBox(savedProgress)
             ?'Delivery ready!'
             :next.foods.join(' + ')+' at '+next.xp+' XP')
         :'All ingredients unlocked!';
 
-    $('#delivery').hidden=!delivery;
+    $('#delivery').hidden=Boolean(deliveryMotion)||!availableBox(savedProgress);
+
     if(delivery!==visibleDelivery){
         visibleDelivery=delivery;
         pendingDeliverySound=delivery;
@@ -88,7 +100,7 @@ function renderProgress(){
     document.querySelectorAll('.food').forEach(b=>{
         const locked=!allowed.includes(b.dataset.name);
 
-        b.hidden=false;
+        b.hidden=locked||Boolean(deliveryMotion?.foods.includes(b.dataset.name));
         b.disabled=locked;
         b.classList.toggle('locked',locked);
         b.setAttribute('aria-label',(locked?'Locked ingredient: ':'Drag ')+b.dataset.name);
@@ -101,6 +113,7 @@ function renderProgress(){
 }
 
 $('#delivery').onclick=()=>{
+    if(deliveryMotion)return;
     if(!['ingredients','result','closed'].includes(stage)){
         setMessage('Finish this meal, then open your delivery.');
         return;
@@ -109,13 +122,15 @@ $('#delivery').onclick=()=>{
     const box=claimBox(savedProgress);
 
     if(!box)return;
-
     playKitchenSound('unbox');
+
     saveProgress();
+    deliveryMotion={foods:box.foods.slice(),elapsed:0,flights:null};
     renderProgress();
 
     const notice=$('#unlockNotice');
 
+    notice.style.background='';
     notice.replaceChildren();
 
     for(const n of box.foods){
@@ -132,6 +147,37 @@ $('#delivery').onclick=()=>{
     setMessage('Unlocked '+box.foods.join(' and ')+'! A matching customer will try the new ingredients.');
 };
 
+function animateDelivery(dt){
+    if(!deliveryMotion)return;
+    const motion=deliveryMotion,notice=$('#unlockNotice');
+    motion.elapsed+=dt;
+    if(motion.elapsed<.3)return;
+    if(!motion.flights){
+        motion.flights=Array.from(notice.children).map((img,i)=>{
+            const from=img.getBoundingClientRect();
+            const target=Array.from(document.querySelectorAll('.food')).find(b=>b.dataset.name===motion.foods[i]);
+            // Hidden slots still need their layout measured for the landing destination.
+            target.hidden=false;target.style.visibility='hidden';
+            const to=target.getBoundingClientRect();
+            Object.assign(img.style,{position:'fixed',margin:'0',maxWidth:'none',zIndex:'11'});
+            return {img,from,to,target};
+        });
+        notice.style.background='transparent';
+    }
+    const u=Math.min(1,(motion.elapsed-.3)/.65),e=u*u*(3-2*u);
+    for(const {img,from,to} of motion.flights){
+        img.style.left=(from.left+(to.left-from.left)*e)+'px';
+        img.style.top=(from.top+(to.top-from.top)*e-Math.sin(u*Math.PI)*35)+'px';
+        img.style.width=(from.width+(to.width-from.width)*e)+'px';
+        img.style.height=(from.height+(to.height-from.height)*e)+'px';
+    }
+    if(u===1){
+        for(const {target} of motion.flights)target.style.visibility='';
+        notice.hidden=true;notice.replaceChildren();notice.style.background='';
+        deliveryMotion=null;renderProgress();
+    }
+}
+
 function count(a){
     return a.reduce((r,n)=>(r[n]=(r[n]||0)+1,r),{});
 }
@@ -147,8 +193,22 @@ function judge(wanted,actual){
 }
 
 function current(){
-    return guests[guestIndex%guests.length];
+    const p=profileForOrder(savedProgress,guestIndex);return {...p,type:p.personality,likes:p.greeting};
 }
+
+let catDialogueTime=0;
+function sayCat(text,duration=6,rating=null){
+    $('#speech').textContent=text;
+    $('#dialogueName').textContent=current().name;
+    $('#dialogueText').textContent=text;
+    const stars=$('#dialogueStars');stars.hidden=rating===null;
+    if(rating!==null){stars.textContent='★'.repeat(rating)+'☆'.repeat(5-rating);stars.setAttribute('aria-label',rating+' out of 5');}
+    const center=savedProgress.party?.intro&&guestIndex>=3?(guestIndex===3?43.75:62.5):48;
+    $('#catDialogue').style.left=(center-21.75)+'%';
+    $('#catDialogue').hidden=['arriving','closed'].includes(stage)||!text;
+    catDialogueTime=duration;
+}
+$('#catDialogue').onclick=()=>{$('#catDialogue').hidden=true;catDialogueTime=0;};
 
 function setMessage(s){
     $('#message').textContent=s;
@@ -156,6 +216,7 @@ function setMessage(s){
 
 function playKitchenSound(name,startAt=0,onError=()=>{}){
     const sound=$('#sound-'+name);
+    if(!sound||typeof sound.play!=='function')return null;
     sound.currentTime=startAt;
     sound.play().catch(onError);
     return sound;
@@ -192,7 +253,7 @@ let catMotionSound=null;
 
 function syncCatMotionSound(name=null){
     if(name===catMotionSound)return;
-    if(catMotionSound)$('#sound-'+catMotionSound).pause();
+    if(catMotionSound)$('#sound-'+catMotionSound).pause?.();
     catMotionSound=name;
     if(name)playKitchenSound(name);
 }
@@ -212,13 +273,15 @@ function stopStirSound(){
     if(!stirSoundActive)return;
     stirSoundActive=false;
     stirSoundUntil=0;
-    $('#sound-stir-food').pause();
+    $('#sound-stir-food').pause?.();
 }
 
 function setStage(s){
     if(s!=='stir')stopStirSound();
     if(s!==stage&&(stage==='arriving'||stage==='eat'))syncCatMotionSound();
     stage=s;
+    if(['arriving','closed'].includes(s)){$('#catDialogue').hidden=true;catDialogueTime=0;}
+    if(s==='closed')window.FriendsParty?.clearScene?.();
     stageTime=0;
     lastAngle=null;
     direction=0;
@@ -247,7 +310,7 @@ function setStage(s){
         ready:'Serving shortly…',
         approach:'Sliding the bowl…',
         eat:'Taste testing…',
-        result:guestIndex===4?'Close kitchen':'Next guest',
+        result:guestIndex===dayOrderCount(savedProgress)-1?'Close kitchen':'Next guest',
         closed:'Kitchen closed'
     };
 
@@ -344,6 +407,7 @@ function renderGuestProfile(){
 function startGuest(){
     clock=0;
 
+    ensurePartyPlan(savedProgress,guestIndex);
     const g=current();
 
     recipe=savedProgress.activeRecipe||chooseRecipe(savedProgress,guestIndex,day);
@@ -352,7 +416,7 @@ function startGuest(){
     saveProgress();
 
     $('#score').textContent=`Satisfied guests: ${receipts.filter(r=>r.correct).length} / ${receipts.length}`;
-    $('#unlockNotice').hidden=true;
+    if(!deliveryMotion)$('#unlockNotice').hidden=true;
 
     added=[];
     progress=0;
@@ -365,27 +429,27 @@ function startGuest(){
     $('#catName').textContent=g.type;
     $('#preference').textContent=g.likes;
 
-    $('#speech').textContent=catGreeting(savedProgress,guestIndex);
+    sayCat(catGreeting(savedProgress,guestIndex));
 
-    $('#day').textContent=`DAY ${day} · GUEST ${guestIndex+1} / 5`;
+    $('#day').textContent=`DAY ${day} · GUEST ${guestIndex+1} / ${dayOrderCount(savedProgress)}`;
 
     if(window.CatEntrance&&window.entranceAvailable){
-        window.CatEntrance.start(guestIndex%4);setStage('arriving');
-    }else setStage('ingredients');
+        window.CatEntrance.start(CAT_PROFILES.indexOf(profileForOrder(savedProgress,guestIndex))%4);setStage('arriving');
+    }else {setStage('ingredients');recordVisit(savedProgress,guestIndex);saveProgress();}
 
     renderOrder();
     renderProgress();
     renderGuestProfile();
 
-    setMessage(
-        catGreeting(savedProgress,guestIndex)
-    );
+    setMessage('Match the ingredients and quantities on the order.');
 }
 
 function finishEntrance(){
     if(stage!=='arriving')return;
     window.CatEntrance.finish();clock=0;setStage('ingredients');
-    setMessage(catGreeting(savedProgress,guestIndex));
+    recordVisit(savedProgress,guestIndex);saveProgress();
+    sayCat(window.FriendsParty?.seatedDialogue()||catGreeting(savedProgress,guestIndex),8);
+    setMessage('Match the ingredients and quantities on the order.');
 }
 
 function action(){
@@ -401,7 +465,7 @@ function action(){
 
         setMessage('Circle the bowl, or hold the button below it to mix.');
 
-        $('#speech').textContent='That smells lovely!';
+        sayCat(catLine(savedProgress,guestIndex,'stir'));
         $('#mixLabel').textContent='Mixing 0%';
 
     }else if(stage==='ready'){
@@ -409,13 +473,13 @@ function action(){
         setStage('approach');
         playKitchenSound('pass-food');
 
-        $('#speech').textContent='On my way!';
+        sayCat(catLine(savedProgress,guestIndex,'ready'));
 
         setMessage('Sliding your bowl to the guest.');
 
     }else if(stage==='result'){
 
-        if(guestIndex===4){
+        if(guestIndex===dayOrderCount(savedProgress)-1){
             return closeDay(true);
         }else{
             guestIndex++;
@@ -439,15 +503,15 @@ function finishMeal(){
 
     cat.className=r.correct?'happy':'';
 
-    $('#speech').textContent=r.correct
+    sayCat(r.correct
         ?'Purrr! Just how I like it!'
         :r.missing.length
             ?'A little more '+r.missing.join(' and ')+' next time?'
-            :'A little too much, but thank you!';
+            :'A little too much, but thank you!');
 
     setMessage(
         r.correct
-            ?current().reaction
+            ?'Order complete.'
             :r.missing.length
                 ?'Missing or too few: '+r.missing.join(', ')+'. No points lost.'
                 :'Extra portions: '+r.extra.join(', ')+'. No points lost.'
@@ -475,7 +539,7 @@ function serviceBowlLayout(mode,t){
     const ease=v*v*(3-2*v);
 
     return {
-        x:47+ease,
+        x:47+((savedProgress.party?.intro&&guestIndex>=3?(guestIndex===3?43.75:62.5):48)-47)*ease,
         y:73-19*ease,
         width:27-9*ease,
         height:32-10*ease
@@ -504,6 +568,7 @@ function renderServiceBowl(){
 }
 
 function catReviewText(customer,r){
+ if(CAT_PROFILES.indexOf(profileForOrder(savedProgress,guestIndex))>=4)return catLine(savedProgress,guestIndex,r.correct?'happy':'unsure');
     const happy=[
         'Purrr... bowl empty, tummy happy! One more? Pretty please?',
         'Mrrp. Exactly my order. You may pet me now.',
@@ -511,7 +576,7 @@ function catReviewText(customer,r){
         'A tiny purr for you... okay, a very big purr.'
     ];
 
-    if(r.correct)return happy[customer];
+    if(r.correct)return catLine(savedProgress,guestIndex,'happy');
 
     const start=[
         'Mrrp? My whiskers say something is different!',
@@ -530,7 +595,7 @@ function catReviewText(customer,r){
         notes.push('a little less '+r.extra.join(' and '));
     }
 
-    return start[customer]+' Next time, '+notes.join(', and ')+', please. '+[
+    return catLine(savedProgress,guestIndex,'unsure')+' Next time, '+notes.join(', and ')+', please. '+[
         'Still saving you a purr!',
         'I will be back. Quietly.',
         'Your taste tester will return!',
@@ -547,9 +612,10 @@ function renderCatReview(r,earned){
 
     $('#reviewStars').setAttribute('aria-label',rating+' out of 5');
 
-    $('#reviewText').textContent=catReviewText(guestIndex%4,r);
+    $('#reviewText').textContent=catReviewText(CAT_PROFILES.indexOf(profileForOrder(savedProgress,guestIndex))%4,r);
 
-    $('#catReview').hidden=false;
+    $('#catReview').hidden=true;
+    sayCat($('#reviewText').textContent,Infinity,rating);
 }
 
 async function duringTransition(run){
@@ -645,7 +711,7 @@ async function closeDay(withTransition=false){
     const xp=receipts.reduce((n,r)=>n+r.earned,0);
     const friendship=receipts.reduce((n,r)=>n+r.bondGain,0);
     $('#summaryTitle').textContent='Day '+day+' · A cozy day together';
-    $('#totals').textContent=`5 meals served · ${correct} perfect orders · +${xp} XP · ♥ +${friendship}`;
+    $('#totals').textContent=`${dayOrderCount(savedProgress)} meals served · ${correct} perfect orders · +${xp} XP · ♥ +${friendship}`;
     $('#receipts').replaceChildren();
     for(const profile of CAT_PROFILES){
         const orders=receipts.filter(r=>r.name===profile.name);
@@ -846,7 +912,7 @@ window.addEventListener('pointermove',e=>{
 
                         setMessage('All mixed! Your bowl is on its way.');
 
-                        $('#speech').textContent='Is that for me?';
+                        sayCat(catLine(savedProgress,guestIndex,'ready'));
                     }
                 }
             }
@@ -879,9 +945,7 @@ window.addEventListener('pointerup',e=>{
 
                 setMessage(drag.name+' added. Check the quantities on the order.');
 
-                $('#speech').textContent=recipe.includes(drag.name)
-                    ?'Ooh, one of my favorites!'
-                    :'An interesting choice…';
+                sayCat(catLine(savedProgress,guestIndex,recipe.includes(drag.name)?'favorite':'surprise'));
             }
 
         }else{
@@ -903,26 +967,30 @@ document.addEventListener('visibilitychange',()=>{
 
 function animate(t){
 
+    if($('#main-menu')?.hidden===false)paused=true;
     let dt=lastTime?Math.min((t-lastTime)/1000,.05):0;
 
     lastTime=t;
-
     if(paused||document.hidden||(!buttonMixing&&t>=stirSoundUntil))stopStirSound();
+    if(paused||document.hidden){syncCatMotionSound();requestAnimationFrame(animate);return;}
 
     if(!paused&&!document.hidden){
 
-        flushDeliverySound();
         if(stage==='closed'&&!$('#summary').open)$('#summary').showModal();
+        flushDeliverySound();
+        animateDelivery(dt);
+        if(catDialogueTime>0){catDialogueTime-=dt;if(catDialogueTime<=0)$('#catDialogue').hidden=true;}
         clock+=dt;
         stageTime+=dt;
         if(stage==='arriving'){
             const done=window.CatEntrance.render(stageTime,playPawContact);
             const seated=Boolean(window.CatEntrance.orderReady?.(stageTime));
-            const kitchen=$('#kitchen');
-            if(seated&&!kitchen.classList.contains('customer-seated'))playKitchenSound('cat-ordering');
-            kitchen.classList.toggle('customer-seated',seated);
+            if(seated&&!$('#kitchen').classList.contains?.('customer-seated'))playKitchenSound('cat-ordering');
+            $('#kitchen').classList.toggle('customer-seated',seated);
             if(done)finishEntrance();
         }
+
+        if(stage==='result'&&stageTime>=4.5){action();}
 
         if(stage==='stir'&&buttonMixing){
 
@@ -966,7 +1034,7 @@ function animate(t){
 
                 cat.className='eating';
 
-                $('#speech').textContent='Nom nom nom…';
+                sayCat(catLine(savedProgress,guestIndex,'eat'));
             }
 
         }else if(stage==='eat'&&stageTime>3.4){
@@ -981,9 +1049,8 @@ function animate(t){
         stirPhase+=(stirTarget-stirPhase)*Math.min(1,dt*10);
     }
 
-    if(paused||document.hidden)syncCatMotionSound();
-    else if(stage==='arriving'&&window.CatEntrance.isWalking?.(stageTime))syncCatMotionSound('cat-walking');
-    else if(stage==='eat'&&stageTime>=LICK_START&&stageTime<LICK_END)syncCatMotionSound('lick-something');
+    if(stage==='arriving'&&window.CatEntrance.isWalking?.(stageTime))syncCatMotionSound('cat-walking');
+    else if(stage==='eat'&&stageTime>=.65&&stageTime<2.77)syncCatMotionSound('lick-something');
     else syncCatMotionSound();
 
     renderServiceBowl();
@@ -1008,13 +1075,11 @@ const tasteMouths=[
     [163,258]
 ];
 
-const LICK_START=.65;
-const LICK_PERIOD=.8;
-const LICK_END=LICK_START+LICK_PERIOD*(2+.65);
-
+const LICK_START=.65,LICK_PERIOD=.8,LICK_END=LICK_START+LICK_PERIOD*(2+.65);
 function lickAmount(time){
-    if(time<LICK_START||time>=LICK_END)return 0;
-    const phase=((time-LICK_START)%LICK_PERIOD)/LICK_PERIOD;
+    const elapsed=time-.65,period=.8;
+    if(elapsed<0||elapsed>=period*3)return 0;
+    const phase=(elapsed%period)/period;
     return phase<.65?Math.sin(phase/.65*Math.PI):0;
 }
 function alignTastingMouth(){
@@ -1024,6 +1089,10 @@ function alignTastingMouth(){
         layer=document.createElement('canvas');layer.id='cat-lick';layer.setAttribute('aria-hidden','true');
         Object.assign(layer.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'5'});
         $('#kitchen').append(layer);
+
+    }
+    layer.style.zIndex='5';
+    if(!alignTastingMouth.art&&!alignTastingMouth.loading){alignTastingMouth.loading=true;
         loadImage('assets/tongue.png').then(image=>{
             const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
             const c=canvas.getContext('2d');c.drawImage(image,0,0);
@@ -1043,7 +1112,7 @@ function alignTastingMouth(){
     if(stage!=='eat')return;
     const rect=cat.getBoundingClientRect(),bowl=$('#bowl').getBoundingClientRect();
     if(!rect.width||!bowl.width)return;
-    const scale=Math.min(rect.width/320,rect.height/315),mouth=tasteMouths[guestIndex%guests.length];
+    const scale=Math.min(rect.width/320,rect.height/315),mouth=tasteMouths[CAT_PROFILES.indexOf(profileForOrder(savedProgress,guestIndex))%4];
     const mx=rect.left+(rect.width-320*scale)/2+mouth[0]*scale,my=rect.bottom-315*scale+mouth[1]*scale;
     const lean=Math.min(1,stageTime/.65),ease=lean*lean*(3-2*lean);
     const dx=(bowl.left+bowl.width*.5-mx)*ease,dy=(bowl.top+bowl.height*.11-my)*ease;
@@ -1358,7 +1427,7 @@ function initArtFoods(){
     renderProgress();
 
     startGuest();
-    if(receipts.length===5){paused=true;closeDay();}
+    if(receipts.length===dayOrderCount(savedProgress)){paused=true;closeDay();}
 
 
     // Pause gameplay while the opening UI is visible
@@ -1401,7 +1470,8 @@ function initArtFoods(){
 
 // Load all existing restaurant artwork
 
-Promise.all([loadRestaurantArt(),(window.CatEntrance?window.CatEntrance.ready.then(()=>{window.entranceAvailable=true;}).catch(()=>{window.entranceAvailable=false;}):Promise.resolve())])
+Promise.all([loadRestaurantArt(),window.friendsInstalled||Promise.resolve(),(window.CatEntrance?window.CatEntrance.ready.then(()=>{window.entranceAvailable=true;}).catch(()=>{window.entranceAvailable=false;}):Promise.resolve())])
+    .then(()=>window.FriendActor?.ready)
     .then(initArtFoods)
     .catch(e=>{
 
@@ -1417,3 +1487,9 @@ Promise.all([loadRestaurantArt(),(window.CatEntrance?window.CatEntrance.ready.th
         );
 
     });
+
+window.startKitchenSession=()=>{
+ if(stage!=='closed'&&receipts.length<dayOrderCount(savedProgress)){
+  clock=0;stageTime=0;window.CatEntrance.start(CAT_PROFILES.indexOf(profileForOrder(savedProgress,guestIndex))%4);setStage('arriving');
+ }
+};

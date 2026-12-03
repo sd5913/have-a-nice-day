@@ -92,7 +92,7 @@ if(raw<3.2){
  ctx.restore();
  status.textContent=turn?'边迈步边转向，继续往屋里走':'侧身从门框后面走过来';
 }else if(time<5){
- const u=Math.max(0,Math.min(1,time/5)),x=730,y=294+471*u,h=100+205*u;
+ const u=Math.max(0,Math.min(1,time/5)),x=730+(window.pairedEntranceActive?-30*Math.min(1,u*4):0),y=294+471*u,h=100+205*u;
  const sequence=catIndex?frontFrames[catIndex-1]:[frames[1],frames[0],frames[2],frames[3]];
  ctx.save();if(y<326){ctx.beginPath();ctx.rect(640,0,186,900);ctx.clip();}
  shadow(x,y,h*.8);
@@ -103,7 +103,7 @@ if(raw<3.2){
 // The opaque foreground always covers the approaching cat, including its body.
 ctx.drawImage(bg,0,bg.height*edge/900,bg.width,bg.height*(900-edge)/900,0,edge,1600,900-edge);
 if(raw>=3.2&&time>=5.5){
- const pop=time-5.5; if(catIndex===1&&pop>2&&pop<2.65)idleFrame=blinkFrames[1];const w=302,h=306,x=768,restY=459;
+ const pop=time-5.5; if(catIndex===1&&pop>2&&pop<2.65)idleFrame=blinkFrames[1];const w=302,h=306,x=window.pairedEntranceActive?700:768,restY=459;
  // Paws find the counter first. The body stays completely behind the foreground.
  const headProgress=smooth((pop-.48)/trait.rise);
  const hop=Math.max(0,Math.min(1,(pop-.28)/.42));

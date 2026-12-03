@@ -103,6 +103,8 @@
             Enable hand control
         </button>
 
+        <button id="catJournalButton" title="View personalities, favorite foods and friendship">Cats</button>
+
         <button id="help">
             How to play
         </button>
@@ -134,7 +136,8 @@
                 </div>
             </div>
 
-            <div id="dawnTransition" role="region" hidden aria-label="Morning at the kitchen"></div>
+            <div id="dawnTransition" role="region" hidden aria-label="Morning at the kitchen">
+            </div>
 
             <!-- Camera and Hand Tracking -->
 
@@ -166,7 +169,6 @@
 
             <button
                 id="delivery"
-                data-no-click-sound
                 hidden
                 aria-label="Open ingredient delivery">
 
@@ -229,6 +231,11 @@
             </div>
 
             <div id="speech"></div>
+            <aside id="catDialogue" hidden role="status" aria-live="polite">
+                <strong id="dialogueName"></strong>
+                <div id="dialogueStars" hidden></div>
+                <p id="dialogueText"></p>
+            </aside>
 
             <img
                 id="bowlFront"
@@ -374,7 +381,7 @@
             Start with six ingredients: chicken,
             turkey, carrots, fish, pumpkin and peas.
             Serve five orders each day, including
-            a returning customer. Complete meals
+            a returning customer. A regular and their new friend each take one of the five daily places. Complete meals
             to earn XP; perfect orders earn more.
             Open the delivery box at 20 XP to unlock
             eggs and broccoli. Read their orders,
@@ -405,7 +412,7 @@
         </ol>
 
         <p>
-            No timer. No penalty for a wrong order. Correct orders add 5 friendship with your guest. Your day and completed meals are saved; an unfinished bowl restarts when you reopen the game.
+            No timer. No penalty for a wrong order. Correct orders add 20 friendship with your guest. Your day and completed meals are saved; an unfinished bowl restarts when you reopen the game.
             Use your mouse or enable hand control.
             Pinch to grab, release to drop.
             Hold your fingers together and circle to stir.
@@ -425,15 +432,6 @@
     <!-- ========================================
          DAILY SUMMARY
     ========================================= -->
-
-    <dialog id="restartOrderDialog" aria-labelledby="restartOrderTitle" aria-describedby="restartOrderDescription">
-        <h2 id="restartOrderTitle">Restart this unfinished order?</h2>
-        <p id="restartOrderDescription">Completed meals, XP and friendship will be kept.</p>
-        <form method="dialog">
-            <button type="submit" value="cancel" autofocus>Cancel</button>
-            <button type="submit" value="restart" class="primary">Restart order</button>
-        </form>
-    </dialog>
 
     <dialog id="summary">
 
@@ -459,6 +457,22 @@
     <!-- ========================================
          GAME MODULES
     ========================================= -->
+
+<dialog id="catJournal" aria-labelledby="journalTitle">
+ <div class="journal-heading"><div><p class="journal-eyebrow">YOUR LITTLE REGULARS</p><h2 id="journalTitle">Cat journal</h2></div><button id="closeCatJournal" aria-label="Close cat journal">Close</button></div>
+ <p class="journal-intro">A familiar face, a favorite meal, a friendship that grows.</p>
+ <div class="journal-layout"><nav id="journalCats" aria-label="Choose a cat"></nav><section id="journalDetail" aria-live="polite"></section></div>
+ <p class="journal-note">Visits are counted when a cat settles at your counter. Reopening an order does not count again. Earlier visits that were not saved cannot be recovered.</p>
+</dialog>
+
+    <dialog id="restartOrderDialog" aria-labelledby="restartOrderTitle" aria-describedby="restartOrderDescription">
+        <h2 id="restartOrderTitle">Restart this unfinished order?</h2>
+        <p id="restartOrderDescription">Completed meals, XP and friendship will be kept.</p>
+        <form method="dialog">
+            <button type="submit" value="cancel" autofocus>Cancel</button>
+            <button type="submit" value="restart" class="primary">Restart order</button>
+        </form>
+    </dialog>
 
     <audio id="backgroundMusic" src="assets/sounds/bgm1.mp3" preload="auto" loop hidden></audio>
     <audio id="sound-button-click" src="assets/sounds/button-click.mp3" preload="auto" hidden></audio>
@@ -491,9 +505,18 @@
 <script src="entrance-assets/side.js"></script>
 <script src="entrance-assets/side8.js"></script>
 <script src="cat-entrance.js"></script>
+<script src="friends-motion-assets.js"></script>
+<script src="friends-motion-model.js"></script>
+<script src="friends-friend-approved-assets.js"></script>
+<script src="friends-latte-approved-assets.js"></script>
+<script src="friends-round-paw-assets.js"></script>
+<script src="friends-sesame-deep-assets.js"></script>
+<script>window.friendsInstalled=new Promise(resolve=>{window.finishFriendsInstall=resolve;});</script>
 <script src="game.js"></script>
+<script src="friends-runtime.js"></script>
 
-    <script src="hand.js"></script>
+    <script src="cat-journal.js"></script>
+<script src="hand.js"></script>
 
 
     <!-- Opening UI Module - Chang Shu -->

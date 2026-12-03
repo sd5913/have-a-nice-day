@@ -48,7 +48,15 @@ scripts = [
     "cat-entrance.js",
     "art-assets.js",
     "progression.js",
+    "friends-motion-assets.js",
+    "friends-motion-model.js",
+    "friends-friend-approved-assets.js",
+    "friends-latte-approved-assets.js",
+    "friends-round-paw-assets.js",
+    "friends-sesame-deep-assets.js",
     "game.js",
+    "friends-runtime.js",
+    "cat-journal.js",
     "hand.js",
     "ui.js",
 ]
@@ -66,7 +74,7 @@ for name in scripts:
 
 
 # ========================================
-# 03. EMBED MEDIA ASSETS
+# 03. EMBED VISUAL ASSETS
 # ========================================
 
 supported_formats = {

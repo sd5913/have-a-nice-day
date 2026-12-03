@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+const {cleanProgress,recordVisit,recordMeal,advanceDay}=require('../progression.js');
+const p=cleanProgress(null);
+assert.equal(p.visits.Mochi,0);
+assert.equal(recordVisit(p,0),true);
+assert.equal(recordVisit(p,0),false);
+assert.equal(p.visits.Mochi,1);
+const restored=cleanProgress(JSON.parse(JSON.stringify(p)));
+assert.equal(recordVisit(restored,0),false);
+for(let i=0;i<5;i++){recordVisit(restored,i);recordMeal(restored,i,{correct:true,missing:[],extra:[]});}
+assert.equal(restored.visits.Mochi,2);
+assert.equal(advanceDay(restored),true);
+assert.equal(recordVisit(restored,0),true);
+assert.equal(restored.visits.Mochi,3);
+assert.equal(restored.bonds.Mochi,40);
+const migrated=cleanProgress({receipts:[{name:'Mochi',correct:true}]});
+assert.equal(migrated.visits.Mochi,1);
+assert.equal(recordVisit(migrated,0),false);
+assert.equal(recordVisit(p,-1),false);
+assert.equal(cleanProgress({visits:{Mochi:-2}}).visits.Mochi,0);
+console.log('PASS: visit counts persist, deduplicate, migrate and survive day changes without affecting friendship.');

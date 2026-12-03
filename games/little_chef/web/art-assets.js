@@ -36,7 +36,7 @@ function catIdlePose(t,customer,mode,reactUntil=0){
 let catMotion={x:0,y:0,angle:0,scale:1,time:0};
 function updateCatArt(){
  if(!catPoseFrames.length)return;
- const customer=guestIndex%4,img=$('#catSprite');
+ const customer=CAT_PROFILES.indexOf(profileForOrder(savedProgress,guestIndex))%4,img=$('#catSprite');
  if(customer!==catLastCustomer||clock<catMotion.time){catLastCustomer=customer;catSeenCount=0;catLookUntil=0;catMotion={x:0,y:0,angle:0,scale:1,time:clock};}
  if(added.length>catSeenCount)catLookUntil=clock+[1.4,.9,1.6,1.1][customer];catSeenCount=added.length;
  const correct=stage==='result'&&receipts.at(-1)?.correct;

@@ -162,6 +162,7 @@
 
             menu.hidden = true;
 
+            window.startKitchenSession?.();
             paused = false;
             transitioning = false;
 

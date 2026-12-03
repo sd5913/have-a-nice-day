@@ -26,7 +26,7 @@ Then visit http://localhost:8000/games/little_chef/web/ . On Windows, `py -m htt
 
 ## Progress
 
-Five orders per day, served to four cat characters with a returning customer. Six ingredients are initially available; ingredient deliveries unlock at 20, 50 and 90 XP. Perfect meals earn 10 XP; other meals earn 5 XP without a deduction. XP, claimed deliveries, day number, each cat’s friendship and completed orders are saved in this browser. Correct orders add 5 friendship to that cat (maximum 100); wrong orders never subtract friendship. Refreshing resumes at the next unfinished order; ingredients in an unfinished bowl are not saved. Restart order retries only the unfinished order and keeps completed rewards. After five meals, the daily summary shows earned XP, friendship gains and claimed ingredient deliveries. Open the next day to receive fresh orders and returning-customer greetings.
+Five orders per day, served to four cat characters with a returning customer. Six ingredients are initially available; ingredient deliveries unlock at 20, 50 and 90 XP. Perfect meals earn 10 XP; other meals earn 5 XP without a deduction. XP, claimed deliveries, day number, each cat’s friendship and completed orders are saved in this browser. Correct orders add 20 friendship to that cat (maximum 100); wrong orders never subtract friendship. Refreshing resumes at the next unfinished order; ingredients in an unfinished bowl are not saved. Restart order retries only the unfinished order and keeps completed rewards. After five meals, the daily summary shows earned XP, friendship gains and claimed ingredient deliveries. Open the next day to receive fresh orders and returning-customer greetings.
 
 ## Files to edit
 
@@ -65,3 +65,26 @@ For development, serve this directory (for example `python3 -m http.server 8000`
 
 
 The animated day transitions run inside the live kitchen scene. The morning transition and each customer entrance play automatically.
+
+
+## Cat journal and friend visits
+
+Only met cats appear in the journal. A regular at 100 friendship can introduce a new friend on a later day. Introduction days still have exactly five different customers: three guests, the regular, then their friend. The pair enters with separate left/right lanes, sits together and receives one meal each. After their introduction, the new cat can return alone. Existing XP, friendship and visits are retained when migrating older six-order introduction saves.
+
+Cat speech and reviews use cream speech bubbles above the speaking cat. All eight cats have personality-specific food comments and five rotating daily stories. Reviews remain for 4.5 seconds before automatically continuing; Next guest can continue sooner. No departure animation is used.
+
+Delivery boxes animate their two new ingredients onto the table and disappear after landing. Ingredient availability advances from 6 to 8, 10 and 12 after the three deliveries. Correct meals award 20 friendship (capped at 100); XP rewards remain 10 for a correct order and 5 otherwise.
+
+The offline launcher includes the team's music, sound effects, automatic dawn and daily summary transitions, plus the new character artwork. Keep all play-bundle parts with Play.html. Test-only QA pages and personal browser saves are not distributed.
+
+Run all checks with:
+
+```sh
+node tests/regression.cjs
+node tests/team-audio.cjs
+node tests/inline-transitions.cjs
+node tests/day-progression.cjs
+node tests/friends.cjs
+node tests/delivery.cjs
+node tests/scene-lifecycle.cjs
+```

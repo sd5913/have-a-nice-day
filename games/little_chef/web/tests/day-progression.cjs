@@ -3,10 +3,10 @@ const {cleanProgress,recordMeal,advanceDay,chooseRecipe,catGreeting}=require('..
 let p=cleanProgress({xp:55,claimed:[20]});
 assert.equal(p.day,1);assert.equal(p.xp,55);assert.deepEqual(p.claimed,[20]);
 const result=correct=>({correct,missing:correct?[]:['Chicken'],extra:[]});
-recordMeal(p,0,result(true));assert.equal(p.bonds.Mochi,5);assert.equal(p.xp,65);
+recordMeal(p,0,result(true));assert.equal(p.bonds.Mochi,20);assert.equal(p.xp,65);
 assert.equal(recordMeal(p,0,result(true)),null);assert.equal(p.xp,65);
 assert.equal(advanceDay(p),false);
-p=cleanProgress(JSON.parse(JSON.stringify(p)));assert.equal(p.receipts.length,1);assert.equal(p.bonds.Mochi,5);
+p=cleanProgress(JSON.parse(JSON.stringify(p)));assert.equal(p.receipts.length,1);assert.equal(p.bonds.Mochi,20);
 recordMeal(p,1,result(false));assert.equal(p.bonds.Pepper,0);assert.equal(p.xp,70);
 for(let i=2;i<5;i++)recordMeal(p,i,result(true));
 const priorXp=p.xp,priorBonds={...p.bonds};
