@@ -57,13 +57,14 @@ for(const sequence of frontFrames){
 ready=true;
 }).catch(error=>{status.textContent='素材加载失败，请刷新后重试';throw error;});
 const slowAmounts=[0,.28,.38,.42];
+const doorEntryTime=3.2;
 let pawContacts=0;
 
 function entranceTime(seconds){
  return seconds*1.2/traits[catIndex].walk-slowAmounts[catIndex];
 }
 
-function draw(now,onPawContact){const elapsed=hold??Math.max(0,(now-start)/1000),trait=traits[catIndex];let raw=elapsed/trait.walk;const stop=catIndex===1?1.35:catIndex===2?3.8:catIndex===3?4.2:99;const lookPhase=catIndex===2?Math.max(0,Math.min(1,(raw-stop)/1.4)):0;const slowPhase=Math.max(0,Math.min(1,(raw-stop)/1.4));const slowAmount=slowAmounts[catIndex];raw-=slowAmount*(slowPhase-Math.sin(slowPhase*Math.PI*2)/(Math.PI*2));const time=Math.max(0,raw-3.2);idleFrame=(catIndex===3?blinkFrames:idleFrames)[catIndex];ctx.clearRect(0,0,1600,900);ctx.drawImage(bg,0,0,1600,900);
+function draw(now,onPawContact){const elapsed=hold??Math.max(0,(now-start)/1000),trait=traits[catIndex];let raw=elapsed/trait.walk;const stop=catIndex===1?1.35:catIndex===2?3.8:catIndex===3?4.2:99;const lookPhase=catIndex===2?Math.max(0,Math.min(1,(raw-stop)/1.4)):0;const slowPhase=Math.max(0,Math.min(1,(raw-stop)/1.4));const slowAmount=slowAmounts[catIndex];raw-=slowAmount*(slowPhase-Math.sin(slowPhase*Math.PI*2)/(Math.PI*2));const time=Math.max(0,raw-doorEntryTime);idleFrame=(catIndex===3?blinkFrames:idleFrames)[catIndex];ctx.clearRect(0,0,1600,900);ctx.drawImage(bg,0,0,1600,900);
 const edge=435;
 function shadow(x,y,w){
  ctx.save();ctx.translate(x,y);ctx.scale(1,.19);
@@ -76,7 +77,7 @@ function walkPose(sequence,phase,x,y,h){
  ctx.drawImage(f.image,f.l,f.t,f.w,f.h,x-w/2,y-h,w,h);
 }
 
-if(raw<3.2){
+if(raw<doorEntryTime){
  const turn=raw>=2.7,turnProgress=Math.max(0,Math.min(1,(raw-2.7)/.5));
  const sideProgress=Math.max(0,Math.min(1,raw/2.7)),sideDistance=2.2*sideProgress*sideProgress-1.2*sideProgress*sideProgress*sideProgress;
  const x=turn?714+16*(2*turnProgress-turnProgress*turnProgress):580+134*sideDistance;
@@ -102,7 +103,7 @@ if(raw<3.2){
 }else if(time<5.5){status.textContent='躲在桌子下面…';}
 // The opaque foreground always covers the approaching cat, including its body.
 ctx.drawImage(bg,0,bg.height*edge/900,bg.width,bg.height*(900-edge)/900,0,edge,1600,900-edge);
-if(raw>=3.2&&time>=5.5){
+if(raw>=doorEntryTime&&time>=5.5){
  const pop=time-5.5; if(catIndex===1&&pop>2&&pop<2.65)idleFrame=blinkFrames[1];const w=302,h=306,x=window.pairedEntranceActive?700:768,restY=459;
  // Paws find the counter first. The body stays completely behind the foreground.
  const headProgress=smooth((pop-.48)/trait.rise);
@@ -159,6 +160,11 @@ if(catIndex===2&&lookPhase>0&&lookPhase<1)status.textContent='Maple：放慢脚�
 
 window.CatEntrance={
  ready:loaded,
+ doorTimeRemaining(seconds){
+  // Pepper's slowdown falls before the doorway; the others slow down later.
+  const delay=catIndex===1?slowAmounts[catIndex]:0;
+  return ((doorEntryTime+.35+delay)*traits[catIndex].walk)/1.2-seconds;
+ },
  isWalking(seconds){return entranceTime(seconds)<8.2;},
  orderReady(seconds){
   const trait=traits[catIndex],pop=entranceTime(seconds)-8.7;

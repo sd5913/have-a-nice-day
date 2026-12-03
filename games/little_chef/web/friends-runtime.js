@@ -191,6 +191,7 @@ function drawApprovedLatteMeal(ctx,room){
  return {ready,
   portraits(){return catPoseFrames.map(row=>row[0]);},
   start(i){index=i;pawContacts=0;canvas.hidden=false;},
+  doorTimeRemaining(t){return 2.7*cats[index].walk+.35-t;},
   isWalking(t){const s=entrance(t,cats[index]);return s.phase==='side'||s.phase==='approach';},
   render(t,onPawContact){enter(t);const s=entrance(t,cats[index]);if(s.paws===1&&pawContacts===0){pawContacts++;onPawContact?.(0);}if(s.secondPaw===1&&pawContacts===1){pawContacts++;onPawContact?.(1);}return t>=entrance(0,cats[index]).end+3;},
   orderReady(t){return t>=entrance(0,cats[index]).end;},
@@ -232,6 +233,7 @@ function drawApprovedLatteMeal(ctx,room){
    }
    activePair=false;pairSeated=false;const f=friend();if(f<0)entrance.start(i);else FriendActor.start(f);
   },
+  doorTimeRemaining(t){return reuseSeat?0:activePair||friend()<0?entrance.doorTimeRemaining(t):FriendActor.doorTimeRemaining(t);},
   isWalking(t){return !reuseSeat&&(activePair?(entrance.isWalking(t)||(t>=3&&FriendActor.isWalking((t-3)*1.1))):friend()<0?entrance.isWalking(t):FriendActor.isWalking(t));},
   render(t,onPawContact){
    if(reuseSeat)return true;
