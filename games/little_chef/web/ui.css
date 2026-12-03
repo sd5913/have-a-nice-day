@@ -2913,6 +2913,8 @@ body > header button:focus-visible,
 
 }
 
+#main-menu.save-menu-v2.menu-fresh  { background-image: url("assets/startscreen_clean.png"); }
+#main-menu.save-menu-v2.menu-resume { background-image: url("assets/main-menu-v2-clean.png"); }
 
 /* ========================================
    END - ADAPTIVE MAIN MENU
