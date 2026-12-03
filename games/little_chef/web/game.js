@@ -1083,10 +1083,10 @@ function animate(t){
 // 320x315 taste-pose canvases.
 
 const tasteMouths=[
-    [182,258],
-    [166,250],
-    [164,255],
-    [163,258]
+    [182,252],
+    [166,244],
+    [164,246],
+    [160,250]
 ];
 
 const LICK_START=.65,LICK_PERIOD=.8,LICK_END=LICK_START+LICK_PERIOD*(2+.65);
@@ -1140,17 +1140,17 @@ function alignTastingMouth(){
         ctx.translate(rect.left-room.left+(rect.width-320*scale)/2+dx,rect.bottom-room.top-315*scale+dy+headForward);
         ctx.scale(scale,scale);ctx.beginPath();
         ctx.moveTo(0,0);ctx.lineTo(320,0);ctx.lineTo(320,170);ctx.lineTo(280,205);
-        ctx.quadraticCurveTo(240,230,mouth[0]+15,mouth[1]-6);
-        ctx.lineTo(mouth[0]-15,mouth[1]-6);
+        ctx.quadraticCurveTo(240,230,mouth[0]+15,mouth[1]+1);
+        ctx.lineTo(mouth[0]-15,mouth[1]+1);
         ctx.quadraticCurveTo(70,230,40,205);ctx.lineTo(0,170);ctx.closePath();ctx.clip();
         ctx.drawImage(face,0,0,320,315);ctx.restore();
     }
     const reach=lickAmount(stageTime),sprite=alignTastingMouth.art;
     if(reach<=0||!sprite?.complete||!sprite.naturalWidth)return;
     const width=30*scale,height=width*sprite.naturalHeight/sprite.naturalWidth;
-    const x=mx+dx-room.left,y=my+dy+headForward-room.top-6*scale;
-    ctx.save();ctx.beginPath();ctx.rect(x-width/2,y,width,height);ctx.clip();
-    ctx.drawImage(sprite,x-width/2,y-height*(1-reach),width,height);ctx.restore();
+    const x=mx+dx-room.left,y=my+dy+headForward-room.top-1*scale;
+    ctx.save();ctx.beginPath();ctx.rect(x-width/2,y,width,height*reach);ctx.clip();
+    ctx.drawImage(sprite,x-width/2,y,width,height);ctx.restore();
 }
 
 const pureeColors={

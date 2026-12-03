@@ -107,6 +107,274 @@ const CAT_LINES={
  happy:["Purrr! A delicious bowl AND something new to tell Cloud!", "I was going to say something clever, but my tummy is doing all the talking!", "Same time tomorrow? I will bring a whole new story!"],
  unsure:["A tiny recipe mystery! Shall we solve it together next time?", "Well, that was a plot twist for my food diary!"]}
 };
+// More campus stories and stage-specific lines; authored per personality.
+const EXTRA_CAT_LINES={
+ "Mochi": {
+  "greeting": [
+   "The dorm printer made a terrible noise. I bravely hid behind a biscuit tin!",
+   "Someone was practicing a presentation. I applauded with my tail! Lunch break?",
+   "I joined a study group! My contribution was keeping everyone's laps warm.",
+   "The campus market had a fish-shaped cushion! Imagine my disappointment!",
+   "I followed the lunch queue. Wrong building! My paws know this kitchen better.",
+   "I cheered for the runners this morning! Spectating made me VERY hungry!",
+   "A student drew my portrait. They forgot my heroic appetite!",
+   "I tried counting pigeons. Got to three, thought about chicken, lost count!",
+   "I delivered a cheerful meow to every dorm window! Now for my reward!"
+  ],
+  "stir": [
+   "Listen! My tummy is keeping time with your spoon!",
+   "That smell just made my ears stand up!",
+   "I promise to wait patiently! Is patiently over yet?"
+  ],
+  "ready": [
+   "Best part of my very busy day!",
+   "Chef, your number-one fan is ready!",
+   "My whiskers have been expecting this delivery!"
+  ],
+  "eat": [
+   "Little bite, big purr!",
+   "I am giving this bowl my full attention!",
+   "Mmm! Saving this flavor in my tummy diary!"
+  ],
+  "happy": [
+   "You turned my whole afternoon into a purr!",
+   "I shall tell the study group their lunch cannot compete!",
+   "My paws brought me to exactly the right place!"
+  ]
+ },
+ "Pepper": {
+  "greeting": [
+   "The lecture hall was empty. Excellent acoustics for silence.",
+   "I sat beside a deadline. It seemed to make the student nervous.",
+   "Someone offered me a ribbon. I left it. Then retrieved it. Privately.",
+   "The courtyard was crowded. I have met my social quota.",
+   "A pianist missed the same note twice. I relocated.",
+   "I found your door without checking. A useful route. That is all.",
+   "A student saved me a seat. I did not refuse.",
+   "I watched a chess game. Their opening needed work.",
+   "The wind disturbed my fur. Lunch should restore some order."
+  ],
+  "stir": [
+   "Consistent rhythm. I appreciate that.",
+   "I can wait. Within reason.",
+   "Your technique has improved. Possibly."
+  ],
+  "ready": [
+   "Precisely where I expected it.",
+   "I noticed you took care with it.",
+   "Thank you. Quietly."
+  ],
+  "eat": [
+   "A moment of silence, please.",
+   "Hmm. Noted.",
+   "I am busy. Contentedly busy."
+  ],
+  "happy": [
+   "I left nothing. That should tell you enough.",
+   "You may expect me again. If convenient.",
+   "A good lunch. I meant to say that out loud."
+  ]
+ },
+ "Maple": {
+  "greeting": [
+   "The science club had a spinning model! I investigated until I got dizzy!",
+   "I followed a trail of chalk arrows. The treasure was a lecture room!",
+   "I found a beetle with shiny wings! It declined my lunch invitation.",
+   "The greenhouse has a new seedling! I will check its progress after lunch.",
+   "I explored the music room! Have you heard how loud one piano can be?",
+   "There is a bridge I have never crossed! That is tomorrow's expedition.",
+   "I found pawprints in the wet soil. Mine! I solved the mystery!",
+   "A student showed me a map. So many corners still to sniff!",
+   "The garden smells different after watering. I made a mental note!"
+  ],
+  "stir": [
+   "A clockwise current! Shall I document it?",
+   "Every ingredient has a story. This one smells promising!",
+   "New hypothesis: your spoon makes everything better!"
+  ],
+  "ready": [
+   "Research sample received!",
+   "An excellent addition to my field notes!",
+   "My next discovery is inside that bowl!"
+  ],
+  "eat": [
+   "Testing the hypothesis... mmm!",
+   "Flavor observation number one: delightful!",
+   "A tiny expedition for my taste buds!"
+  ],
+  "happy": [
+   "This recipe belongs on my treasure map!",
+   "Field report: I would happily investigate again!",
+   "A discovery worth sharing with Sesame!"
+  ]
+ },
+ "Cloud": {
+  "greeting": [
+   "A leaf landed on my nose. I considered moving. Eventually...",
+   "The laundry room was warm. Leaving took considerable courage.",
+   "I dreamed I missed lunch. Had to come check...",
+   "Someone turned a page for me. I was sleeping on their book.",
+   "The afternoon bell rang. I decided it meant snack time.",
+   "I found a cushion shaped like a moon. Quite convincing...",
+   "I watched a cloud cross the sky. It seemed to have nowhere urgent to be.",
+   "My sunny spot was taken by a plant. I let it win.",
+   "I took a nap before coming here. Travel preparations..."
+  ],
+  "stir": [
+   "Such a gentle sound...",
+   "I will just rest my eyes while you stir.",
+   "Warm food smells like a soft blanket."
+  ],
+  "ready": [
+   "Already...? Time flies when you doze.",
+   "I made it to lunch. A productive day.",
+   "One little bowl, then one little nap."
+  ],
+  "eat": [
+   "Mmm... worth staying awake for.",
+   "Slow bites... no hurry.",
+   "A very comfortable flavor..."
+  ],
+  "happy": [
+   "That was the nicest part of being awake.",
+   "I think my next dream will smell like this.",
+   "A soft thank-you... before I curl up."
+  ]
+ },
+ "Cocoa": {
+  "greeting": [
+   "A student held the gate for me. I managed a little thank-you meow.",
+   "I sat nearer the study group today. Just one chair nearer...",
+   "I heard someone humming in the garden. I stayed to listen.",
+   "I found a little flower. I thought you might like to hear about it.",
+   "Mochi introduced me to a new bench. It is quieter than it sounds.",
+   "I let someone stroke my head today. Only for a moment...",
+   "I practiced a louder hello. This is still the quiet version.",
+   "I waited under the awning until the footsteps passed. Then I came here.",
+   "The courtyard felt very big today. Your kitchen feels just right."
+  ],
+  "stir": [
+   "The spoon sounds familiar now...",
+   "I like watching you make things.",
+   "Please take your time. I am comfortable here."
+  ],
+  "ready": [
+   "You made it so carefully...",
+   "My own little bowl. That is lovely.",
+   "I am getting better at saying thank you..."
+  ],
+  "eat": [
+   "A little bite... and a little purr.",
+   "Mrrp... this is comforting.",
+   "I can relax my whiskers here."
+  ],
+  "happy": [
+   "I feel a little braver after that.",
+   "May I tell Mochi how kind you were?",
+   "I will look forward to my next visit... quietly."
+  ]
+ },
+ "Domino": {
+  "greeting": [
+   "The drama club needed a villain! I knocked over ONE pencil and got the part!",
+   "I challenged my reflection to a staring contest. Suspiciously good opponent!",
+   "I found bubble wrap! Best afternoon. Worst news for the library!",
+   "A sock escaped the laundry basket. I heroically captured it!",
+   "I joined a dance rehearsal! Apparently chasing shoelaces is not choreography!",
+   "Someone put a box inside another box. Chef, the plot thickens!",
+   "I slid down the hallway. Totally intentional. A new sport!",
+   "A student said 'don't touch.' So naturally I investigated the other thing!",
+   "I brought my best manners! They are in my pocket. I may have no pockets!"
+  ],
+  "stir": [
+   "Can you stir a tiny tornado? Asking for me!",
+   "That spoon has excellent dramatic timing!",
+   "No paws in the bowl! See? Model citizen!"
+  ],
+  "ready": [
+   "Lunch has entered the chat!",
+   "Ta-da! My favorite magic trick!",
+   "Finally, a delivery I am allowed to unpack!"
+  ],
+  "eat": [
+   "Nom! This scene deserves a close-up!",
+   "Do not interrupt the snack expert!",
+   "Mmm! Mischief is temporarily on hold!"
+  ],
+  "happy": [
+   "Chef wins! My stomach demands an encore!",
+   "I would steal this recipe. But asking nicely might work!",
+   "Pepper must hear about this! I will be extremely subtle. Probably!"
+  ]
+ },
+ "Sesame": {
+  "greeting": [
+   "The gardeners watered my usual seat. Poor planning.",
+   "I watched the sports practice. Their enthusiasm exceeded their coordination.",
+   "A student offered me a blanket. I accepted for practical reasons.",
+   "I inspected the courtyard after the rain. Everything was still there.",
+   "Maple brought me a leaf. I kept it out of courtesy.",
+   "The bench was occupied. I allowed the student to finish their chapter.",
+   "I arrived early. Efficient scheduling, nothing sentimental.",
+   "Someone remembered my name. A surprisingly pleasant development.",
+   "I heard the lunch bell. It made a reasonable suggestion."
+  ],
+  "stir": [
+   "No unnecessary flourishes. Good.",
+   "I shall wait here.",
+   "That seems properly mixed."
+  ],
+  "ready": [
+   "Good timing.",
+   "Careful work. I noticed.",
+   "Lunch is worth a proper pause."
+  ],
+  "eat": [
+   "A considered bite.",
+   "Mm. Continue your work.",
+   "A quiet moment. Pleasant."
+  ],
+  "happy": [
+   "Your standards remain sound.",
+   "I shall recommend this. Selectively.",
+   "You made a rather long day better. There, I said it."
+  ]
+ },
+ "Latte": {
+  "greeting": [
+   "The student radio played a new song! I hummed along. Cloud called it meowing!",
+   "I saw two people share an umbrella! Do you think they share lunch too?",
+   "The club fair had ribbons everywhere! I collected three stories and zero ribbons!",
+   "I visited the pottery room! So many future bowls! I have suggestions!",
+   "A student was filming a video! I walked through it seven times. Natural talent!",
+   "I overheard a group project meeting. Everyone agreed lunch was important!",
+   "I found a notice about a picnic! Is that an outdoor lunch club? Can I join?",
+   "Cloud told me a dream! It was short. Cloud fell asleep before the ending!",
+   "The cafe changed its music! I counted four songs before remembering I was hungry!"
+  ],
+  "stir": [
+   "That reminds me of a story! Actually, everything does!",
+   "How many turns does it take? I lost count while talking!",
+   "Cloud would love that sound. I must remember to tell them!"
+  ],
+  "ready": [
+   "Wait, let me finish my story! Actually, lunch first!",
+   "This is going straight into today's highlights!",
+   "Oh! That looks like a very good reason to stop talking!"
+  ],
+  "eat": [
+   "Mmm! One bite, then one more anecdote!",
+   "I have a compliment ready. Mouth busy!",
+   "Tasting notes incoming... after another lick!"
+  ],
+  "happy": [
+   "I came with nine stories. Now I have ten!",
+   "You must hear about my afternoon next time! I will start with this bowl!",
+   "If Cloud asks, tell them I only talked a little! A generous little!"
+  ]
+ }
+};
+for(const [name,kinds] of Object.entries(EXTRA_CAT_LINES))for(const [kind,lines] of Object.entries(kinds))CAT_LINES[name][kind].push(...lines);
 const FOOD_COMMENTS={
  Mochi:["Ooh, yes! My tummy knows that one!", "A surprise ingredient? My tummy is very brave!"],
  Pepper:["A sound choice.", "I am reserving judgment."],
@@ -120,7 +388,9 @@ const FOOD_COMMENTS={
 for(const [name,comments] of Object.entries(FOOD_COMMENTS)){CAT_LINES[name].favorite=[comments[0]];CAT_LINES[name].surprise=[comments[1]];}
 function catLine(p,index,kind='greeting'){
  const c=profileForOrder(p,index),lines=CAT_LINES[c.name][kind]||CAT_LINES[c.name].greeting;
- return lines[(Math.max(1,p.day)-1+(kind==='greeting'?0:index))%lines.length];
+ // A cat keeps the same daily line even when its position in the guest queue changes.
+ const offset=['greeting','stir','ready','eat','happy','unsure','favorite','surprise'].indexOf(kind);
+ return lines[(Math.max(1,p.day)-1+Math.max(0,offset))%lines.length];
 }
 function catGreeting(p,index){return catLine(p,index,'greeting');}
 

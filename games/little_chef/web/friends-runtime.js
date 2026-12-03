@@ -120,7 +120,7 @@ function drawApprovedLatteMeal(ctx,room){
  // Upright approach is behind the entire bowl. Keep every bowed/licking frame unchanged.
  ctx.canvas.style.zIndex=lean<.5?'2':'5';
  const w=320*scale,h=315*scale,x=bowl.left-room.left+bowl.width/2-w/2;
- const geometry=[{mouth:238,chin:248,radius:125,root:237},{mouth:242,chin:251,radius:118,root:240},{mouth:266,chin:272,radius:126,root:266},{mouth:232,chin:242,radius:112,root:234}][index];
+ const geometry=[{mouth:238,chin:248,radius:125,root:236},{mouth:242,chin:251,radius:118,root:241},{mouth:266,chin:272,radius:126,root:265},{mouth:232,chin:242,radius:112,root:232}][index];
  const y=bowl.top-room.top+28*scale-(index===2&&lean<.5?223:geometry.mouth)*scale+Math.sin(e*Math.PI)*-3*scale;
  // Put the complete connected sprite in the original body layer, behind the bowl.
  const rect=cat.getBoundingClientRect(),localScale=Math.min(rect.width/320,rect.height/315);
@@ -145,10 +145,16 @@ function drawApprovedLatteMeal(ctx,room){
    for(let py=0;py<315;py++)for(let px=0;px<320;px++){
     const k=(py*320+px)*4,r=d.data[k],g=d.data[k+1],b=d.data[k+2];
     if(px<143||px>179||py<(index===2?222:geometry.root)||py>(index===2?256:geometry.root+34)||r<g*1.32||r<b*1.25)d.data[k+3]=0;
-   }p.putImageData(d,0,0);entry.tongue=tongue;
+   }p.putImageData(d,0,0);
+   // Register the isolated tongue root to this cat's mouth, not the source cell's center.
+   let left=320,right=-1,top=315,bottom=-1;
+   for(let py=0;py<315;py++)for(let px=0;px<320;px++)if(d.data[(py*320+px)*4+3]>160){left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);}
+   entry.tongueBounds={left,top,width:right-left+1,height:bottom-top+1};entry.tongue=tongue;
   }
-  ctx.save();ctx.beginPath();ctx.rect(x+140*scale,y+(geometry.root)*scale,43*scale,34*scale*reach);ctx.clip();
-  ctx.drawImage(tongue,x,y+(index===2?37*scale:0),w,h);ctx.restore();
+  const b=entry.tongueBounds;if(b.width<=0||b.height<=0)return;
+  const tx=x+(160-b.width/2)*scale,ty=y+geometry.root*scale;
+  ctx.save();ctx.beginPath();ctx.rect(tx,ty,b.width*scale,b.height*scale*reach);ctx.clip();
+  ctx.drawImage(tongue,b.left,b.top,b.width,b.height,tx,ty,b.width*scale,b.height*scale);ctx.restore();
  }
 }
 

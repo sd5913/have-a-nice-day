@@ -1403,6 +1403,7 @@ body > header > span {
 
 /* 05. Header Buttons */
 
+body > header #catJournalButton,
 body > header #cameraButton,
 body > header #help {
     background: var(--hud-light);
@@ -1421,6 +1422,7 @@ body > header #help {
         filter 0.2s ease;
 }
 
+body > header #catJournalButton:hover,
 body > header #cameraButton:hover,
 body > header #help:hover {
     background: #ffe5c2;
@@ -1428,6 +1430,7 @@ body > header #help:hover {
                 0 0 12px #ffe2ad88;
 }
 
+body > header #catJournalButton:active,
 body > header #cameraButton:active,
 body > header #help:active {
     box-shadow: 0 1px 0 #d9b38e;
