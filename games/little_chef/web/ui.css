@@ -71,26 +71,8 @@
     50%      { transform: scale(1.006, 1.035); }
 }
 
-.menu-z {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-    transform-origin: 20% 90%;
-    animation: menu-z-drift 4.5s ease-in-out infinite;
-}
-.menu-z-small { left: 32.4%; top: 52.4%; width: 2.0%; animation-delay: 0s; }
-.menu-z-big   { left: 34.7%; top: 46.4%; width: 2.7%; animation-delay: 1.5s; }
-
-@keyframes menu-z-drift {
-    0%   { opacity: 0; transform: translate(0, 0) scale(.7) rotate(-6deg); }
-    15%  { opacity: 1; }
-    70%  { opacity: 1; }
-    100% { opacity: 0; transform: translate(90%, -170%) scale(1.15) rotate(6deg); }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .menu-cat { animation: none; }
-    .menu-z   { animation: none; opacity: 1; }
 }
 
 /* ========================================
