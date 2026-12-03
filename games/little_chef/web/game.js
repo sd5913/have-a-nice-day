@@ -20,6 +20,7 @@ const SAVE_KEY='little-cat-kitchen-progress-v1';
 // Explicit fresh-start link resets only this game's progress.
 if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('newGame')==='1'){
     localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem('little-cat-kitchen-started-v1');
     const cleanURL=new URL(location.href);cleanURL.searchParams.delete('newGame');
     history.replaceState(null,'',cleanURL.href);
 }

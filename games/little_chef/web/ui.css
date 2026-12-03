@@ -343,3 +343,2563 @@
     }
 }
 
+
+/* ========================================
+   12. ILLUSTRATED HOW TO PLAY
+   Little Cat Kitchen
+   UI/UX & Animation Design
+   Author: Chang Shu
+   Version: 0.4
+======================================== */
+
+
+/* 01. Tutorial Dialog */
+
+#intro {
+    position: fixed;
+    inset: 0;
+
+    width: min(96vw, calc(94vh * 1648 / 928));
+    max-width: none;
+    max-height: none;
+
+    margin: auto;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 18px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 20px 80px rgba(85, 45, 20, 0.25);
+}
+
+#intro[open] {
+    animation: tutorialEnter 0.45s ease both;
+}
+
+#intro::backdrop {
+    background: rgba(90, 55, 30, 0.42);
+    backdrop-filter: blur(7px);
+}
+
+
+/* 02. Tutorial Artwork */
+
+.tutorial-artwork {
+    position: relative;
+
+    width: 100%;
+    aspect-ratio: 1648 / 928;
+
+    overflow: hidden;
+}
+
+.tutorial-image {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    user-select: none;
+    -webkit-user-drag: none;
+
+    pointer-events: none;
+}
+
+
+/* 03. Accessible Instructions */
+
+.tutorial-accessible {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    padding: 0;
+    margin: -1px;
+
+    overflow: hidden;
+
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+
+/* 04. Got It Interactive Hitbox */
+
+#intro #begin {
+    position: absolute;
+
+    left: 49.4%;
+    top: 90.5%;
+
+    width: 24.4%;
+    height: 10.5%;
+
+    transform: translate(-50%, -50%);
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+    color: transparent;
+
+    border: none;
+    border-radius: 999px;
+
+    box-shadow: none;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+
+/* 05. Hover Feedback */
+
+#intro #begin:hover {
+    background: rgba(255, 240, 200, 0.16);
+
+    box-shadow:
+        0 0 22px rgba(255, 218, 140, 0.8),
+        inset 0 0 12px rgba(255, 245, 220, 0.3);
+
+    transform:
+        translate(-50%, -50%)
+        scale(1.025);
+}
+
+
+/* 06. Click Feedback */
+
+#intro #begin:active {
+    background: rgba(110, 60, 30, 0.14);
+
+    transform:
+        translate(-50%, -50%)
+        scale(0.97);
+
+    box-shadow: none;
+}
+
+
+/* 07. Keyboard Accessibility */
+
+#intro #begin:focus-visible {
+    outline: 3px solid #fff1ce;
+    outline-offset: 4px;
+}
+
+
+/* 08. Entrance Animation */
+
+@keyframes tutorialEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* 09. Responsive Layout */
+
+@media (max-width: 600px) {
+    #intro {
+        width: min(98vw, calc(94vh * 1648 / 928));
+        padding: 0;
+        border-radius: 10px;
+    }
+}
+
+
+/* 10. Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+    #intro[open],
+    #intro #begin {
+        animation: none;
+        transition: none;
+    }
+}
+
+
+/* ========================================
+   13. MAIN MENU AMBIENT ANIMATION
+   Little Cat Kitchen
+   UI/UX & Animation Design
+   Author: Chang Shu
+   Version: 0.5
+======================================== */
+
+
+/* 01. Animation Layer */
+
+.menu-atmosphere {
+    position: absolute;
+    inset: 0;
+
+    overflow: hidden;
+    pointer-events: none;
+
+    z-index: 1;
+}
+
+.menu-atmosphere * {
+    pointer-events: none;
+}
+
+.menu-hitbox {
+    z-index: 5;
+}
+
+
+/* 02. Animated Sunlight */
+
+.menu-sunlight {
+    position: absolute;
+
+    top: -12%;
+    left: -8%;
+
+    width: 68%;
+    height: 115%;
+
+    background: linear-gradient(
+        125deg,
+        transparent 15%,
+        rgba(255, 236, 169, 0.08) 30%,
+        rgba(255, 244, 196, 0.24) 46%,
+        rgba(255, 225, 153, 0.08) 60%,
+        transparent 78%
+    );
+
+    filter: blur(18px);
+
+    mix-blend-mode: screen;
+
+    animation:
+        menuSunlight 8s ease-in-out infinite alternate;
+}
+
+@keyframes menuSunlight {
+
+    from {
+        opacity: 0.25;
+        transform: translateX(-4%) rotate(-2deg);
+    }
+
+    to {
+        opacity: 0.75;
+        transform: translateX(5%) rotate(2deg);
+    }
+
+}
+
+
+/* 03. Ambient Environmental Glow */
+
+.menu-ambient-glow {
+    position: absolute;
+    inset: 0;
+
+    background: radial-gradient(
+        ellipse at 25% 35%,
+        rgba(255, 240, 190, 0.18),
+        transparent 65%
+    );
+
+    mix-blend-mode: screen;
+
+    animation:
+        menuAmbient 10s ease-in-out infinite;
+}
+
+@keyframes menuAmbient {
+
+    0%, 100% {
+        opacity: 0.15;
+    }
+
+    50% {
+        opacity: 0.65;
+    }
+
+}
+
+
+/* 04. Floating Dust Particles */
+
+.menu-dust {
+    position: absolute;
+
+    left: 5%;
+    top: 5%;
+
+    width: 51%;
+    height: 82%;
+}
+
+.menu-dust span {
+    position: absolute;
+
+    width: clamp(2px, 0.25vw, 5px);
+    aspect-ratio: 1;
+
+    background: #fff5cc;
+    border-radius: 50%;
+
+    box-shadow:
+        0 0 6px rgba(255, 240, 180, 0.8);
+
+    opacity: 0;
+
+    animation:
+        menuDust 9s ease-in-out infinite;
+}
+
+
+/* Individual Particle Positions */
+
+.menu-dust span:nth-child(1) {
+    left: 12%;
+    top: 18%;
+    animation-delay: -1s;
+}
+
+.menu-dust span:nth-child(2) {
+    left: 30%;
+    top: 32%;
+    animation-delay: -4s;
+    animation-duration: 11s;
+}
+
+.menu-dust span:nth-child(3) {
+    left: 48%;
+    top: 14%;
+    animation-delay: -2s;
+}
+
+.menu-dust span:nth-child(4) {
+    left: 65%;
+    top: 45%;
+    animation-delay: -6s;
+    animation-duration: 12s;
+}
+
+.menu-dust span:nth-child(5) {
+    left: 78%;
+    top: 25%;
+    animation-delay: -3s;
+}
+
+.menu-dust span:nth-child(6) {
+    left: 22%;
+    top: 58%;
+    animation-delay: -5s;
+}
+
+.menu-dust span:nth-child(7) {
+    left: 42%;
+    top: 70%;
+    animation-delay: -7s;
+}
+
+.menu-dust span:nth-child(8) {
+    left: 85%;
+    top: 60%;
+    animation-delay: -2s;
+    animation-duration: 10s;
+}
+
+.menu-dust span:nth-child(9) {
+    left: 55%;
+    top: 85%;
+    animation-delay: -8s;
+}
+
+.menu-dust span:nth-child(10) {
+    left: 9%;
+    top: 76%;
+    animation-delay: -4s;
+}
+
+.menu-dust span:nth-child(11) {
+    left: 92%;
+    top: 12%;
+    animation-delay: -6s;
+}
+
+.menu-dust span:nth-child(12) {
+    left: 36%;
+    top: 46%;
+    animation-delay: -3s;
+    animation-duration: 12s;
+}
+
+@keyframes menuDust {
+
+    0%, 100% {
+        opacity: 0;
+        transform: translate(0, 12px);
+    }
+
+    25% {
+        opacity: 0.35;
+    }
+
+    50% {
+        opacity: 0.65;
+        transform: translate(14px, -12px);
+    }
+
+    75% {
+        opacity: 0.3;
+    }
+
+}
+
+
+/* 05. Sleeping Zzz Animation */
+
+.menu-sleep {
+    position: absolute;
+
+    left: 36.5%;
+    top: 45%;
+
+    width: 9%;
+    height: 14%;
+}
+
+.menu-sleep span {
+    position: absolute;
+
+    color: #ffe3a9;
+
+    font-family:
+        "Trebuchet MS",
+        sans-serif;
+
+    font-weight: 900;
+
+    font-size:
+        clamp(12px, 2vw, 36px);
+
+    text-shadow:
+        0 2px 0 rgba(190, 120, 65, 0.2);
+
+    opacity: 0;
+
+    animation:
+        menuSleep 4.8s ease-out infinite;
+}
+
+.menu-sleep span:nth-child(1) {
+    left: 0;
+    top: 30%;
+    animation-delay: 0s;
+}
+
+.menu-sleep span:nth-child(2) {
+    left: 18%;
+    top: 15%;
+    animation-delay: 1.6s;
+    font-size: clamp(10px, 1.6vw, 28px);
+}
+
+.menu-sleep span:nth-child(3) {
+    left: 36%;
+    top: 0;
+    animation-delay: 3.2s;
+    font-size: clamp(8px, 1.2vw, 22px);
+}
+
+@keyframes menuSleep {
+
+    0% {
+        opacity: 0;
+        transform: translate(0, 8px) scale(0.75);
+    }
+
+    25% {
+        opacity: 0.65;
+    }
+
+    65% {
+        opacity: 0.45;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(18px, -42px) scale(1.1);
+    }
+
+}
+
+
+/* 06. Enhanced Button Feedback */
+
+.menu-hitbox:hover:not(:disabled) {
+    background: rgba(255, 248, 220, 0.14);
+
+    box-shadow:
+        0 0 24px rgba(255, 224, 160, 0.65),
+        inset 0 0 12px rgba(255, 248, 220, 0.25);
+}
+
+.menu-hitbox:active:not(:disabled) {
+    transform:
+        translate(-50%, -50%)
+        scale(0.97);
+
+    background: rgba(145, 85, 45, 0.14);
+
+    box-shadow: none;
+}
+
+
+/* 07. Main Menu Entrance */
+
+#main-menu:not([hidden]):not(.menu-exit) {
+    animation:
+        menuOpening 0.8s ease-out;
+}
+
+@keyframes menuOpening {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+
+/* 08. Pause Animations During Exit */
+
+#main-menu.menu-exit .menu-atmosphere *,
+#main-menu[hidden] .menu-atmosphere * {
+    animation-play-state: paused;
+}
+
+
+/* 09. Reduced Motion Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #main-menu,
+    #main-menu:not([hidden]):not(.menu-exit),
+    .menu-atmosphere,
+    .menu-atmosphere *,
+    .menu-hitbox {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .menu-dust,
+    .menu-sleep {
+        display: none;
+    }
+
+}
+
+
+/* ========================================
+   14. SETTINGS REDESIGN
+   Little Cat Kitchen
+   UI/UX Design - Chang Shu
+   Version 0.6
+======================================== */
+
+
+/* 01. Settings Dialog */
+
+#menu-settings-dialog {
+    box-sizing: border-box;
+
+    width: min(480px, 92vw);
+    max-height: 90vh;
+
+    padding: 32px;
+
+    background: #fff1db;
+    color: #985d3d;
+
+    border: 2px solid #e6b88c;
+    border-radius: 26px;
+
+    box-shadow:
+        0 8px 0 rgba(164, 100, 60, 0.2),
+        0 24px 70px rgba(75, 40, 20, 0.25);
+
+    overflow-y: auto;
+}
+
+#menu-settings-dialog[open] {
+    animation: settingsEnter 0.35s ease both;
+}
+
+#menu-settings-dialog::backdrop {
+    background: rgba(95, 58, 32, 0.35);
+    backdrop-filter: blur(8px);
+}
+
+
+/* 02. Header */
+
+.settings-header {
+    text-align: center;
+}
+
+.settings-eyebrow {
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+
+    color: #c18b63;
+}
+
+#menu-settings-dialog .settings-header h2 {
+    margin: 0;
+
+    font-size: 34px;
+    font-weight: 800;
+
+    color: #a35e3c;
+}
+
+#menu-settings-dialog .settings-header p {
+    margin: 8px 0 0;
+
+    font-size: 14px;
+
+    color: #ac8262;
+}
+
+
+/* 03. Dividers */
+
+.settings-divider {
+    height: 1px;
+
+    margin: 22px 0;
+
+    background: #e9c8a5;
+}
+
+
+/* 04. Control Mode Group */
+
+.settings-options {
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    border: none;
+}
+
+.settings-options legend {
+    margin-bottom: 14px;
+
+    font-size: 15px;
+    font-weight: 800;
+
+    color: #a35e3c;
+}
+
+
+/* 05. Option Cards */
+
+#menu-settings-dialog .settings-option {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    min-height: 82px;
+
+    box-sizing: border-box;
+
+    margin: 0 0 12px;
+    padding: 16px;
+
+    background: #fff8eb;
+
+    border: 2px solid #e9c9a6;
+    border-radius: 16px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+#menu-settings-dialog .settings-option:hover {
+    background: #ffebce;
+    border-color: #dda570;
+
+    transform: translateY(-2px);
+}
+
+#menu-settings-dialog .settings-option:active {
+    transform: scale(0.985);
+}
+
+
+/* 06. Selected State */
+
+#menu-settings-dialog
+.settings-option:has(input:checked) {
+    background: #f9dcb6;
+
+    border-color: #d28b52;
+
+    box-shadow:
+        0 3px 0 rgba(194, 126, 73, 0.12);
+}
+
+
+/* 07. Accessible Radio Inputs */
+
+#menu-settings-dialog
+.settings-option input {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    opacity: 0;
+
+    margin: 0;
+}
+
+#menu-settings-dialog
+.settings-option:has(input:focus-visible) {
+    outline: 3px solid #d38d54;
+    outline-offset: 3px;
+}
+
+
+/* 08. Option Typography */
+
+.settings-option-content {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    gap: 6px;
+}
+
+.settings-option-content strong {
+    font-size: 16px;
+    font-weight: 800;
+
+    color: #995b38;
+}
+
+.settings-option-content small {
+    font-size: 12px;
+    line-height: 1.5;
+
+    color: #a78060;
+}
+
+
+/* 09. Selection Indicator */
+
+.settings-indicator {
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 22px;
+    height: 22px;
+
+    border: 2px solid #d8b18b;
+    border-radius: 50%;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.settings-option input:checked
+~ .settings-indicator {
+    background: #cb8751;
+    border-color: #cb8751;
+}
+
+.settings-option input:checked
+~ .settings-indicator::after {
+    content: "";
+
+    width: 5px;
+    height: 10px;
+
+    border-right: 2px solid #fff7e8;
+    border-bottom: 2px solid #fff7e8;
+
+    transform:
+        translateY(-1px)
+        rotate(45deg);
+
+    animation: settingsCheck 0.2s ease both;
+}
+
+
+/* 10. Camera Requirements */
+
+.settings-camera-note {
+    display: none;
+
+    margin-top: 6px;
+    padding: 14px 16px;
+
+    background: #f8e6c9;
+
+    border-left: 3px solid #d49b65;
+    border-radius: 8px;
+}
+
+.settings-options:has(
+    input[value="hand"]:checked
+) .settings-camera-note {
+    display: block;
+
+    animation: settingsNote 0.25s ease both;
+}
+
+.settings-camera-note strong {
+    font-size: 12px;
+    color: #a36a43;
+}
+
+#menu-settings-dialog
+.settings-camera-note p {
+    margin: 5px 0 0;
+
+    font-size: 12px;
+    line-height: 1.6;
+
+    color: #a78060;
+}
+
+
+/* 11. Back Button */
+
+#menu-settings-dialog #menu-settings-close {
+    width: 100%;
+
+    margin: 0;
+    padding: 13px 20px;
+
+    background: #cf8958;
+    color: #fff6e4;
+
+    border: 2px solid #e4ad7c;
+    border-radius: 999px;
+
+    font-size: 16px;
+    font-weight: 800;
+
+    box-shadow: 0 4px 0 #b77548;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+#menu-settings-dialog
+#menu-settings-close:hover {
+    background: #dc9b69;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 6px 0 #b77548;
+}
+
+#menu-settings-dialog
+#menu-settings-close:active {
+    transform: translateY(3px);
+
+    box-shadow: 0 1px 0 #b77548;
+}
+
+
+/* 12. Animations */
+
+@keyframes settingsEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes settingsCheck {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes settingsNote {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* 13. Responsive Layout */
+
+@media (max-width: 600px) {
+
+    #menu-settings-dialog {
+        padding: 22px;
+        border-radius: 20px;
+    }
+
+    #menu-settings-dialog .settings-header h2 {
+        font-size: 28px;
+    }
+
+    #menu-settings-dialog .settings-option {
+        padding: 12px;
+    }
+
+}
+
+
+/* 14. Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #menu-settings-dialog,
+    #menu-settings-dialog *,
+    #menu-settings-dialog *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}
+
+
+/* ========================================
+   15. GAMEPLAY HUD VISUAL REFINEMENT
+   Little Cat Kitchen
+   UI/UX Design - Chang Shu
+   Version 0.7.1
+========================================= */
+
+
+/* 01. Gameplay Color System */
+
+:root {
+    --hud-cream: #fff1db;
+    --hud-light: #fff8eb;
+    --hud-orange: #cf8958;
+    --hud-brown: #985b38;
+    --hud-border: #e6c39e;
+    --hud-green: #91b79a;
+    --hud-muted: #a78060;
+}
+
+
+/* 02. Gameplay Background */
+
+body {
+    background: #f3e8d7;
+}
+
+
+/* 03. Game Title */
+
+body > header > span {
+    color: var(--hud-brown);
+
+    font-family:
+        "Trebuchet MS",
+        system-ui,
+        sans-serif;
+
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    text-transform: capitalize;
+}
+
+
+/* 04. Day and Guest Indicator */
+
+#day {
+    padding: 5px 12px;
+
+    background: #f9dcb6;
+    color: var(--hud-brown);
+
+    border: 1px solid var(--hud-border);
+    border-radius: 999px;
+
+    font-weight: 750;
+    letter-spacing: 0.06em;
+}
+
+
+/* 05. Header Buttons */
+
+body > header #cameraButton,
+body > header #help {
+    background: var(--hud-light);
+    color: var(--hud-brown);
+
+    border: 1px solid var(--hud-border);
+    border-radius: 999px;
+
+    font-weight: 650;
+
+    box-shadow: 0 3px 0 #d9b38e;
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        filter 0.2s ease;
+}
+
+body > header #cameraButton:hover,
+body > header #help:hover {
+    background: #ffe5c2;
+    box-shadow: 0 3px 0 #d9b38e,
+                0 0 12px #ffe2ad88;
+}
+
+body > header #cameraButton:active,
+body > header #help:active {
+    box-shadow: 0 1px 0 #d9b38e;
+}
+
+
+/* 06. Kitchen Frame */
+
+#kitchen {
+    border-radius: 16px 16px 0 0;
+
+    box-shadow:
+        0 0 0 1px #d6ad85,
+        0 5px 18px #79502b12;
+}
+
+
+/* 07. Primary Gameplay Action */
+
+#kitchen .actions #action {
+    background: var(--hud-orange);
+    color: #fff8eb;
+
+    border: 1px solid #e5ac7c;
+    border-radius: 999px;
+
+    font-weight: 750;
+
+    box-shadow:
+        0 4px 0 #ad6c42;
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        filter 0.2s ease;
+}
+
+#kitchen .actions #action:hover:not(:disabled) {
+    background: #df9c68;
+
+    box-shadow:
+        0 4px 0 #ad6c42,
+        0 0 18px #ffe0a780;
+}
+
+#kitchen .actions #action:active:not(:disabled) {
+    box-shadow: 0 1px 0 #ad6c42;
+    filter: brightness(0.96);
+}
+
+
+/* 08. Secondary Gameplay Action */
+
+#kitchen .actions #undo {
+    background: #fff1db;
+    color: var(--hud-brown);
+
+    border: 1px solid var(--hud-border);
+    border-radius: 999px;
+
+    font-weight: 650;
+
+    box-shadow: 0 3px 0 #c69e77;
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+#kitchen .actions #undo:hover:not(:disabled) {
+    background: #ffe5bf;
+}
+
+#kitchen .actions #undo:active:not(:disabled) {
+    box-shadow: 0 1px 0 #c69e77;
+}
+
+
+/* 09. Disabled Button State */
+
+#kitchen .actions button:disabled {
+    opacity: 0.45;
+    cursor: default;
+    box-shadow: none;
+}
+
+
+/* 10. Guest Description */
+
+main > .bar {
+    background: var(--hud-light);
+    color: var(--hud-brown);
+
+    border-left: 1px solid var(--hud-border);
+    border-right: 1px solid var(--hud-border);
+}
+
+main > .bar #message {
+    color: #936b4e;
+    font-weight: 500;
+}
+
+
+/* 11. Guest Profile */
+
+#guestProfile {
+    background: var(--hud-light);
+
+    border-top: 1px dashed #e7c8a5;
+    border-left: 1px solid var(--hud-border);
+    border-right: 1px solid var(--hud-border);
+    border-bottom: 1px solid var(--hud-border);
+
+    border-radius: 0 0 12px 12px;
+
+    color: var(--hud-brown);
+}
+
+#profileName {
+    font-weight: 750;
+    letter-spacing: 0.01em;
+}
+
+#guestProfile .favorite-label {
+    color: #db8b70;
+}
+
+
+/* 12. Experience Panel */
+
+#progressPanel {
+    background: var(--hud-cream);
+
+    color: var(--hud-brown);
+
+    border: 1px solid var(--hud-border);
+    border-radius: 10px;
+
+    margin-top: 4px;
+}
+
+#xpLabel {
+    color: var(--hud-brown);
+    font-weight: 800;
+}
+
+#nextUnlock {
+    color: #a47751;
+    font-weight: 550;
+}
+
+#saveStatus {
+    color: #8c9c7f;
+}
+
+
+/* 13. Custom Experience Bar */
+
+#xpBar {
+    appearance: none;
+    -webkit-appearance: none;
+
+    height: 9px;
+
+    border: none;
+    border-radius: 999px;
+
+    background: #ead6bc;
+
+    overflow: hidden;
+}
+
+#xpBar::-webkit-progress-bar {
+    background: #ead6bc;
+    border-radius: 999px;
+}
+
+#xpBar::-webkit-progress-value {
+    background: linear-gradient(
+        90deg,
+        #cf8958,
+        #edb978
+    );
+
+    border-radius: 999px;
+}
+
+#xpBar::-moz-progress-bar {
+    background: linear-gradient(
+        90deg,
+        #cf8958,
+        #edb978
+    );
+
+    border-radius: 999px;
+}
+
+
+/* 14. Footer */
+
+main > footer {
+    color: var(--hud-muted);
+}
+
+#score {
+    color: var(--hud-brown);
+    font-weight: 650;
+}
+
+main > footer > span:nth-child(2) {
+    color: #b39a80;
+}
+
+#restart {
+    background: transparent;
+    color: #a78060;
+
+    border: 1px solid #dfc5a8;
+    border-radius: 999px;
+
+    box-shadow: none;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+#restart:hover {
+    background: #f7d8b9;
+    color: var(--hud-brown);
+}
+
+
+/* 15. Camera Status Styling */
+
+#cameraPanel {
+    background: var(--hud-light);
+
+    border: 1px solid var(--hud-border);
+    border-radius: 12px;
+
+    box-shadow: 0 4px 12px #79502b22;
+}
+
+#handStatus {
+    color: var(--hud-brown);
+    background: var(--hud-cream);
+
+    font-weight: 600;
+}
+
+
+/* 16. Customer Review Styling */
+
+#catReview {
+    background: #fff5e5f5;
+
+    border: 1px solid var(--hud-border);
+    border-radius: 16px;
+
+    color: var(--hud-brown);
+
+    box-shadow: 0 5px 15px #79502b22;
+}
+
+#reviewName {
+    color: var(--hud-brown);
+    font-weight: 800;
+}
+
+#reviewStars {
+    color: #dfa34e;
+}
+
+#reviewText {
+    color: #936b4e;
+}
+
+
+/* 17. Keyboard Accessibility */
+
+body > header button:focus-visible,
+#kitchen .actions button:focus-visible,
+#restart:focus-visible {
+    outline: 2px solid #d28b52;
+    outline-offset: 3px;
+}
+
+
+/* 18. Compact Screen Adaptation */
+
+@media (max-width: 650px) {
+
+    #day {
+        padding: 3px 5px;
+        letter-spacing: 0;
+    }
+
+    #progressPanel {
+        margin-top: 2px;
+    }
+
+    #xpBar {
+        height: 7px;
+        min-width: 35px;
+    }
+
+    #kitchen {
+        border-radius: 10px 10px 0 0;
+    }
+
+}
+
+
+/* 19. Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    body > header button,
+    #kitchen .actions button,
+    #restart {
+        transition: none;
+    }
+
+}
+
+
+/* ========================================
+   GAMEPLAY ANIMATION & VISUAL EFFECTS
+   Little Cat Kitchen
+   UI/UX & Animation - Chang Shu
+   Version 0.8.2
+========================================= */
+
+
+/* 01. Ingredient Hover */
+
+#kitchen:not(.serving) .food:not(.locked) {
+    transition:
+        scale 0.22s ease,
+        filter 0.22s ease;
+}
+
+#kitchen:not(.serving) .food:not(.locked):hover {
+    scale: 1.07;
+
+    filter:
+        brightness(1.08)
+        drop-shadow(0 5px 5px #80512e55);
+}
+
+#kitchen:not(.serving) .food:not(.locked):active {
+    scale: 0.96;
+}
+
+
+/* 02. Ingredient Pickup */
+
+.drag {
+    animation: fxIngredientPickup 0.22s ease-out;
+
+    filter:
+        drop-shadow(0 9px 7px #63432655);
+}
+
+@keyframes fxIngredientPickup {
+
+    from {
+        scale: 0.8;
+        opacity: 0.7;
+    }
+
+    to {
+        scale: 1;
+        opacity: 1;
+    }
+
+}
+
+
+/* 03. Ingredient Drop Feedback */
+
+#bowl.fx-drop .bowlArt {
+    animation: fxBowlDrop 0.35s ease-out;
+}
+
+@keyframes fxBowlDrop {
+
+    0%, 100% {
+        filter: none;
+    }
+
+    40% {
+        filter:
+            brightness(1.1)
+            drop-shadow(0 0 9px #ffe3a8);
+    }
+
+}
+
+
+/* 04. Order Completion Feedback */
+
+#recipe .order-icon.complete span {
+    color: #729a63;
+
+    text-shadow:
+        0 1px 2px #ffffff,
+        0 0 5px #c8e2ad;
+}
+
+#recipe .order-icon.fx-check span {
+    animation: fxOrderCheck 0.4s ease-out;
+}
+
+@keyframes fxOrderCheck {
+
+    0% {
+        scale: 0.4;
+        opacity: 0;
+    }
+
+    60% {
+        scale: 1.35;
+        opacity: 1;
+    }
+
+    100% {
+        scale: 1;
+    }
+
+}
+
+
+/* 05. Complete Order Glow */
+
+#order.fx-order-complete {
+    animation: fxOrderComplete 0.7s ease-out;
+}
+
+@keyframes fxOrderComplete {
+
+    0%, 100% {
+        filter: none;
+    }
+
+    50% {
+        filter:
+            brightness(1.12)
+            drop-shadow(0 0 8px #c4e5a6);
+    }
+
+}
+
+
+/* 06. Mixing Bowl Lighting */
+
+#bowl.fx-mixing .bowlArt {
+    animation: fxMixingGlow 1.8s ease-in-out infinite;
+}
+
+@keyframes fxMixingGlow {
+
+    0%, 100% {
+        filter: none;
+    }
+
+    50% {
+        filter:
+            brightness(1.05)
+            drop-shadow(0 0 8px #ffd79a88);
+    }
+
+}
+
+
+/* 07. Mixing Progress Ring */
+
+#bowl.fx-mixing circle {
+    stroke: #e4aa65;
+    stroke-width: 3;
+
+    animation: fxMixingRing 2s linear infinite;
+}
+
+@keyframes fxMixingRing {
+
+    from {
+        stroke-dashoffset: 0;
+    }
+
+    to {
+        stroke-dashoffset: -20;
+    }
+
+}
+
+
+/* 08. Mixing Button Feedback */
+
+#action.fx-mixing-button {
+    animation: fxMixButton 1.6s ease-in-out infinite;
+}
+
+@keyframes fxMixButton {
+
+    0%, 100% {
+        box-shadow: 0 4px 0 #ad6c42;
+    }
+
+    50% {
+        box-shadow:
+            0 4px 0 #ad6c42,
+            0 0 16px #ffcf8d;
+    }
+
+}
+
+
+/* 09. Cooking Completion Glow */
+
+#bowl.fx-cooking-complete .bowlArt {
+    animation: fxCookingComplete 0.55s ease-out;
+}
+
+@keyframes fxCookingComplete {
+
+    0%, 100% {
+        filter: none;
+    }
+
+    45% {
+        filter:
+            brightness(1.15)
+            drop-shadow(0 0 18px #ffe2a0);
+    }
+
+}
+
+
+/* 10. Independent Visual Effects Layer */
+
+#gameplay-fx-layer {
+    position: absolute;
+    inset: 0;
+
+    z-index: 24;
+
+    overflow: hidden;
+
+    pointer-events: none;
+}
+
+
+/* 11. Golden Sparkle Particles */
+
+.gameplay-sparkle {
+    position: absolute;
+
+    display: block;
+
+    color: #fff3bd;
+
+    font-size: clamp(10px, 2vw, 24px);
+
+    text-shadow:
+        0 0 5px #ffffff,
+        0 0 12px #ffd47b;
+
+    pointer-events: none;
+
+    animation: fxSparkleBurst 0.8s ease-out both;
+}
+
+@keyframes fxSparkleBurst {
+
+    0% {
+        opacity: 0;
+        transform:
+            translate(-50%, -50%)
+            scale(0.2);
+    }
+
+    25% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+            translate(
+                calc(-50% + var(--fx-x)),
+                calc(-50% + var(--fx-y))
+            )
+            rotate(45deg)
+            scale(0.5);
+    }
+
+}
+
+
+/* 12. Cooking Completion Text */
+
+.gameplay-fx-text {
+    position: absolute;
+
+    color: #fff7dc;
+
+    font-size: clamp(12px, 2vw, 22px);
+    font-weight: 800;
+
+    white-space: nowrap;
+
+    text-shadow:
+        0 2px 3px #8c5c38,
+        0 0 8px #ffd89c;
+
+    pointer-events: none;
+
+    animation: fxFloatingText 0.85s ease-out both;
+}
+
+@keyframes fxFloatingText {
+
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 0);
+    }
+
+    25% {
+        opacity: 1;
+    }
+
+    75% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -35px);
+    }
+
+}
+
+
+/* 13. Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #kitchen .food,
+    .drag,
+    #bowl.fx-drop .bowlArt,
+    #bowl.fx-mixing .bowlArt,
+    #bowl.fx-mixing circle,
+    #bowl.fx-cooking-complete .bowlArt,
+    #action.fx-mixing-button,
+    #recipe .order-icon.fx-check span,
+    #order.fx-order-complete,
+    .gameplay-sparkle,
+    .gameplay-fx-text {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .gameplay-sparkle,
+    .gameplay-fx-text {
+        display: none;
+    }
+
+}
+
+
+/* ========================================
+   SAVE & RESUME SYSTEM
+   Little Cat Kitchen
+   UI/UX & Animation Design - Chang Shu
+   Version 0.9.0
+======================================== */
+
+
+/* ========================================
+   01. NEW MAIN MENU ARTWORK
+======================================== */
+
+#main-menu.save-menu-v2 {
+
+    background-image: url("assets/main-menu-v2.png");
+
+    background-color: #e5c9a5;
+
+    background-position: center;
+
+    background-repeat: no-repeat;
+
+    background-size: contain;
+
+}
+
+
+#main-menu.save-menu-v2 .menu-artwork {
+
+    container-type: inline-size;
+
+    width: min(100vw, calc(100vh * 1648 / 928));
+
+    aspect-ratio: 1648 / 928;
+
+}
+
+
+/* ========================================
+   02. MENU BUTTON POSITIONS
+======================================== */
+
+.save-menu-v2 .menu-hitbox {
+
+    position: absolute;
+
+    left: 75%;
+
+    width: 29%;
+
+    height: 9%;
+
+    z-index: 10;
+
+    border-radius: 18px;
+
+    background: transparent;
+
+    border: none;
+
+    box-shadow: none;
+
+    cursor: pointer;
+
+}
+
+
+/* Continue */
+
+.save-menu-v2 #menu-continue {
+
+    top: 48%;
+
+    height: 13%;
+
+}
+
+
+/* New Game */
+
+.save-menu-v2 #menu-play {
+
+    top: 61%;
+
+}
+
+
+/* How to Play */
+
+.save-menu-v2 #menu-help {
+
+    top: 73%;
+
+}
+
+
+/* Settings */
+
+.save-menu-v2 #menu-settings {
+
+    top: 85%;
+
+}
+
+
+/* ========================================
+   03. BUTTON INTERACTION
+======================================== */
+
+.save-menu-v2 .menu-hitbox:hover:not(:disabled) {
+
+    background: rgba(255, 250, 230, 0.16);
+
+    box-shadow:
+        0 0 22px rgba(255, 238, 200, 0.55),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+
+}
+
+
+.save-menu-v2 .menu-hitbox:active:not(:disabled) {
+
+    transform:
+        translate(-50%, -50%)
+        scale(0.97);
+
+    background: rgba(112, 83, 54, 0.12);
+
+}
+
+
+.save-menu-v2 .menu-hitbox:focus-visible {
+
+    outline: 3px solid #fff5d8;
+
+    outline-offset: 4px;
+
+}
+
+
+/* Disabled Continue Button */
+
+.save-menu-v2 #menu-continue:disabled {
+
+    cursor: not-allowed;
+
+    background: rgba(117, 107, 91, 0.22);
+
+    box-shadow: none;
+
+}
+
+
+/* ========================================
+   04. DYNAMIC SAVE PREVIEW
+======================================== */
+
+#menu-save-preview {
+
+    position: absolute;
+
+    left: 75%;
+
+    top: 51.1%;
+
+    transform: translate(-50%, -50%);
+
+    width: 24%;
+
+    min-height: 3.2%;
+
+    padding: 0.3% 0.5%;
+
+    box-sizing: border-box;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    z-index: 12;
+
+    background: #f5ecd5;
+
+    color: #657052;
+
+    border-radius: 5px;
+
+    font-family: inherit;
+
+    font-size: clamp(9px, 1.15vw, 18px);
+
+    font-size: clamp(8px, 1.15cqw, 18px);
+
+    font-weight: 600;
+
+    line-height: 1.25;
+
+    text-align: center;
+
+    white-space: nowrap;
+
+    pointer-events: none;
+
+}
+
+
+#menu-save-preview.no-save {
+
+    color: #9a8973;
+
+}
+
+
+#menu-save-preview.has-save {
+
+    color: #5f7951;
+
+}
+
+
+/* ========================================
+   05. NEW GAME CONFIRMATION DIALOG
+======================================== */
+
+#new-game-dialog {
+
+    position: fixed;
+
+    inset: 0;
+
+    box-sizing: border-box;
+
+    width: min(460px, 90vw);
+
+    max-height: 90vh;
+
+    margin: auto;
+
+    padding: 32px;
+
+    background: #fff8eb;
+
+    color: #765b43;
+
+    border: 2px solid #d6bd9b;
+
+    border-radius: 26px;
+
+    box-shadow:
+        0 24px 80px rgba(70, 45, 25, 0.28);
+
+    overflow-y: auto;
+
+}
+
+
+#new-game-dialog[open] {
+
+    animation: saveDialogEnter 0.3s ease both;
+
+}
+
+
+#new-game-dialog::backdrop {
+
+    background: rgba(64, 45, 30, 0.45);
+
+    backdrop-filter: blur(6px);
+
+}
+
+
+/* ========================================
+   06. CONFIRMATION CONTENT
+======================================== */
+
+.save-confirm-content {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    text-align: center;
+
+}
+
+
+.save-confirm-icon {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 62px;
+
+    height: 62px;
+
+    margin-bottom: 14px;
+
+    border-radius: 50%;
+
+    background: #eee2cc;
+
+    color: #b68b65;
+
+    font-size: 36px;
+
+    line-height: 1;
+
+}
+
+
+#new-game-dialog .settings-eyebrow {
+
+    color: #a28b70;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    letter-spacing: 2.5px;
+
+}
+
+
+#new-game-title {
+
+    margin: 10px 0 12px;
+
+    color: #674c35;
+
+    font-size: 30px;
+
+    font-weight: 700;
+
+    line-height: 1.2;
+
+}
+
+
+#new-game-description {
+
+    margin: 0 0 20px;
+
+    color: #8b725b;
+
+    font-size: 15px;
+
+    line-height: 1.65;
+
+}
+
+
+/* ========================================
+   07. CURRENT SAVE DETAILS
+======================================== */
+
+.save-confirm-preview {
+
+    box-sizing: border-box;
+
+    width: 100%;
+
+    padding: 17px 14px;
+
+    background: #f0e6d4;
+
+    border: 1px solid #e0cfb3;
+
+    border-radius: 15px;
+
+    color: #715a42;
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+    line-height: 1.8;
+
+    white-space: pre-line;
+
+}
+
+
+.save-confirm-note {
+
+    margin: 16px 0 22px;
+
+    color: #9a826b;
+
+    font-size: 12px;
+
+    line-height: 1.7;
+
+}
+
+
+/* ========================================
+   08. CONFIRMATION BUTTONS
+======================================== */
+
+.save-confirm-actions {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    width: 100%;
+
+}
+
+
+#new-game-dialog button {
+
+    box-sizing: border-box;
+
+    width: 100%;
+
+    min-height: 46px;
+
+    margin: 0;
+
+    padding: 12px 18px;
+
+    border-radius: 14px;
+
+    font-family: inherit;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+
+}
+
+
+/* Safe Primary Action */
+
+#new-game-cancel {
+
+    background: #81966f;
+
+    color: #fffaf0;
+
+    border: 1px solid #748963;
+
+    box-shadow: 0 3px 0 #6d815d;
+
+}
+
+
+#new-game-cancel:hover {
+
+    background: #718861;
+
+    transform: translateY(-1px);
+
+}
+
+
+/* Destructive Secondary Action */
+
+#new-game-confirm {
+
+    background: transparent;
+
+    color: #aa765b;
+
+    border: 1px solid #cda78b;
+
+    box-shadow: none;
+
+}
+
+
+#new-game-confirm:hover {
+
+    background: #f3e1d2;
+
+}
+
+
+#new-game-dialog button:active {
+
+    transform: translateY(1px);
+
+}
+
+
+#new-game-dialog button:focus-visible {
+
+    outline: 3px solid #b5c3a1;
+
+    outline-offset: 3px;
+
+}
+
+
+/* ========================================
+   09. DIALOG ANIMATION
+======================================== */
+
+@keyframes saveDialogEnter {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateY(12px)
+            scale(0.97);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateY(0)
+            scale(1);
+
+    }
+
+}
+
+
+/* ========================================
+   10. RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 600px) {
+
+    #new-game-dialog {
+
+        padding: 24px;
+
+        border-radius: 20px;
+
+    }
+
+    #new-game-title {
+
+        font-size: 25px;
+
+    }
+
+    #new-game-description {
+
+        font-size: 13px;
+
+    }
+
+    .save-confirm-preview {
+
+        font-size: 13px;
+
+    }
+
+    .save-confirm-icon {
+
+        width: 48px;
+
+        height: 48px;
+
+        font-size: 28px;
+
+    }
+
+}
+
+
+/* ========================================
+   11. REDUCED MOTION ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #new-game-dialog,
+
+    #new-game-dialog button,
+
+    .save-menu-v2 .menu-hitbox {
+
+        animation: none;
+
+        transition: none;
+
+    }
+
+}
+
+
+/* ========================================
+   END - SAVE & RESUME UI v0.9.0
+======================================== */
+
+
+/* ========================================
+   v0.9.0 - Save Menu Visual Alignment Fix
+======================================== */
+
+.save-menu-v2 .menu-hitbox {
+
+    left: 74.1%;
+
+    width: 31.5%;
+
+    height: 10.5%;
+
+    border-radius: 999px;
+
+}
+
+/* Continue */
+
+.save-menu-v2 #menu-continue {
+
+    top: 41.3%;
+
+    width: 34.5%;
+
+    height: 15.5%;
+
+}
+
+/* New Game */
+
+.save-menu-v2 #menu-play {
+
+    top: 56.5%;
+
+}
+
+/* How to Play */
+
+.save-menu-v2 #menu-help {
+
+    top: 68.8%;
+
+}
+
+/* Settings */
+
+.save-menu-v2 #menu-settings {
+
+    top: 81%;
+
+}
+
+/* Correct Dynamic Save Text Position */
+
+#menu-save-preview {
+
+    left: 78%;
+
+    top: 44.2%;
+
+    width: 23.5%;
+
+    height: 4%;
+
+    padding: 0;
+
+    background: #fce6be;
+
+    border-radius: 0;
+
+    color: #994c30;
+
+    font-size: clamp(8px, 1.5cqw, 25px);
+
+    font-weight: 700;
+
+    line-height: 1;
+
+}
+
+#menu-save-preview.has-save {
+
+    color: #994c30;
+
+}
+
+#menu-save-preview.no-save {
+
+    color: #9b8971;
+
+}
+
+
+/* ========================================
+   ADAPTIVE MAIN MENU
+   Little Cat Kitchen
+   UI/UX Design - Chang Shu
+   Version 0.9.0.1
+======================================== */
+
+
+/* 01. Original Main Menu - No Save */
+
+#main-menu.save-menu-v2.menu-fresh {
+
+    background-image: url("assets/main-menu.jpg");
+
+    background-color: var(--ui-peach);
+
+}
+
+
+/* Hide Save-specific Elements */
+
+#main-menu.menu-fresh #menu-continue,
+
+#main-menu.menu-fresh #menu-save-preview {
+
+    display: none;
+
+}
+
+
+/* Restore Original Button Dimensions */
+
+#main-menu.menu-fresh .menu-hitbox {
+
+    left: 75%;
+
+    width: 28.4%;
+
+    height: 11.5%;
+
+    border-radius: 999px;
+
+}
+
+
+/* Original Play Button */
+
+#main-menu.menu-fresh #menu-play {
+
+    top: 55.5%;
+
+}
+
+
+/* Original How to Play Button */
+
+#main-menu.menu-fresh #menu-help {
+
+    top: 69%;
+
+}
+
+
+/* Original Settings Button */
+
+#main-menu.menu-fresh #menu-settings {
+
+    top: 82.5%;
+
+}
+
+
+/* 02. Saved Game Main Menu */
+
+#main-menu.save-menu-v2.menu-resume {
+
+    background-image: url("assets/main-menu-v2.png");
+
+    background-color: #e5c9a5;
+
+}
+
+
+#main-menu.menu-resume #menu-continue {
+
+    display: block;
+
+}
+
+
+#main-menu.menu-resume #menu-save-preview {
+
+    display: flex;
+
+}
+
+
+/* 03. Prevent Incorrect Menu Flash */
+
+#main-menu.menu-initializing .menu-hitbox,
+
+#main-menu.menu-initializing #menu-save-preview {
+
+    visibility: hidden;
+
+}
+
+
+/* ========================================
+   END - ADAPTIVE MAIN MENU
+======================================== */
+

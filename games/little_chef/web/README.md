@@ -88,3 +88,8 @@ node tests/friends.cjs
 node tests/delivery.cjs
 node tests/scene-lifecycle.cjs
 ```
+
+
+## Opening UI and save controls — Chang Shu v0.10 integration
+
+The main menu includes the v0.10 adaptive design, Continue, New Game with a confirmation dialog, a saved-day preview, illustrated How to Play, control settings and gameplay feedback effects. Continue resumes the existing progress without clearing it. Starting a new game only resets progress after confirmation. This UI is merged with the current five-guest days, cat journal, new friend visits, personality dialogue and team audio; the older generated bundle on the UI branch is replaced by a fresh build of the combined sources.

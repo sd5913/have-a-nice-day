@@ -19,28 +19,106 @@
 
     <!-- ========================================
          MAIN MENU
-         UI/UX Design - Chang Shu
+         UI/UX & Animation Design - Chang Shu
+         v0.9.0 - Save & Resume System
     ========================================= -->
 
-    <section id="main-menu" aria-label="Main menu">
+    <section
+        id="main-menu"
+        class="save-menu-v2"
+        aria-label="Main menu">
 
         <div class="menu-artwork">
+
+            <!-- Ambient Animation Layers -->
+
+            <div class="menu-atmosphere" aria-hidden="true">
+
+                <div class="menu-sunlight"></div>
+
+                <div class="menu-ambient-glow"></div>
+
+                <div class="menu-dust">
+
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+
+                </div>
+
+                <!-- Sleeping Cat Animation -->
+
+                <div class="menu-sleep">
+
+                    <span>Z</span>
+                    <span>z</span>
+                    <span>z</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- Continue Existing Game -->
+
+            <button
+                id="menu-continue"
+                class="menu-hitbox"
+                type="button"
+                aria-label="Continue saved game"
+                aria-describedby="menu-save-preview"
+                disabled>
+            </button>
+
+
+            <!-- Dynamic Save Preview -->
+
+            <div
+                id="menu-save-preview"
+                class="menu-save-preview"
+                role="status"
+                aria-live="polite">
+
+                No saved game yet
+
+            </div>
+
+
+            <!-- New Game -->
 
             <button
                 id="menu-play"
                 class="menu-hitbox"
-                aria-label="Play">
+                type="button"
+                aria-label="New Game">
             </button>
+
+
+            <!-- How to Play -->
 
             <button
                 id="menu-help"
                 class="menu-hitbox"
+                type="button"
                 aria-label="How to Play">
             </button>
+
+
+            <!-- Settings -->
 
             <button
                 id="menu-settings"
                 class="menu-hitbox"
+                type="button"
                 aria-label="Settings">
             </button>
 
@@ -50,45 +128,202 @@
 
 
     <!-- ========================================
-         SETTINGS INTERFACE
+         NEW GAME CONFIRMATION
+         Protect Existing Saved Progress
     ========================================= -->
 
-    <dialog id="menu-settings-dialog">
+    <dialog
+        id="new-game-dialog"
+        class="save-confirm-dialog"
+        aria-labelledby="new-game-title"
+        aria-describedby="new-game-description">
 
-        <h2>Settings</h2>
+        <div class="save-confirm-content">
 
-        <p>Choose your preferred control mode.</p>
+            <span
+                class="save-confirm-icon"
+                aria-hidden="true">
 
-        <label>
-            <input
-                type="radio"
-                name="menu-input"
-                value="mouse"
-                checked>
-            Mouse Control
-        </label>
+                ♡
 
-        <p>
-            <label>
+            </span>
+
+            <span class="settings-eyebrow">
+
+                LITTLE CAT KITCHEN
+
+            </span>
+
+            <h2 id="new-game-title">
+
+                A fresh start?
+
+            </h2>
+
+            <p id="new-game-description">
+
+                Starting a new game will replace
+                your current saved progress.
+
+            </p>
+
+            <div
+                id="new-game-save-details"
+                class="save-confirm-preview">
+
+                Your current kitchen
+
+            </div>
+
+            <p class="save-confirm-note">
+
+                Your completed orders, XP,
+                unlocked ingredients and friendships
+                will be reset.
+
+            </p>
+
+            <div class="save-confirm-actions">
+
+                <button
+                    id="new-game-cancel"
+                    class="save-cancel-button"
+                    type="button"
+                    autofocus>
+
+                    Keep my kitchen
+
+                </button>
+
+                <button
+                    id="new-game-confirm"
+                    class="save-reset-button"
+                    type="button">
+
+                    Start New Game
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- ========================================
+         SETTINGS INTERFACE
+         UI/UX Design - Chang Shu
+    ========================================= -->
+
+    <dialog
+        id="menu-settings-dialog"
+        aria-labelledby="settings-title">
+
+        <div class="settings-header">
+
+            <span class="settings-eyebrow">
+                LITTLE CAT KITCHEN
+            </span>
+
+            <h2 id="settings-title">Settings</h2>
+
+            <p>Make yourself at home.</p>
+
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <fieldset class="settings-options">
+
+            <legend>Control Mode</legend>
+
+            <!-- Mouse Control -->
+
+            <label class="settings-option">
+
+                <input
+                    type="radio"
+                    name="menu-input"
+                    value="mouse"
+                    checked>
+
+                <span class="settings-option-content">
+
+                    <strong>Mouse Control</strong>
+
+                    <small>
+                        Click, drag and stir with your mouse.
+                    </small>
+
+                </span>
+
+                <span
+                    class="settings-indicator"
+                    aria-hidden="true">
+                </span>
+
+            </label>
+
+
+            <!-- Hand Gesture Control -->
+
+            <label class="settings-option">
+
                 <input
                     type="radio"
                     name="menu-input"
                     value="hand">
-                Hand Gesture Control
+
+                <span class="settings-option-content">
+
+                    <strong>Hand Gesture</strong>
+
+                    <small>
+                        Pinch, move and release using your hand.
+                    </small>
+
+                </span>
+
+                <span
+                    class="settings-indicator"
+                    aria-hidden="true">
+                </span>
+
             </label>
-        </p>
+
+
+            <!-- Camera Requirements -->
+
+            <div class="settings-camera-note">
+
+                <strong>Before you start</strong>
+
+                <p>
+                    Camera access and an internet connection
+                    are required for hand gesture recognition.
+                </p>
+
+            </div>
+
+        </fieldset>
+
+        <div class="settings-divider"></div>
 
         <button
             id="menu-settings-close"
-            class="primary">
+            class="primary"
+            type="button">
+
             Back
+
         </button>
 
     </dialog>
 
 
     <!-- ========================================
-         EXISTING GAMEPLAY MODULE
+         GAMEPLAY HEADER
     ========================================= -->
 
     <header>
@@ -373,58 +608,93 @@
          HOW TO PLAY
     ========================================= -->
 
-    <dialog id="intro">
+    <dialog id="intro" aria-label="How to Play">
 
-        <h2>Welcome to your little kitchen.</h2>
+        <div class="tutorial-artwork">
 
-        <p>
-            Start with six ingredients: chicken,
-            turkey, carrots, fish, pumpkin and peas.
-            Serve five orders each day, including
-            a returning customer. A regular and their new friend each take one of the five daily places. Complete meals
-            to earn XP; perfect orders earn more.
-            Open the delivery box at 20 XP to unlock
-            eggs and broccoli. Read their orders,
-            cook a meal and see how they like it.
-        </p>
+            <img
+                class="tutorial-image"
+                src="assets/how-to-play.png"
+                alt="How to Play: Order, Cook and Serve.">
 
-        <ol>
+            <div class="tutorial-accessible">
 
-            <li>
-                Drag food from the fridge or table
-                into the bowl.
-            </li>
+                <h2>How to Play</h2>
 
-            <li>
-                Select <b>Mix ingredients</b>,
-                then hold the mixing button or hold
-                the mouse button and draw circles
-                around the bowl.
-            </li>
+                <p>
+                    Start with six ingredients: chicken,
+                    turkey, carrots, fish, pumpkin and peas.
+                </p>
 
-            <li>
-                When mixing is done, the bowl slides
-                to your guest automatically.
-                Watch the taste test, read the review,
-                then meet the next guest.
-            </li>
+                <p>
+                    Read the cat's order and drag the
+                    correct ingredients into the bowl.
+                </p>
 
-        </ol>
+                <p>
+                    Select Mix ingredients, then hold
+                    the mixing button or draw circles
+                    around the bowl to stir.
+                </p>
 
-        <p>
-            No timer. No penalty for a wrong order. Correct orders add 20 friendship with your guest. Your day and completed meals are saved; an unfinished bowl restarts when you reopen the game.
-            Use your mouse or enable hand control.
-            Pinch to grab, release to drop.
-            Hold your fingers together and circle to stir.
-            Camera images stay on your device;
-            internet is needed to load the hand model.
-        </p>
+                <p>
+                    When mixing is complete, the bowl
+                    slides to your guest automatically.
+                    Watch the taste test, read the review,
+                    and meet the next guest.
+                </p>
 
-        <button
-            class="primary"
-            id="begin">
-            Let's cook
-        </button>
+                <p>
+                    For hand control, open your hand,
+                    pinch to grab and release to drop.
+                    Hold your fingers together and
+                    circle the bowl to stir.
+                </p>
+
+                <p>
+                    Serve five orders each day,
+                    including any new friend brought by a regular.
+                    Complete meals to earn XP;
+                    perfect orders earn more.
+                </p>
+
+                <p>
+                    Open the delivery box at 20 XP
+                    to unlock eggs and broccoli.
+                </p>
+
+                <p>
+                    Correct orders add 20 friendship
+                    points with your guest.
+                </p>
+
+                <p>
+                    Your day and completed meals are
+                    saved automatically on this browser.
+                    An unfinished bowl restarts when
+                    you reopen the game.
+                </p>
+
+                <p>
+                    There is no timer or penalty
+                    for a wrong order.
+                    Internet is required to load
+                    the hand recognition model.
+                    Camera images stay on your device.
+                </p>
+
+            </div>
+
+            <button
+                id="begin"
+                class="tutorial-hitbox"
+                aria-label="Got it!">
+
+                Got it!
+
+            </button>
+
+        </div>
 
     </dialog>
 
