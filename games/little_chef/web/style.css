@@ -222,7 +222,7 @@ header{gap:5px;height:39px}
     box-shadow: none;
 }
 
-#kitchen:has(> #dawnLighting:not([hidden])) :is(#cat, #cat-lick, #customerEntrance) {
+#kitchen:has(> #dawnLighting:not([hidden])) :is(#cat, #cat-lick, #customerEntrance, #bowl, #bowlFront) {
     display: none;
 }
 
