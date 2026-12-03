@@ -107,6 +107,7 @@ for(let i=0;i<5;i++){
  closing=action();
 }
 if(stage!=='closed'||receipts.length!==5||sounds.at(-1)!=='victory')throw Error('day end sound');
+if($('#recipe').children.length)throw Error('the recipe board should be empty after closing the kitchen');
 if(!paused||$('#roundEndCard').hidden||$('#summary').open)throw Error('round end card should block gameplay and summary');
 if(!$('#dawnTransition').hidden||!$('#dawnLighting').hidden)throw Error('dawn must wait until the next day is requested');
 const fish=$('#roundEndFish').children;

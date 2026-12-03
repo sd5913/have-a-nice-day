@@ -720,6 +720,7 @@ async function showDawnTransition(){
 
 async function closeDay(withTransition=false){
     setStage('closed');
+    $('#recipe').replaceChildren();
     const correct=receipts.filter(r=>r.correct).length;
     const xp=receipts.reduce((n,r)=>n+r.earned,0);
     const friendship=receipts.reduce((n,r)=>n+r.bondGain,0);
