@@ -122,8 +122,8 @@ These elements contribute to an intuitive, responsive, and immersive cooking exp
 | --- | --- |
 | **Chang Shu** | UI/UX Design, Game Interface Design & Animation Design |
 | **Li Xinyang** | Gameplay & Game Mechanics Design, Game Art Design, Game Programming & Hand Gesture Tracking |
-| **Lin Tian Miao** | Visual Effects (VFX) & Sound Design (SFX) |
-| **Lindes** |
+| **Lin Tianmiao** | Visual Effects (VFX), Sound Design (SFX) & Game Iteration Documentation |
+| **Lindes** | Start Screen Animation Design |
 
 ## Academic Project
 
