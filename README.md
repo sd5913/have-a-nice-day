@@ -110,11 +110,14 @@ These elements contribute to an intuitive, responsive, and immersive cooking exp
 - [x] Experience and ingredient progression
 - [x] Alternative mouse controls
 - [x] Sound effects
-- [ ] Opening instruction interface
-- [ ] UI/UX refinement
-- [ ] Animation and visual effects refinement
-- [ ] Game ending interface
-- [ ] Playtesting and final optimization
+- [x] Illustrated How to Play and control settings
+- [x] Save and resume with a saved-day preview
+- [x] Cat journal for customer profiles
+- [x] Customer entrance animations, dawn transitions, and end-of-day summaries
+
+## Credits
+
+- **Sound effects** — [Pixabay Audio](https://pixabay.com/sound-effects/)
 
 ## Team & Responsibilities
 
