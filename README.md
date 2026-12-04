@@ -1,5 +1,17 @@
 # Little Cat Kitchen
 
+## Play the Game
+
+1. [Download the project ZIP](https://github.com/sd5913/have-a-nice-day/archive/refs/heads/main.zip) and extract it.
+2. Open `games/little_chef/web/Play.html` in a current version of Chrome or Edge. Keep the `play-bundle` folder beside `Play.html`.
+3. Play offline with a mouse, or choose **Enable hand control** with an internet connection and grant camera permission.
+
+See the [browser game guide](games/little_chef/web/README.md) for controls and local development instructions.
+
+## Weekly Progress
+
+The [GitHub Projects board](https://github.com/orgs/sd5913/projects/32) contains our weekly iterations and dated tutor review cards with progress, feedback, and next steps.
+
 ## Game Concept
 
 Little Cat Kitchen is a gesture-based 3D cozy cooking game that combines natural hand interaction, virtual pet experiences, and casual cooking gameplay.
