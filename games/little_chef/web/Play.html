@@ -1,13 +1,10 @@
-<!doctype html><html><meta charset="utf-8"><title>Little Cat Kitchen</title><body style="background:#f1e8d9;font:16px system-ui;color:#514b40"><p id="loading" role="status" aria-live="polite">Opening your kitchen…</p><script>globalThis.kitchenPlayParts=[];</script><script src="play-bundle/part-000.js"></script><script src="play-bundle/part-001.js"></script><script src="play-bundle/part-002.js"></script><script src="play-bundle/part-003.js"></script><script src="play-bundle/part-004.js"></script><script src="play-bundle/part-005.js"></script><script src="play-bundle/part-006.js"></script><script src="play-bundle/part-007.js"></script><script src="play-bundle/part-008.js"></script><script src="play-bundle/part-009.js"></script><script src="play-bundle/part-010.js"></script><script src="play-bundle/part-011.js"></script><script src="play-bundle/part-012.js"></script><script src="play-bundle/part-013.js"></script><script src="play-bundle/part-014.js"></script><script src="play-bundle/part-015.js"></script><script src="play-bundle/part-016.js"></script><script src="play-bundle/part-017.js"></script><script src="play-bundle/part-018.js"></script><script src="play-bundle/part-019.js"></script><script src="play-bundle/part-020.js"></script><script src="play-bundle/part-021.js"></script><script src="play-bundle/part-022.js"></script><script src="play-bundle/part-023.js"></script><script src="play-bundle/part-024.js"></script><script src="play-bundle/part-025.js"></script><script src="play-bundle/part-026.js"></script><script src="play-bundle/part-027.js"></script><script src="play-bundle/part-028.js"></script><script src="play-bundle/part-029.js"></script><script src="play-bundle/part-030.js"></script><script src="play-bundle/part-031.js"></script><script src="play-bundle/part-032.js"></script><script src="play-bundle/part-033.js"></script><script src="play-bundle/part-034.js"></script><script src="play-bundle/part-035.js"></script><script src="play-bundle/part-036.js"></script><script src="play-bundle/part-037.js"></script><script src="play-bundle/part-038.js"></script><script src="play-bundle/part-039.js"></script><script src="play-bundle/part-040.js"></script><script src="play-bundle/part-041.js"></script><script src="play-bundle/refinements.js"></script><script>
+<!doctype html><html><meta charset="utf-8"><title>Little Cat Kitchen</title><body style="background:#f1e8d9;font:16px system-ui;color:#514b40"><p id="loading" role="status" aria-live="polite">Opening your kitchen…</p><script>globalThis.kitchenPlayParts=[];globalThis.kitchenImageURLs=[];</script><script src="play-bundle/image-000.js"></script><script src="play-bundle/image-001.js"></script><script src="play-bundle/image-002.js"></script><script src="play-bundle/image-003.js"></script><script src="play-bundle/image-004.js"></script><script src="play-bundle/image-005.js"></script><script src="play-bundle/image-006.js"></script><script src="play-bundle/image-007.js"></script><script src="play-bundle/image-008.js"></script><script src="play-bundle/image-009.js"></script><script src="play-bundle/image-010.js"></script><script src="play-bundle/image-011.js"></script><script src="play-bundle/image-012.js"></script><script src="play-bundle/image-013.js"></script><script src="play-bundle/image-014.js"></script><script src="play-bundle/image-015.js"></script><script src="play-bundle/image-016.js"></script><script src="play-bundle/image-017.js"></script><script src="play-bundle/image-018.js"></script><script src="play-bundle/image-019.js"></script><script src="play-bundle/image-020.js"></script><script src="play-bundle/image-021.js"></script><script src="play-bundle/image-022.js"></script><script src="play-bundle/image-023.js"></script><script src="play-bundle/image-024.js"></script><script src="play-bundle/image-025.js"></script><script src="play-bundle/image-026.js"></script><script src="play-bundle/part-000.js"></script><script src="play-bundle/part-001.js"></script><script src="play-bundle/part-002.js"></script><script src="play-bundle/part-003.js"></script><script src="play-bundle/part-004.js"></script><script src="play-bundle/part-005.js"></script><script src="play-bundle/part-006.js"></script><script>
 (async()=>{try{
  if(!('DecompressionStream' in globalThis))throw Error('Please use a current version of Chrome, Edge or Safari.');
  const bytes=Uint8Array.from(atob(kitchenPlayParts.join('')),c=>c.charCodeAt(0));globalThis.kitchenPlayParts=null;
  let html=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
- for(const [before,after] of globalThis.kitchenSourceRefinements||[]){
-  if(html.split(before).length!==2)throw Error('Game update does not match this bundle. Please download the complete latest game folder.');
-  html=html.replace(before,()=>after);
- }
- globalThis.kitchenSourceRefinements=null;
+ html=html.replace(/kitchen-image:(\d+):end/g,(_,index)=>globalThis.kitchenImageURLs[index]);
+ globalThis.kitchenImageURLs=null;
  // Share repeated CSS artwork and decode it before the menu's first paint.
  // This avoids painting the ambient overlay while the large menu image is still loading.
  const artwork=new Map();
@@ -20,9 +17,20 @@
   }
   return 'url("'+artwork.get(data)+'")';
  });
- await Promise.all([...artwork.values()].map(url=>{
+ const menuURLs=new Set(artwork.values());
+ for(const match of html.matchAll(/url\(["']?(blob:[^"')\s]+)["']?\)/g))menuURLs.add(match[1]);
+ await Promise.all([...menuURLs].map(url=>{
   const image=new Image();image.src=url;return image.decode();
  }));
+ // Share embedded module and element artwork without retaining repeated base64 strings.
+ html=html.replace(/data:image\/[^"')\s]+/g,data=>{
+  if(!artwork.has(data)){
+   const comma=data.indexOf(','),mime=data.slice(5,comma).split(';')[0];
+   const pixels=Uint8Array.from(atob(data.slice(comma+1)),c=>c.charCodeAt(0));
+   artwork.set(data,URL.createObjectURL(new Blob([pixels],{type:mime})));
+  }
+  return artwork.get(data);
+ });
  document.open();document.write(html);document.close();
 }catch(error){document.getElementById('loading').textContent='Could not load the game. Keep the play-bundle folder beside Play.html, or run index.html from a local server. '+error.message;}})();
 </script></body></html>

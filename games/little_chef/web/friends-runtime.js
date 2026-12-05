@@ -4,17 +4,17 @@ window.FriendActor=(()=>{
  const canvas=document.createElement('canvas');canvas.id='friendEntrance';canvas.width=1600;canvas.height=900;canvas.hidden=true;Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',zIndex:'2',pointerEvents:'none'});document.querySelector('#kitchen').append(canvas);
  const {cats,clamp,ease,entrance}=FriendMotion,ctx=canvas.getContext('2d');
  let catPoseFrames=[],catTasteFrames=[[],[]];
- const bg=new Image();bg.src=friendAssets.restaurant;let sheets=[],poseImages=[],shoulders=[],index=0,mode='entrance',time=0,playing=true,last=0;
+ let sheets=[],poseImages=[],index=0,mode='entrance',time=0,playing=true,last=0;
  const edge=435;
  const counterPaws={left:85,right:171,top:269,width:56,height:42};
  async function load(src){const img=new Image();img.src=friendAssets[src.replace('.png','')];await img.decode();return img;}
- function split(img){const rows=[];for(let row=0;row<4;row++){const frames=[];for(let col=0;col<4;col++){
+ function split(img){const rows=[];for(let row=0;row<2;row++){const frames=[];for(let col=0;col<4;col++){
   const c=document.createElement('canvas');c.width=Math.floor(img.width/4);c.height=Math.floor(img.height/4);const p=c.getContext('2d');p.drawImage(img,col*img.width/4,row*img.height/4,img.width/4,img.height/4,0,0,c.width,c.height);
   const d=p.getImageData(0,0,c.width,c.height),W=c.width,H=c.height,labels=new Uint32Array(W*H),queue=new Uint32Array(W*H);let id=0,biggest=0,biggestSize=0;
   for(let k=3;k<d.data.length;k+=4)d.data[k]=Math.max(0,Math.min(255,(d.data[k]-200)*255/55));
   for(let start=0;start<W*H;start++){if(labels[start]||d.data[start*4+3]<24)continue;id++;let head=0,tail=1;queue[0]=start;labels[start]=id;while(head<tail){const at=queue[head++],x=at%W;for(const next of [x?at-1:-1,x<W-1?at+1:-1,at-W,at+W])if(next>=0&&next<W*H&&!labels[next]&&d.data[next*4+3]>=24){labels[next]=id;queue[tail++]=next;}}if(tail>biggestSize){biggestSize=tail;biggest=id;}}
   let l=W,r=0,t=H,b=0;for(let at=0;at<W*H;at++){if(labels[at]!==biggest){d.data[at*4+3]=0;continue;}if(d.data[at*4+3]>100){const x=at%W,y=Math.floor(at/W);l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}}p.putImageData(d,0,0);frames.push({img:c,l,r,t,b});
- }const width=Math.max(...frames.map(f=>f.r-f.l+1)),height=Math.max(...frames.map(f=>f.b-f.t+1));rows.push(frames.map(f=>{const n=document.createElement('canvas');n.width=width+4;n.height=height+4;const w=f.r-f.l+1,h=f.b-f.t+1;n.getContext('2d').drawImage(f.img,f.l,f.t,w,h,(n.width-w)/2,n.height-h-2,w,h);return {img:n,l:0,t:0,w:n.width,h:n.height};}));}return rows;}
+ }const width=Math.max(...frames.map(f=>f.r-f.l+1)),height=Math.max(...frames.map(f=>f.b-f.t+1));rows.push(frames.map(f=>{const n=document.createElement('canvas');n.width=width+4;n.height=height+4;const w=f.r-f.l+1,h=f.b-f.t+1;n.getContext('2d').drawImage(f.img,f.l,f.t,w,h,(n.width-w)/2,n.height-h-2,w,h);f.img.width=0;f.img.height=0;return {img:n,l:0,t:0,w:n.width,h:n.height};}));}return rows;}
 
 
  async function loadRoundParts(){
@@ -58,20 +58,6 @@ window.FriendActor=(()=>{
  function drawFrame(row,col,x,bottom,height,angle=0){if(window.pairedEntranceActive&&row===1)x+=270*Math.min(1,Math.max(0,(bottom-294)/140));const f=sheets[index][row][col],w=height*f.w/f.h;if(row===0||row===1)contactShadow(x,bottom-1,w*.42,Math.max(3,height*.026),.23);ctx.save();ctx.translate(x,bottom);ctx.rotate(angle);ctx.drawImage(f.img,f.l,f.t,f.w,f.h,-w/2,-height,w,height);ctx.restore();return {x:x-w/2,y:bottom-height,w,h:height,f};}
  function foreground(){ctx.clearRect(0,edge,1600,900-edge);}
 
- const sourceMouths={idle:[.46,.49,.44,.46],taste:[.66,.71,.64,.64]};
- function faceCenter(f){const d=f.img.getContext('2d').getImageData(0,0,f.w,f.h).data;let l=f.w,r=0;for(let y=0;y<f.h*.57;y++)for(let x=0;x<f.w;x++)if(d[(y*f.w+x)*4+3]>200){l=Math.min(l,x);r=Math.max(r,x);}return (l+r)/2;}
- function registered(f,sourceMouth,pose=false){
-  const out=document.createElement('canvas');out.width=320;out.height=315;const p=out.getContext('2d'),scale=300/f.w,left=160-faceCenter(f)*scale,top=258-sourceMouth*f.h*scale;
-  p.save();if(pose){p.beginPath();p.rect(0,0,320,291);p.clip();}p.drawImage(f.img,left,top,f.w*scale,f.h*scale);p.restore();
-  if(pose){const base=sheets[index][2][0];for(const [sourceX,x]of [[.42,92],[.65,228]]){p.save();p.beginPath();p.roundRect(x-24,281,48,29,[9,9,15,15]);p.clip();p.drawImage(base.img,(sourceX-.085)*base.w,base.h*.83,base.w*.17,base.h*.165,x-24,278,48,33);p.restore();}}
-  return out.toDataURL();
- }
- function shoulderArt(f){
-  const c=document.createElement('canvas');c.width=330;c.height=210;const p=c.getContext('2d');
-  p.beginPath();p.moveTo(125,0);p.lineTo(205,0);p.quadraticCurveTo(290,22,322,92);p.lineTo(330,210);p.lineTo(0,210);p.lineTo(8,92);p.quadraticCurveTo(40,22,125,0);p.closePath();p.clip();
-  p.drawImage(f.img,f.w*.26,f.h*.65,f.w*.50,f.h*.35,0,0,330,210);
-  return c.toDataURL();
- }
  function clearLick(){const lick=document.querySelector('#cat-lick');if(lick)lick.getContext('2d').clearRect(0,0,lick.width,lick.height);}
  function revealAtCounter(s){
   // The counter occludes the head throughout the entire reveal; paws are a separate contact layer.
@@ -160,16 +146,12 @@ function drawApprovedLatteMeal(ctx,room){
 
 
  const ready=(async()=>{
-  await bg.decode();sheets=(await Promise.all(cats.map(c=>load(c.id+'-motions.png')))).map(split);
-  for(index=0;index<4;index++){
-   shoulders[index]=shoulderArt(sheets[index][2][0]);
-   catPoseFrames[index]=sheets[index][2].map(f=>registered(f,sourceMouths.idle[index],true));
-   // Domino's waiting blink has an open mouth and a painted tongue.
-   // Its dedicated closed-mouth taste pose must be used under the animated tongue.
-   catTasteFrames[0][index]=index===1
-    ?registered(sheets[index][3][0],sourceMouths.taste[index])
-    :registered(sheets[index][2][1],sourceMouths.idle[index]);
-   catTasteFrames[1][index]=registered(sheets[index][3][2],sourceMouths.idle[index],true);
+  // Only doorway side/front rows are used; counter poses come from approved artwork.
+  // Split one large sheet at a time so four source bitmaps do not peak together.
+  for(const customer of cats){
+   const source=await load(customer.id+'-motions.png');
+   sheets.push(split(source));source.removeAttribute('src');
+   await new Promise(resolve=>setTimeout(resolve,0));
   }
   // Register the approved three-pose art as one connected character, without stretching its head.
   const roundParts=await loadRoundParts();
@@ -190,8 +172,14 @@ function drawApprovedLatteMeal(ctx,room){
    catTasteFrames[0][customer]=approved[1];catTasteFrames[1][customer]=approved[0];
   }
   index=0;
-  poseImages=await Promise.all(catPoseFrames.map(row=>Promise.all(row.map(src=>{const img=new Image();img.src=src;return img.decode().then(()=>img);} ))));
-  await Promise.all([...catPoseFrames.flat(),...catTasteFrames.flat()].map(src=>{const i=new Image();i.src=src;return i.decode();}));
+  // Four identical waiting poses share one decoded image per cat.
+  const decoded=new Map();
+  const imageFor=src=>{
+   if(!decoded.has(src)){const img=new Image();img.src=src;decoded.set(src,img.decode().then(()=>img));}
+   return decoded.get(src);
+  };
+  poseImages=await Promise.all(catPoseFrames.map(row=>Promise.all(row.map(imageFor))));
+  await Promise.all([...new Set(catTasteFrames.flat())].map(imageFor));
 
  })();
  return {ready,

@@ -54,6 +54,7 @@ for(const sequence of frontFrames){
  const r=Math.max(...sequence.map(f=>f.l+f.w)),b=Math.max(...sequence.map(f=>f.t+f.h));
  sequence.forEach(f=>Object.assign(f,{l,t,w:r-l,h:b-t}));
 }
+for(const source of [sheet,idle,side,cast,front,side8])source.removeAttribute('src');
 ready=true;
 }).catch(error=>{status.textContent='素材加载失败，请刷新后重试';throw error;});
 const slowAmounts=[0,.28,.38,.42];
