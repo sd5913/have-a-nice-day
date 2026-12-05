@@ -46,7 +46,7 @@ H switches to hand input, M to mouse, R retries the current order, Enter activat
 - demo.py: standalone game input loop using the shared utils input modules.
 - visuals.py: optional PNG loading and code-drawn placeholder artwork, isolated here to avoid changing other games’ graphics.
 
-The bundled assets/ folder beside demo.py includes background.png, cat.png and ingredients.png (a 4x2 sprite sheet). The loader splits the sheet into eight food sprites. Transparent PNGs are supported. Keep assets/ with the source when sharing; no image downloads are needed.
+The legacy Python image pack has been removed. This reference prototype uses code-drawn fallback artwork when its old PNGs are absent. Current browser artwork is in web/assets/ and the browser animation asset modules.
 
 ## Validation and limitations
 
@@ -56,6 +56,6 @@ uv run --no-project python -m unittest discover -s tests -v
 
 Chef tests cover the full cooking/replay loop, tracking loss, incorrect meals, portion counts, undo and bond being awarded only once. Automated tests run locally; fresh-machine camera setup and the latest stirring gesture still need a teammate playtest. The student previously confirmed pinch dragging works.
 
-The fridge/table scene, cream-and-orange cat and eight food sprites are bundled in assets/. The cat paces below the table while you prepare food. Sound is pending. Bond is held in memory, resets when the program closes, and is not yet shared across the four games. Orders rotate through preset recipes rather than following the real calendar. Recipe rules are fictional gameplay, not cat nutrition advice.
+This historical Python prototype keeps bond in memory and does not represent the current browser game. Its old image assets have been removed; use web/Play.html for the current game.
 
 Implemented by Li Xinyang with Codex assistance for coding, debugging and automated tests. Uses the team’s shared MediaPipe input module, originally based on Cshushs1’s GestureTracker. Kitchen background, cat sprite and ingredient sprite sheet were generated with OpenAI image generation, selected and integrated by Li Xinyang. Drawing-code fallback sprites remain available; no borrowed game artwork is bundled.

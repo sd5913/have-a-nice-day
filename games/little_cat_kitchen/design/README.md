@@ -1,7 +1,9 @@
-# Gameplay image assets
+# Current game artwork
 
-[Download the image pack](little-cat-kitchen-image-assets.zip?raw=true). The pack contains the kitchen background, cat pose sheets, ingredient and bowl sprite sheets, turkey and tongue artwork used in the gameplay prototype developed and integrated by Li Xinyang. Artwork was generated with OpenAI image generation.
+The obsolete prototype image ZIP has been removed.
 
-Chang Shu’s opening menu artwork and menu interface are excluded from this pack.
+- [Browser game assets](../web/assets/): current scene, interface images and audio.
+- [Animation source images](animation-source-images/): exported cat sprite sheets retained for editing.
+- The `web/entrance-assets/` and `web/friends-*-assets.js` modules contain runtime animation artwork; `web/play-bundle/` contains the offline game resources.
 
-The runtime source images remain in [web/assets](../web/assets/). The PNG sheets contain multiple sprites; buttons, order indicators, review cards and progress bars are drawn by the game code and are not separate image files.
+Team design documents and source artwork are retained.
