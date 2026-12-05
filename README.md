@@ -11,7 +11,7 @@ See the [browser game guide](games/little_cat_kitchen/web/README.md) for control
 ## Repository Layout
 
 - `games/little_cat_kitchen/web/` — current browser game, offline launcher, images, audio, build scripts and browser checks.
-- `games/little_cat_kitchen/design/` — original artwork, image asset pack and team design documents.
+- `games/little_cat_kitchen/design/` — original artwork, animation source sheets and team design documents.
 - `games/little_cat_kitchen/` — earlier Python prototype, preserved for reference.
 - `utils/`, `tests/` and root Python files — shared hand input, utilities and Python checks.
 
@@ -33,13 +33,15 @@ The game aims to create a warm, relaxing, and emotionally engaging experience th
 
 Players complete cooking orders through a continuous gameplay loop:
 
-1. Welcome a cat customer.
+1. Welcome a cat customer as they walk in and settle at the counter.
 2. Check the customer's food order and preferences.
 3. Select and grab ingredients using hand gestures.
 4. Place the ingredients into the cooking bowl.
 5. Mix the ingredients and serve the meal.
 6. Receive customer feedback, star ratings, and experience points.
-7. Welcome the next customer and unlock new ingredients.
+7. Serve five cats in total, review the day, and open the next day. Friend pairs count as two of the five cats.
+
+Days continue without a fixed ending or a three-day finale. Returning customers, new orders and friendships provide the ongoing progression.
 
 ## Key Features
 
@@ -57,11 +59,19 @@ Different cat customers have unique appearances, personalities, food preferences
 
 ### Order and Feedback System
 
-Visual order boards communicate customer requirements. After serving a meal, players receive star ratings and personalized feedback from the cat customer.
+Visual order boards show ingredient types and portion counts. After tasting, cats give star ratings and personality-specific feedback. Incorrect orders list missing and extra ingredients with exact quantities on separate lines.
 
 ### Progression System
 
-Players earn experience points by completing orders, allowing them to unlock additional ingredients and expand their cooking possibilities.
+Experience and friendship are separate. Correct orders earn 10 XP and up to 20 friendship with the served cat (maximum 100); other orders earn 5 XP and do not reduce friendship. Ingredient deliveries become available at 20, 50 and 90 XP. Open each delivery to add two ingredients, expanding the available selection from 6 to 8, 10 and 12. Locked ingredients retain a translucent reserved position until unlocked.
+
+### Cat Journal and Friend Visits
+
+The game includes eight cats. The journal opens progressively as cats are met, showing personalities, food preferences, friendship and recorded visits. A regular at 100 friendship can introduce a new friend on a later day. They arrive in separate lanes, sit together and are served one at a time; later the new friend can visit alone. The daily total remains five cats. Dialogue varies by personality and rotates across days.
+
+### Save and Continue
+
+Progress is saved in the current browser, including the day, XP, claimed deliveries, completed orders, friendship and visits. Continue resumes saved progress. New Game clears progress only after confirmation. Ingredients in an unfinished bowl are not saved. Browser storage is local and is not synchronized between devices.
 
 ### Alternative Control System
 

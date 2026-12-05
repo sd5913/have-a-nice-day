@@ -1,95 +1,78 @@
-# Little Cat Kitchen — first browser prototype
+# Little Cat Kitchen — browser game
 
-Current group-project prototype: prepare meals for different cat customers, stir ingredients into puree, serve, and receive a review. Earn XP and unlock additional ingredients.
+Prepare meals to match cat orders, mix and serve them, build friendships, and welcome new visitors across open-ended days. The visual style uses low-poly raster artwork rather than interactive 3D models.
 
-## Open the game
+## Run the latest game
 
-Download the repository using **Code → Download ZIP**, then unzip it. Open **games/little_cat_kitchen/web/Play.html** in Chrome or Edge. GitHub's file viewer displays source code; download the file or repository before opening it.
+Download the repository using **Code → Download ZIP** and extract it. Open **games/little_cat_kitchen/web/Play.html** in Chrome or Edge. Keep the entire **play-bundle/** folder beside it; Play.html alone is not the complete game. GitHub's file viewer displays source code rather than running the game.
 
-The standalone Play.html contains the artwork and game code. Mouse controls work offline. Hand controls need internet to load MediaPipe and its hand model, plus camera permission. Camera frames are processed locally.
+Mouse play works offline. Optional hand controls require internet to load MediaPipe and its model, plus camera permission. Camera frames are processed locally.
 
-For editing the separate source files, start a server from the repository root:
+For development, run this from the repository root:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Then visit http://localhost:8000/games/little_cat_kitchen/web/ . On Windows, `py -m http.server 8000` also works.
+Visit http://localhost:8000/games/little_cat_kitchen/web/ . On Windows, `py -m http.server 8000` also works. The root Python runner is an older hand-input demo and does not launch the browser game.
 
-## Controls
+## Play and controls
 
-- Drag an ingredient portion into the bowl; trays stay on the table.
-- Match the food icons and portion counts on the order board.
-- Choose **Mix ingredients**, then hold the button or hold the pointer and draw circles around the bowl.
-- The finished bowl slides to the cat automatically. Read its review, then choose **Next guest**.
-- Optional **Enable hand control**: show an open hand to begin, pinch to grab and release to drop. Circle around the bowl to stir. Switch back to mouse if tracking is unreliable.
+- Wait for the cat to enter and settle at the counter, then read its order.
+- Drag ingredient portions into the bowl with the mouse. Trays replenish; match both ingredient types and quantities.
+- Use Undo before mixing to remove the last portion.
+- Choose **Mix ingredients**, then follow the stirring control or move the held pointer around the bowl.
+- The prepared meal is served automatically. Cats taste it and give a review. Reviews advance automatically; **Next guest** can continue sooner.
+- With **Enable hand control**, show an open hand first, pinch to grab, release to drop, and circle to stir. Mouse controls remain an alternative.
 
-## Progress
+Wrong-order reviews report missing and extra ingredients with exact quantities on separate lines.
 
-Five orders per day, served to four cat characters with a returning customer. Six ingredients are initially available; ingredient deliveries unlock at 20, 50 and 90 XP. Perfect meals earn 10 XP; other meals earn 5 XP without a deduction. XP, claimed deliveries, day number, each cat’s friendship and completed orders are saved in this browser. Correct orders add 20 friendship to that cat (maximum 100); wrong orders never subtract friendship. Refreshing resumes at the next unfinished order; ingredients in an unfinished bowl are not saved. Restart order retries only the unfinished order and keeps completed rewards. After five meals, the daily summary shows earned XP, friendship gains and claimed ingredient deliveries. Open the next day to receive fresh orders and returning-customer greetings.
+## Days, XP and ingredient deliveries
 
-## Files to edit
+Each day serves exactly **five cats**, including both cats in a friend introduction. After the daily summary, open the next day for fresh orders. There is no fixed ending or three-day finale.
 
-- `game.js`: orders, input, meal flow, stirring and serving positions.
-- `progression.js`: cat profiles, preferences, XP and ingredient unlocks.
-- `art-assets.js`: sprite extraction, expressions and small character motions.
-- `style.css`: layout, bowl masking, visual layers and responsive sizing.
-- `hand.js`: browser hand tracking and mouse-compatible input events.
-- `assets/`: generated raster background, cat poses and ingredient sprites.
-- `Play.html`: generated standalone copy; rebuild it with `python3 build_standalone.py` after changing source files.
+Correct orders earn **10 XP**; other orders earn **5 XP** without a deduction. Start with six ingredients. Deliveries become available at **20, 50 and 90 XP**; opening each adds two ingredients, progressing through **6 → 8 → 10 → 12**. The box disappears after the ingredient animation lands. Locked ingredients keep a translucent reserved table position with the original small lock indicator.
 
-The low-poly look uses raster artwork, not an interactive 3D model. Artwork was generated with OpenAI image generation and assembled into this prototype.
+## Friendship, journal and new friends
 
-## Still to improve
+Correct orders add up to **20 friendship** to the served cat, capped at **100**. Incorrect orders do not subtract friendship. Friendship is separate from XP.
 
-- Cat eating alignment, animation continuity and bowl/food occlusion across all customers and screen sizes.
-- Hand tracking reliability and onboarding.
-- More polished character expressions and game pacing.
-- Sound effects and background music.
-- A designed opening/start screen.
+The game includes Mochi, Pepper, Maple, Cloud, Cocoa, Domino, Sesame and Latte. Journal entries open progressively as cats are met and show personality, preferences, friendship and recorded visits.
 
-This is a first prototype. The older Python implementation remains in the parent folder; root main.py does not launch this browser version.
+A regular at 100 friendship can introduce a friend on a later day. The pair enters in separate left/right lanes, sits together and receives one meal per cat. Their introduction counts within the five-cat daily total. Once introduced, the new friend can return alone.
 
-## Checks
+Speech bubbles appear above the speaking cat. Greetings, food comments and reviews reflect each cat's personality; daily stories rotate across days rather than remaining identical every day. No departure animation is used.
 
-Run `node tests/regression.cjs` for order flow, quantities, saved XP, and hand-tracking recovery checks. Visual alignment and real-camera behavior still need browser testing.
+## Saves and starting over
 
+The main menu includes **Continue**, **New Game**, a saved-day preview, illustrated **How to Play**, and control settings.
 
-## Customer entrance animations
+Progress is saved in this browser: XP, deliveries, day, completed orders, friendship and visits. Continue retains that progress. Refresh resumes the unfinished order; ingredients in an unfinished bowl are not saved. Restarting an unfinished order retains completed rewards. New Game resets progress only after confirmation. Saves do not synchronize across browsers or devices.
 
-Each customer now enters through the doorway before their order becomes interactive. Mochi, Pepper and Cloud reach up onto the counter; Maple makes a short upward hop and rests both paws on the edge. The torso remains behind the counter. Help/menu pauses also pause the entrance; completed meals and existing saves are preserved.
+## Current source files
 
-Download the complete repository ZIP and keep `Play.html` beside the `play-bundle` folder to play offline in a current Chrome, Edge or Safari. The launcher reconstructs the embedded game locally; it makes no network request. Do not download `Play.html` alone.
+- `game.js`: orders, input, meal flow, stirring and serving.
+- `progression.js`: profiles, daily plans, friendship, XP and unlocks.
+- `cat-journal.js`: journal interface.
+- `cat-entrance.js` and `friends-runtime.js`: arrivals and character animation.
+- `art-assets.js` and animation asset modules: sprite extraction and artwork.
+- `style.css`, `ui.css` and `ui.js`: layout, main menu, controls and visual feedback.
+- `hand.js`: hand tracking.
+- `assets/`: browser images, sound effects and transition media.
+- `Play.html` and `play-bundle/`: offline distribution.
 
-For development, serve this directory (for example `python3 -m http.server 8000`) and open `index.html`. Run `python3 build_standalone.py` to rebuild the offline launcher and its parts. `cat-entrance.js` owns the arrival renderer; gameplay starts and advances it using the existing paused game clock. Image data modules are under `entrance-assets/`; the artwork is AI-generated raster animation, not rigged 3D.
+After changing source files, rebuild with `python3 build_standalone.py`. Keep the generated launcher and bundle together. Artwork was generated with OpenAI image generation and assembled into the game. Team design documents and editable source images remain in the parent `design/` folder; the obsolete Python image pack has been removed.
 
+## Team UI and audio integration
 
-The animated day transitions run inside the live kitchen scene. The morning transition and each customer entrance play automatically.
+Chang Shu's v0.10 opening UI is integrated with the current gameplay, journal, friend visits and team audio. The game includes music, ingredient interaction effects, cat sounds, doorway ambience, morning transitions and daily summaries. Continue and New Game retain their confirmation and save behavior.
 
+## Validation
 
-## Cat journal and friend visits
-
-Only met cats appear in the journal. A regular at 100 friendship can introduce a new friend on a later day. Introduction days still have exactly five different customers: three guests, the regular, then their friend. The pair enters with separate left/right lanes, sits together and receives one meal each. After their introduction, the new cat can return alone. Existing XP, friendship and visits are retained when migrating older six-order introduction saves.
-
-Cat speech and reviews use cream speech bubbles above the speaking cat. All eight cats have personality-specific food comments and five rotating daily stories. Reviews remain for 4.5 seconds before automatically continuing; Next guest can continue sooner. No departure animation is used.
-
-Delivery boxes animate their two new ingredients onto the table and disappear after landing. Ingredient availability advances from 6 to 8, 10 and 12 after the three deliveries. Correct meals award 20 friendship (capped at 100); XP rewards remain 10 for a correct order and 5 otherwise.
-
-The offline launcher includes the team's music, sound effects, automatic dawn and daily summary transitions, plus the new character artwork. Keep all play-bundle parts with Play.html. Test-only QA pages and personal browser saves are not distributed.
-
-Run all checks with:
+Run the browser logic checks from this directory:
 
 ```sh
-node tests/regression.cjs
-node tests/team-audio.cjs
-node tests/inline-transitions.cjs
-node tests/day-progression.cjs
-node tests/friends.cjs
-node tests/delivery.cjs
-node tests/scene-lifecycle.cjs
+for test in tests/*.cjs; do node "$test" || exit 1; done
 ```
 
-
-## Opening UI and save controls — Chang Shu v0.10 integration
-
-The main menu includes the v0.10 adaptive design, Continue, New Game with a confirmation dialog, a saved-day preview, illustrated How to Play, control settings and gameplay feedback effects. Continue resumes the existing progress without clearing it. Starting a new game only resets progress after confirmation. This UI is merged with the current five-guest days, cat journal, new friend visits, personality dialogue and team audio; the older generated bundle on the UI branch is replaced by a fresh build of the combined sources.
+These cover saved progression, order quantities, daily limits, friend introductions, deliveries, dialogue, menu behavior and scene lifecycle. Animation alignment across screen sizes, sound playback and real-camera hand tracking still require browser playtesting. The older Python implementation in the parent directory remains reference code.
