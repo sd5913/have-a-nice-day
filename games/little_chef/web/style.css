@@ -514,3 +514,6 @@ header{gap:5px;height:39px}
 #kitchen.serving #foods{z-index:7}
 
 #kitchen:has(> #dawnLighting:not([hidden])) :is(#friendEntrance,#friendCompanion,#catDialogue){display:none}
+
+/* Keep order corrections on separate lines in both dialogue and review. */
+#dialogueText,#reviewText{white-space:pre-line}

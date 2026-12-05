@@ -189,7 +189,9 @@ function judge(wanted,actual){
     return {
         correct:names.every(n=>(w[n]||0)===(a[n]||0)),
         missing:names.filter(n=>(a[n]||0)<(w[n]||0)),
-        extra:names.filter(n=>(a[n]||0)>(w[n]||0))
+        extra:names.filter(n=>(a[n]||0)>(w[n]||0)),
+        missingPortions:names.flatMap(n=>Array(Math.max(0,(w[n]||0)-(a[n]||0))).fill(n)),
+        extraPortions:names.flatMap(n=>Array(Math.max(0,(a[n]||0)-(w[n]||0))).fill(n))
     };
 }
 
@@ -588,39 +590,16 @@ function renderServiceBowl(){
 }
 
 function catReviewText(customer,r){
- if(CAT_PROFILES.indexOf(profileForOrder(savedProgress,guestIndex))>=4)return catLine(savedProgress,guestIndex,r.correct?'happy':'unsure');
-    const happy=[
-        'Purrr... bowl empty, tummy happy! One more? Pretty please?',
-        'Mrrp. Exactly my order. You may pet me now.',
-        'Me-wow! Did you make this just for little old me?',
-        'A tiny purr for you... okay, a very big purr.'
-    ];
-
     if(r.correct)return catLine(savedProgress,guestIndex,'happy');
-
-    const start=[
-        'Mrrp? My whiskers say something is different!',
-        'Sniff, sniff... I had a different bowl in mind.',
-        'Ooh, a surprise bowl! Let me consult my whiskers...',
-        'Um... a tiny request from a tiny cat?'
-    ];
-
+    const portions=items=>{
+        const counts=new Map();
+        for(const name of items)counts.set(name,(counts.get(name)||0)+1);
+        return [...counts].map(([name,count])=>`${name} ×${count}`).join(', ');
+    };
     const notes=[];
-
-    if(r.missing.length){
-        notes.push('a little more '+r.missing.join(' and '));
-    }
-
-    if(r.extra.length){
-        notes.push('a little less '+r.extra.join(' and '));
-    }
-
-    return catLine(savedProgress,guestIndex,'unsure')+' Next time, '+notes.join(', and ')+', please. '+[
-        'Still saving you a purr!',
-        'I will be back. Quietly.',
-        'Your taste tester will return!',
-        'Thank you for cooking for me.'
-    ][customer];
+    if(r.missing.length)notes.push('Missing: '+portions(r.missingPortions||r.missing)+'.');
+    if(r.extra.length)notes.push('Extra: '+portions(r.extraPortions||r.extra)+'.');
+    return [catLine(savedProgress,guestIndex,'unsure'),...notes].join('\n');
 }
 
 function renderCatReview(r,earned){
