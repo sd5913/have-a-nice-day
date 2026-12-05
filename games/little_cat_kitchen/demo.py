@@ -1,10 +1,10 @@
-"""Standalone Little Cat Chef. Run: python -m games.little_chef.demo."""
+"""Standalone Little Cat Chef. Run: python -m games.little_cat_kitchen.demo."""
 import argparse
 from pathlib import Path
 from time import monotonic
 import cv2
-from games.little_chef.game import ChefGame
-from games.little_chef.view import draw_chef
+from games.little_cat_kitchen.game import ChefGame
+from games.little_cat_kitchen.view import draw_chef
 from .visuals import Visuals
 from utils.hand_input import InputFilter
 

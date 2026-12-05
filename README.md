@@ -3,10 +3,19 @@
 ## Play the Game
 
 1. [Download the project ZIP](https://github.com/sd5913/have-a-nice-day/archive/refs/heads/main.zip) and extract it.
-2. Open `games/little_chef/web/Play.html` in a current version of Chrome or Edge. Keep the `play-bundle` folder beside `Play.html`.
+2. Open `games/little_cat_kitchen/web/Play.html` in a current version of Chrome or Edge. Keep the `play-bundle` folder beside `Play.html`.
 3. Play offline with a mouse, or choose **Enable hand control** with an internet connection and grant camera permission.
 
-See the [browser game guide](games/little_chef/web/README.md) for controls and local development instructions.
+See the [browser game guide](games/little_cat_kitchen/web/README.md) for controls and local development instructions.
+
+## Repository Layout
+
+- `games/little_cat_kitchen/web/` — current browser game, offline launcher, images, audio, build scripts and browser checks.
+- `games/little_cat_kitchen/design/` — original artwork, image asset pack and team design documents.
+- `games/little_cat_kitchen/` — earlier Python prototype, preserved for reference.
+- `utils/`, `tests/` and root Python files — shared hand input, utilities and Python checks.
+
+The repository ZIP includes all game files. Keep the extracted folders together so relative asset paths continue to work.
 
 ## Weekly Progress
 

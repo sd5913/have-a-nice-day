@@ -4,7 +4,7 @@ Current group-project prototype: prepare meals for different cat customers, stir
 
 ## Open the game
 
-Download the repository using **Code → Download ZIP**, then unzip it. Open **games/little_chef/web/Play.html** in Chrome or Edge. GitHub's file viewer displays source code; download the file or repository before opening it.
+Download the repository using **Code → Download ZIP**, then unzip it. Open **games/little_cat_kitchen/web/Play.html** in Chrome or Edge. GitHub's file viewer displays source code; download the file or repository before opening it.
 
 The standalone Play.html contains the artwork and game code. Mouse controls work offline. Hand controls need internet to load MediaPipe and its hand model, plus camera permission. Camera frames are processed locally.
 
@@ -14,7 +14,7 @@ For editing the separate source files, start a server from the repository root:
 python3 -m http.server 8000
 ```
 
-Then visit http://localhost:8000/games/little_chef/web/ . On Windows, `py -m http.server 8000` also works.
+Then visit http://localhost:8000/games/little_cat_kitchen/web/ . On Windows, `py -m http.server 8000` also works.
 
 ## Controls
 

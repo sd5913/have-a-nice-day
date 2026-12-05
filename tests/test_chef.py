@@ -1,7 +1,7 @@
 import unittest
 from math import sin,cos
 from utils.hand_input import InputFilter,HandInput
-from games.little_chef.game import ChefGame,stirring_hand
+from games.little_cat_kitchen.game import ChefGame,stirring_hand
 
 class ChefTests(unittest.TestCase):
     def add(self,g,f,name):

@@ -17,14 +17,14 @@ From the repository root, use Python 3.11 and the shared dependencies:
 ```sh
 uv venv --python 3.11
 uv pip install -r requirements-shared.txt
-uv run --no-project python -m games.little_chef.demo
+uv run --no-project python -m games.little_cat_kitchen.demo
 ```
 
 Mouse mode works without a camera or model file. For hand controls, download the official model first:
 
 ```sh
 uv run --no-project python download_model.py
-uv run --no-project python -m games.little_chef.demo --hand
+uv run --no-project python -m games.little_cat_kitchen.demo --hand
 ```
 
 Allow camera access if prompted. Choose another camera with `--camera 1`. See ../../SHARED_INPUT.md for shared input setup.
