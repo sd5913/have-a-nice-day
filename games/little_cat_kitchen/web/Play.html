@@ -31,6 +31,7 @@
   }
   return artwork.get(data);
  });
+ html=html.replace("b.hidden=locked||Boolean(deliveryMotion?.foods.includes(b.dataset.name));","b.hidden=Boolean(deliveryMotion?.foods.includes(b.dataset.name));").replace(".food.locked::after{content:'🔒';position:absolute;left:38%;top:34%;font-size:18px}",".food.locked::after{content:'?';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:32px;font-weight:700;color:#8b7862}\n.food.locked img{visibility:hidden}\n.food.locked{background:rgba(255,248,231,.22);border:2px dashed rgba(139,120,98,.35);border-radius:18px}");
  document.open();document.write(html);document.close();
 }catch(error){document.getElementById('loading').textContent='Could not load the game. Keep the play-bundle folder beside Play.html, or run index.html from a local server. '+error.message;}})();
 </script></body></html>

@@ -101,7 +101,7 @@ function renderProgress(){
     document.querySelectorAll('.food').forEach(b=>{
         const locked=!allowed.includes(b.dataset.name);
 
-        b.hidden=locked||Boolean(deliveryMotion?.foods.includes(b.dataset.name));
+        b.hidden=Boolean(deliveryMotion?.foods.includes(b.dataset.name));
         b.disabled=locked;
         b.classList.toggle('locked',locked);
         b.setAttribute('aria-label',(locked?'Locked ingredient: ':'Drag ')+b.dataset.name);
