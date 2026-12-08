@@ -1,6 +1,16 @@
 # Little Cat Kitchen
 
-## Play the Game
+## Final Playable Download / 最终版下载
+
+**[Download the final playable game / 下载最终可玩版](https://github.com/sd5913/have-a-nice-day/archive/7558d589f56990ba66a77cb1cc1a23fba55fc67d.zip)**
+
+For teachers and reviewers: download this package, extract the entire ZIP, and open **Play.html** in Chrome or Edge. Keep **play-bundle/** beside it. No Python setup is required. Mouse play works offline; hand controls need internet and camera permission.
+
+老师及评审请使用上面的最终版下载链接。完整解压后直接打开 **Play.html**，保留旁边的 **play-bundle/** 文件夹。无需安装 Python。此下载固定到已打包的版本，不会混入旧原型或后续源码改动。
+
+The source repository below is for development; it is not the review package.
+
+## Source Repository Setup
 
 1. [Download the project ZIP](https://github.com/sd5913/have-a-nice-day/archive/refs/heads/main.zip) and extract it.
 2. Open `games/little_cat_kitchen/web/Play.html` in a current version of Chrome or Edge. Keep the `play-bundle` folder beside `Play.html`.
